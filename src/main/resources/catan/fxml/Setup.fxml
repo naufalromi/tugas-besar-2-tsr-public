@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox spacing="0" prefWidth="900" prefHeight="600" style="-fx-background-color: white;"
+      xmlns:fx="http://javafx.com/fxml" fx:controller="catan.controller.SetupController">
+
+    <VBox spacing="25" style="-fx-padding: 50; -fx-background-color: white;" HBox.hgrow="ALWAYS">
+        <Label text="SESSION SETUP" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+
+        <VBox spacing="10">
+            <Label text="NUMBER OF PLAYERS" style="-fx-font-weight: bold; -fx-text-fill: #666; -fx-font-size: 12px;"/>
+            <ComboBox fx:id="playerCountCombo" prefWidth="350" promptText="3 PLAYERS" styleClass="setup-combo"/>
+        </VBox>
+
+        <VBox fx:id="playerInputsContainer" spacing="15">
+        </VBox>
+    </VBox>
+
+    <VBox spacing="25" style="-fx-padding: 50; -fx-background-color: #fafafa; -fx-border-color: #eee; -fx-border-width: 0 0 0 1;">
+        <Label text="PLUGIN MATRIX" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+
+        <VBox spacing="10">
+            <Label text="ENVIRONMENT DATA" style="-fx-font-weight: bold; -fx-text-fill: #666; -fx-font-size: 12px;"/>
+            <Button text="Load Map Plugin (.jar)" styleClass="plugin-box" prefWidth="300"/>
+        </VBox>
+
+        <VBox spacing="10">
+            <Label text="AUTOMATON INTELLIGENCE" style="-fx-font-weight: bold; -fx-text-fill: #666; -fx-font-size: 12px;"/>
+            <Button text="Load Bot Plugin (.jar)" styleClass="plugin-box" prefWidth="300"/>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS" />
+        <Button text="START GAME" onAction="#handleStartGame" styleClass="button-end-turn" prefWidth="200" alignment="CENTER"/>
+    </VBox>
+</HBox>

@@ -1,21 +1,191 @@
-body {
-    -fx-background-color: #f0f0f0;
+.root {
+    -fx-background-color: #85b3d1;
+}
+
+.sidebar {
+    -fx-background-color: #f5f5f0;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, -5, 0);
 }
 
 .button {
-    -fx-background-color: #007bff;
+    -fx-background-color: #ffbf00;
     -fx-text-fill: white;
     -fx-padding: 10px 20px;
     -fx-font-size: 14px;
-    -fx-border-radius: 5px;
     -fx-background-radius: 5px;
 }
 
 .button:hover {
-    -fx-background-color: #0056b3;
+    -fx-background-color: #e6ac00;
+    -fx-cursor: hand;
+}
+
+.button-end-turn {
+    -fx-background-color: #5d5440;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 10 30;
+}
+
+.button-end-turn:hover {
+    -fx-background-color: #4a4333;
+    -fx-cursor: hand;
 }
 
 .label {
     -fx-font-size: 16px;
     -fx-text-fill: #333;
+}
+
+.timer-panel {
+    -fx-background-color: transparent;
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+    -fx-font-size: 28px;
+    -fx-padding: 10;
+}
+
+.hex-tile {
+    -fx-shape: "M 50,0 L 100,25 L 100,75 L 50,100 L 0,75 L 0,25 Z";
+    -fx-border-color: white;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);
+}
+
+.hex-tile:hover {
+    -fx-opacity: 0.9;
+    -fx-cursor: hand;
+}
+
+.terrain-hutan { -fx-background-color: #b8d8ba; }
+.terrain-bukit { -fx-background-color: #e09f7d; }
+.terrain-ladang { -fx-background-color: #fef3c7; }
+.terrain-gunung { -fx-background-color: #cbd5e1; }
+.terrain-kebun-pisang { -fx-background-color: #ecfccb; }
+.terrain-gurun { -fx-background-color: #faebd7; }
+.terrain-laut { -fx-background-color: #85b3d1; }
+
+.circle-token {
+    -fx-background-color: white;
+    -fx-background-radius: 50;
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 3, 0, 0, 1);
+}
+
+.red-token {
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
+}
+
+.node-point {
+    -fx-fill: rgba(255, 255, 255, 0.3);
+    -fx-stroke: white;
+    -fx-stroke-width: 1px;
+}
+
+.node-point:hover {
+    -fx-fill: rgba(255, 255, 255, 0.8);
+    -fx-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.edge-line {
+    -fx-stroke: rgba(255, 255, 255, 0.2);
+    -fx-stroke-width: 4px;
+    -fx-stroke-line-cap: round;
+}
+
+.edge-line:hover {
+    -fx-stroke: rgba(0, 255, 255, 0.6);
+    -fx-stroke-width: 6px;
+    -fx-cursor: hand;
+}
+
+.pos-pantau {
+    -fx-fill: #e74c3c;
+    -fx-stroke: white;
+    -fx-stroke-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0, 0, 0);
+}
+
+.active-pipe {
+    -fx-stroke: #e74c3c;
+    -fx-stroke-width: 6px;
+    -fx-stroke-line-cap: round;
+    -fx-opacity: 1.0;
+}
+
+.resource-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-padding: 8;
+    -fx-min-width: 75px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+}
+
+.resource-badge {
+    -fx-background-color: #4a6741;
+    -fx-text-fill: white;
+    -fx-background-radius: 20;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-translate-x: 25;
+    -fx-translate-y: -25;
+}
+
+.player-card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+}
+
+.player-card-active {
+    -fx-border-color: #e74c3c;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(three-pass-box, rgba(231, 76, 60, 0.3), 15, 0, 0, 0);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.menu-button {
+    -fx-background-color: #e5e5e5;
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+    -fx-padding: 15 30;
+    -fx-background-radius: 5;
+}
+
+.menu-button:hover {
+    -fx-background-color: #d8d8d8;
+    -fx-cursor: hand;
+}
+
+.plugin-box {
+    -fx-background-color: transparent;
+    -fx-border-color: #ccc;
+    -fx-border-style: dashed;
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 20;
+    -fx-text-fill: #666;
+}
+
+.plugin-box:hover {
+    -fx-background-color: #eee;
+    -fx-cursor: hand;
+}
+
+.setup-combo {
+    -fx-background-color: #f9f9f9;
+    -fx-border-color: #ddd;
+    -fx-border-radius: 5;
 }
