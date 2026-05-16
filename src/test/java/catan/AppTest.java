@@ -1,6 +1,8 @@
-package org.example;
+package catan;
 
 import org.junit.jupiter.api.Test;
+
+import catan.App;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 

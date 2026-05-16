@@ -1,4 +1,4 @@
-package org.example;
+package catan;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -10,7 +10,7 @@ import java.util.Objects;
 public class App extends Application{
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/main.fxml")));
+        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/catan/fxml/main.fxml")));
         primaryStage.setTitle("LabPro Courier App");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
