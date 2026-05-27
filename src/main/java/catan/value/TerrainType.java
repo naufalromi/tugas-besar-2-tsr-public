@@ -1,4 +1,4 @@
-package catan.core;
+package catan.value;
 
 public enum TerrainType {
     HUTAN, BUKIT, LADANG, GUNUNG, KEBUN_PISANG, GURUN, LAUT;

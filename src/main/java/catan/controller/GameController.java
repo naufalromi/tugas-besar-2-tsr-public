@@ -1,7 +1,10 @@
 package catan.controller;
 
 import catan.api.*;
-import catan.core.*;
+import catan.graph.*;
+import catan.state.PlayerImpl;
+import catan.value.ResourceType;
+import catan.value.TerrainType;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -37,9 +40,9 @@ public class GameController {
     public void initialize() {
         board = new Board();
 
-        players.add(new PlayerModel("Kebin", "#e74c3c"));
-        players.add(new PlayerModel("Stewart", "#3498db"));
-        players.add(new PlayerModel("Gro", "#2ecc71"));
+        players.add(new PlayerImpl("Kebin", "#e74c3c"));
+        players.add(new PlayerImpl("Stewart", "#3498db"));
+        players.add(new PlayerImpl("Gro", "#2ecc71"));
 
         renderBoard();
         refreshSidebar();
@@ -250,7 +253,7 @@ public class GameController {
         box.setStyle("-fx-background-color: " + color + ";");
         Label nameLabel = new Label(name);
         nameLabel.setStyle("-fx-font-size: 10px; -fx-font-weight: bold;");
-        Label icon = new Label("🌲");
+        Label icon = new Label("TREE");
         icon.setStyle("-fx-font-size: 20px;");
         box.getChildren().addAll(icon, nameLabel);
         Label badge = new Label(String.valueOf(count));
@@ -322,11 +325,33 @@ public class GameController {
         secondsRemaining = 90;
         refreshSidebar();
         log("Sekarang giliran " + players.get(currentPlayerIndex).getName());
+        // Ganti ke scene lain pergantian agar card pemain tidak keliatan dengan pemain lain
     }
 
     @FXML
     private void handleRollDice() {
+        // Tambahkan pop up untuk klik roll dice, jangan cuma di log
         int diceValue = (int)(Math.random() * 11) + 2;
         log(players.get(currentPlayerIndex).getName() + " mengocok dadu dan mendapat angka " + diceValue);
+    }
+
+    @FXML
+    private void handleSetDice() {
+        // Pop up untuk isi dadu 1 dan dadu 2
+    }
+
+    @FXML
+    private void handleShowBuildingCosts() {
+        // Pop up untuk informasi building cost
+    }
+
+    @FXML
+    private void handleTradeMenu() {
+        // Pop up untuk handle trade
+    }
+
+    @FXML
+    private void handleDevCards() {
+        // Pop up untuk handle Dev Cards
     }
 }

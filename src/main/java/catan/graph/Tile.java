@@ -1,4 +1,6 @@
-package catan.core;
+package catan.graph;
+
+import catan.value.TerrainType;
 
 public class Tile {
     private int col, row;

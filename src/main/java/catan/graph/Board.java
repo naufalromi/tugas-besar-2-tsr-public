@@ -1,4 +1,6 @@
-package catan.core;
+package catan.graph;
+
+import catan.value.TerrainType;
 
 import java.util.ArrayList;
 import java.util.Collections;

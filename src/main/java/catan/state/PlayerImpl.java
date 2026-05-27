@@ -1,16 +1,18 @@
-package catan.core;
+package catan.state;
 
 import catan.api.Player;
+import catan.value.ResourceType;
+
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlayerModel implements Player {
+public class PlayerImpl implements Player {
     private String name, color;
     private int victoryPoint = 0;
     private int pipesCount = 0;
     private Map<ResourceType, Integer> resources = new HashMap<>();
 
-    public PlayerModel(String name, String color) {
+    public PlayerImpl(String name, String color) {
         this.name = name;
         this.color = color;
         for (ResourceType type : ResourceType.values()) {
