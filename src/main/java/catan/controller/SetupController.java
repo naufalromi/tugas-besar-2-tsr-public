@@ -6,41 +6,84 @@ import javafx.scene.layout.HBox;
 import javafx.scene.control.*;
 import javafx.scene.shape.Circle;
 import javafx.scene.paint.Color;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.stage.FileChooser;
+
 import java.util.*;
+import java.io.File;
+
+import catan.util.SceneManager;
 
 public class SetupController {
     @FXML private VBox playerInputsContainer;
     @FXML private ComboBox<String> playerCountCombo;
+    @FXML private Label errorLabel;
 
-    private String[] availableColors = {"#e74c3c", "#3498db", "#f1c40f", "#ecf0f1"};
+    private final String[] availableColors = {
+            "#d72638", // red
+            "#247ba0", // blue
+            "#7b2cbf", // purple
+            "#f77f00"  // orange
+    };
+    private List<TextField> playerNameFields = new ArrayList<>();
     private Map<Integer, String> selectedColors = new HashMap<>();
 
     @FXML
     public void initialize() {
-        playerCountCombo.getItems().addAll("2 Players", "3 Players", "4 Players");
+        playerCountCombo.getItems().addAll("3 Players", "4 Players");
+        playerCountCombo.setOnAction(e -> {
+            String selection = playerCountCombo.getValue();
+            if (selection != null) {
+                int count = Integer.parseInt(selection.split(" ")[0]);
+                generatePlayerInputs(count);
+                errorLabel.setText("");
+            }
+        });
+        playerCountCombo.getSelectionModel().select(0);
         generatePlayerInputs(3);
     }
 
     private void generatePlayerInputs(int count) {
         playerInputsContainer.getChildren().clear();
+        selectedColors.clear();
+        playerNameFields.clear();
+
         for (int i = 0; i < count; i++) {
+            final int playerIndex = i;
+            selectedColors.put(playerIndex, availableColors[i]);
+
             HBox row = new HBox(15);
             row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
             TextField nameField = new TextField();
-            nameField.setPromptText("Enter Name...");
+            nameField.setPromptText("Player " + (i + 1) + " Name");
             nameField.setPrefWidth(200);
+
+            nameField.setOnKeyTyped(e -> errorLabel.setText(""));
+            playerNameFields.add(nameField);
 
             HBox colorPicker = new HBox(8);
             for (String colorHex : availableColors) {
                 Circle circle = new Circle(10, Color.web(colorHex));
-                circle.setStroke(Color.TRANSPARENT);
                 circle.setStrokeWidth(2);
+                circle.setCursor(Cursor.HAND);
+
+                if (colorHex.equals(availableColors[i])) {
+                    circle.setStroke(Color.BLACK);
+                } else {
+                    circle.setStroke(Color.TRANSPARENT);
+                }
 
                 circle.setOnMouseClicked(e -> {
-                    colorPicker.getChildren().forEach(c -> ((Circle)c).setStroke(Color.TRANSPARENT));
+                    selectedColors.put(playerIndex, colorHex);
+                    for (Node node : colorPicker.getChildren()) {
+                        ((Circle) node).setStroke(Color.TRANSPARENT);
+                    }
                     circle.setStroke(Color.BLACK);
+                    errorLabel.setText("");
                 });
+
                 colorPicker.getChildren().add(circle);
             }
 
@@ -50,7 +93,61 @@ public class SetupController {
     }
 
     @FXML
+    private void handleLoadMapPlugin() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Choose map plugin file");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("JAR Files", "*.jar")
+        );
+        File selectedfile = fileChooser.showOpenDialog(null);
+        if (selectedfile != null) {
+            System.out.println("Success to select file");
+        } else {
+            System.out.println("Failed to select file");
+        }
+    }
+
+    @FXML
+    private void handleLoadBotPlugin() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Choose bot plugin file");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("JAR Files", "*.jar")
+        );
+        File selectedfile = fileChooser.showOpenDialog(null);
+        if (selectedfile != null) {
+            System.out.println("Success to select file");
+        } else {
+            System.out.println("Failed to select file");
+        }
+    }
+
+    @FXML
     private void handleStartGame() {
-        catan.util.SceneManager.switchScene("Game.fxml");
+        errorLabel.setText("");
+
+        // player empty validation
+        if (playerNameFields.isEmpty()) {
+            errorLabel.setText("Error: Player inputs are not loaded.");
+            return;
+        }
+
+        // name validation
+        for (int i = 0; i < playerNameFields.size(); i++) {
+            String name = playerNameFields.get(i).getText().trim();
+            if (name.isEmpty()) {
+                errorLabel.setText("Player name cannot be empty.");
+                return;
+            }
+        }
+
+        // color validation
+        Set<String> uniqueColors = new HashSet<>(selectedColors.values());
+        if (uniqueColors.size() < selectedColors.size()) {
+            errorLabel.setText("Players cannot choose the same color.");
+            return;
+        }
+
+        SceneManager.switchScene("Game.fxml");
     }
 }

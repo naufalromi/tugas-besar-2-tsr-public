@@ -26,15 +26,19 @@
 
         <VBox spacing="10">
             <Label text="ENVIRONMENT DATA" style="-fx-font-weight: bold; -fx-text-fill: #666; -fx-font-size: 12px;"/>
-            <Button text="Load Map Plugin (.jar)" styleClass="plugin-box" prefWidth="300"/>
+            <Button text="Load Map Plugin (.jar)" onAction= "#handleLoadMapPlugin" styleClass="plugin-box" prefWidth="300"/>
         </VBox>
 
         <VBox spacing="10">
             <Label text="AUTOMATON INTELLIGENCE" style="-fx-font-weight: bold; -fx-text-fill: #666; -fx-font-size: 12px;"/>
-            <Button text="Load Bot Plugin (.jar)" styleClass="plugin-box" prefWidth="300"/>
+            <Button text="Load Bot Plugin (.jar)" onAction= "#handleLoadBotPlugin" styleClass="plugin-box" prefWidth="300"/>
         </VBox>
 
         <Region VBox.vgrow="ALWAYS" />
-        <Button text="START GAME" onAction="#handleStartGame" styleClass="button-end-turn" prefWidth="200" alignment="CENTER"/>
+
+        <VBox spacing="10" alignment="CENTER">
+            <Label fx:id="errorLabel" text="" style="-fx-text-fill: #d72638; -fx-font-weight: bold; -fx-font-size: 14px;" textAlignment="CENTER" wrapText="true"/>
+            <Button text="START GAME" onAction="#handleStartGame" styleClass="button-end-turn" prefWidth="200"/>
+        </VBox>
     </VBox>
 </HBox>

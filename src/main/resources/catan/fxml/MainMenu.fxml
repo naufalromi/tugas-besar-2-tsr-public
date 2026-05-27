@@ -7,15 +7,14 @@
 <?import javafx.scene.layout.*?>
 
 <StackPane style="-fx-background-color: #f5f5f0;" xmlns:fx="http://javafx.com/fxml" fx:controller="catan.controller.MainMenuController">
-    <VBox spacing="20" alignment="CENTER" maxWidth="400" maxHeight="350"
+    <VBox spacing="20" alignment="CENTER" maxWidth="500" maxHeight="350"
           style="-fx-background-color: white; -fx-padding: 40; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 20, 0, 0, 0);">
 
         <Label text="BANANA REPUBLIC" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
-        <Separator maxWidth="50" style="-fx-border-color: #ffbf00; -fx-border-width: 2;"/>
-
-        <VBox spacing="10" style="-fx-padding: 20 0 0 0;">
+        
+        <VBox spacing="10" alignment="CENTER" style="-fx-padding: 20 0 0 0;">
             <Button text="NEW GAME" styleClass="menu-button" onAction="#handleNewGame" prefWidth="300"/>
-            <Button text="LOAD GAME" styleClass="menu-button" prefWidth="300"/>
+            <Button text="LOAD GAME" styleClass="menu-button" onAction="#handleLoadGame" prefWidth="300"/>
             <Button text="EXIT" styleClass="menu-button" onAction="#handleExit" prefWidth="300"/>
         </VBox>
     </VBox>

@@ -10,6 +10,7 @@ public class SceneManager {
     private static Stage stage;
 
     public static void setStage(Stage s) { stage = s; }
+    public static Stage getStage() { return stage; }
 
     public static void switchScene(String fxmlFile) {
         try {
