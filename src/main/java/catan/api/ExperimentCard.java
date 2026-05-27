@@ -2,7 +2,7 @@ package catan.api;
 
 public interface ExperimentCard {
     String getCardName();
-    String getCardDescription();
+    String getDescription();
     void applyEffect(GameState state, Player player);
 }
 
