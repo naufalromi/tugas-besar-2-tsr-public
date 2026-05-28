@@ -1,8 +1,8 @@
 package catan.controller;
 
-import catan.graph.Board;
-import catan.graph.Tile;
-import catan.value.TerrainType;
+import catan.model.graph.Board;
+import catan.model.graph.Tile;
+import catan.model.value.TerrainType;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;

@@ -1,8 +1,8 @@
 package catan.controller;
 
 import catan.api.Player;
-import catan.graph.Board;
-import catan.state.PlayerImpl;
+import catan.model.graph.Board;
+import catan.model.state.PlayerImpl;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
 

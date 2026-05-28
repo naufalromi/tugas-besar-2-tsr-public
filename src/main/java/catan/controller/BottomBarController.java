@@ -1,7 +1,7 @@
 package catan.controller;
 
 import catan.api.Player;
-import catan.value.ResourceType;
+import catan.model.value.ResourceType;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
