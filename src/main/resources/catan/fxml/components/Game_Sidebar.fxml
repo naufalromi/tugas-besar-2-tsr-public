@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="catan.controller.SidebarController"
+      fx:id="sidebarContainer" spacing="20" prefWidth="280" styleClass="sidebar">
+
+    <Label text="PLAYER" style="-fx-font-weight: bold; -fx-text-fill: #5d5440; -fx-font-size: 18px;"/>
+
+    <VBox fx:id="playerStatusContainer" spacing="15" />
+
+    <Separator style="-fx-padding: 10 0;"/>
+
+    <Label text="LOGBOOK" style="-fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+    <ScrollPane vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;">
+        <VBox fx:id="logContainer" spacing="5" prefWidth="250" />
+    </ScrollPane>
+
+</VBox>

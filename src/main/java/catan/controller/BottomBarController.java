@@ -1,0 +1,92 @@
+package catan.controller;
+
+import catan.api.Player;
+import catan.value.ResourceType;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+public class BottomBarController {
+
+    @FXML private HBox resourceBar;
+    @FXML private Label timerLabel;
+
+    private MainGameController mainController;
+
+    public void setMainController(MainGameController mainController) {
+        this.mainController = mainController;
+    }
+
+    public void updateTimerLabel(int secondsRemaining) {
+        int minutes = secondsRemaining / 60;
+        int seconds = secondsRemaining % 60;
+        timerLabel.setText(String.format("%02d:%02d", minutes, seconds));
+    }
+
+    public void updateResourceBar(Player currentPlayer) {
+        resourceBar.getChildren().clear();
+        resourceBar.setSpacing(15);
+
+        // Asumsi data akan diambil dari model currentPlayer
+        String[] resources = {"KAYU", "BATA", "GANDUM", "BIJIH", "PISANG"};
+        String[] icons = {"🌲", "🧱", "🌾", "⛰️", "🍌"};
+        String[] colors = {"#d4e4bc", "#f1e3b5", "#f9f2d1", "#e2e2e2", "#fff9c4"};
+
+        // Dummy count, nanti ganti: currentPlayer.getResourceCount(ResourceType.KAYU)
+        int[] counts = {4, 2, 7, 1, 3};
+
+        for (int i = 0; i < resources.length; i++) {
+            StackPane card = createResourceCard(resources[i], icons[i], counts[i], colors[i]);
+            resourceBar.getChildren().add(card);
+        }
+    }
+
+    private StackPane createResourceCard(String name, String iconText, int count, String color) {
+        StackPane stack = new StackPane();
+        VBox box = new VBox(5);
+        box.getStyleClass().add("resource-card");
+        box.setStyle("-fx-background-color: " + color + ";");
+
+        Label nameLabel = new Label(name);
+        nameLabel.setStyle("-fx-font-size: 10px; -fx-font-weight: bold;");
+
+        Label icon = new Label(iconText);
+        icon.setStyle("-fx-font-size: 20px;");
+
+        box.getChildren().addAll(icon, nameLabel);
+
+        Label badge = new Label(String.valueOf(count));
+        badge.getStyleClass().add("resource-badge");
+
+        stack.getChildren().addAll(box, badge);
+        return stack;
+    }
+
+    // --- BINDING TOMBOL KE MAIN CONTROLLER ---
+
+    @FXML private void handleShowBuildingCosts() {
+        if (mainController != null) mainController.showDialog("dialogs/BuildingCostDialog.fxml");
+    }
+
+    @FXML private void handleTradeMenu() {
+        if (mainController != null) mainController.showDialog("dialogs/TradeDialog.fxml");
+    }
+
+    @FXML private void handleDevCards() {
+        if (mainController != null) mainController.showDialog("dialogs/DevCardDialog.fxml");
+    }
+
+    @FXML private void handleSetDice() {
+        if (mainController != null) mainController.showDialog("dialogs/SetDiceDialog.fxml");
+    }
+
+    @FXML private void handleRollDice() {
+        if (mainController != null) mainController.handleRollDice();
+    }
+
+    @FXML private void handleEndTurn() {
+        if (mainController != null) mainController.handleEndTurn();
+    }
+}

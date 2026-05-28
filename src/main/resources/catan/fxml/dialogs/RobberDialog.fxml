@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.RobberController"
+           style="-fx-background-color: rgba(0, 0, 0, 0.7);">
+
+    <VBox alignment="CENTER" spacing="20" maxWidth="450" maxHeight="300"
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-color: #c0392b; -fx-border-width: 3;">
+
+        <padding>
+            <Insets top="25" right="30" bottom="25" left="30"/>
+        </padding>
+
+        <VBox alignment="CENTER" spacing="5">
+            <Label text="👾 NIMONS BERAKSI!" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #c0392b;"/>
+            <Label text="Pilih satu pemain untuk dirampas 1 kartunya secara acak:"
+                   style="-fx-font-size: 14px; -fx-text-fill: #555;" wrapText="true" textAlignment="CENTER"/>
+        </VBox>
+
+        <Separator/>
+
+        <HBox fx:id="victimsContainer" spacing="15" alignment="CENTER">
+
+            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: #ecf0f1; -fx-padding: 15; -fx-background-radius: 8; -fx-cursor: hand;" onMouseClicked="#handleStealFromPlayer">
+                <Circle radius="15" fill="#3498db"/> <Label text="Stewart" style="-fx-font-weight: bold;"/>
+                <Label text="3 Kartu" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/>
+            </VBox>
+
+            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: #ecf0f1; -fx-padding: 15; -fx-background-radius: 8; -fx-cursor: hand;" onMouseClicked="#handleStealFromPlayer">
+                <Circle radius="15" fill="#2ecc71"/> <Label text="Gro" style="-fx-font-weight: bold;"/>
+                <Label text="5 Kartu" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/>
+            </VBox>
+
+        </HBox>
+
+        <Label fx:id="noVictimLabel" text="Tidak ada pemain di sekitar area ini."
+               style="-fx-text-fill: #7f8c8d; -fx-font-style: italic;" visible="false" managed="false"/>
+
+        <Separator/>
+
+        <Button fx:id="skipButton" text="LEWATI" onAction="#handleSkip"
+                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20;"
+                visible="false" managed="false"/>
+
+    </VBox>
+
+</StackPane>
