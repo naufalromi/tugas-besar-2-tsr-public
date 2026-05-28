@@ -1,9 +1,12 @@
 package catan.model.state;
 
+import catan.api.ExperimentCard;
 import catan.api.Player;
 import catan.model.value.ResourceType;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public class PlayerImpl implements Player {
@@ -11,7 +14,7 @@ public class PlayerImpl implements Player {
     private int victoryPoint = 0;
     private int pipesCount = 0;
     private Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
-
+    private List<ExperimentCard> cards= new ArrayList<>();
     public PlayerImpl(String name, String color) {
         this.name = name;
         this.color = color;
@@ -50,4 +53,17 @@ public class PlayerImpl implements Player {
     public void addPipe() { this.pipesCount++; }
     @Override
     public void addVictoryPoint() { this.victoryPoint++; }
+    public int getAllResourceCount(){
+        int count=0;
+        for (ResourceType type : ResourceType.values()) {
+            count+=resources.get(type);
+        }
+        return count;
+    }
+    public List<ExperimentCard> getCards() {
+        return cards;
+    }
+     public void addCards(ExperimentCard card) {
+        this.cards.add(card);
+    }
 }

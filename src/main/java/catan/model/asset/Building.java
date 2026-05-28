@@ -6,8 +6,8 @@ import catan.model.graph.Node;
 public abstract class Building extends GameAsset {
     private final Node location;
 
-    protected Building(String id, Player owner, Node location) {
-        super(id, owner);
+    protected Building(Player owner, Node location) {
+        super(owner);
         this.location = location;
     }
 

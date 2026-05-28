@@ -4,8 +4,8 @@ import catan.api.Player;
 import catan.model.graph.Node;
 
 public class PosPantau extends Building {
-    public PosPantau(String id, Player owner, Node location) {
-        super(id, owner, location);
+    public PosPantau(Player owner, Node location) {
+        super(owner, location);
     }
 
     @Override

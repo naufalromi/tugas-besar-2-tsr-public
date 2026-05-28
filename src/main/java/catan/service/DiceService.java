@@ -1,8 +1,21 @@
 package catan.service;
 
+import java.util.Random;
+
 import catan.model.value.DiceRoll;
 
-public interface DiceService {
-    DiceRoll roll();
-    DiceRoll fixedRoll(int firstDie, int secondDie);
+public class DiceService {
+    private final Random random;
+
+    public DiceService() {
+        random=new Random();
+    }
+    DiceRoll roll(){
+        DiceRoll dice = new DiceRoll(random.nextInt(1,6),random.nextInt(1, 6));
+        return dice;
+    }
+    DiceRoll fixedRoll(int firstDie, int secondDie){
+        DiceRoll dice = new DiceRoll(firstDie, secondDie);
+        return dice;
+    }
 }

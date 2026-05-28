@@ -6,8 +6,8 @@ import catan.model.graph.Edge;
 public class Pipa extends GameAsset {
     private final Edge location;
 
-    public Pipa(String id, Player owner, Edge location) {
-        super(id, owner);
+    public Pipa(Player owner, Edge location) {
+        super(owner);
         this.location = location;
     }
 
