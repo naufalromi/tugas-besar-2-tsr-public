@@ -1,6 +1,6 @@
 package catan.api;
 
-import catan.value.ResourceType;
+import catan.model.value.ResourceType;
 
 public interface Player {
     String getName();
