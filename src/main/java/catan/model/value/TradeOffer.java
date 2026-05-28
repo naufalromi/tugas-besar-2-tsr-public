@@ -2,6 +2,8 @@ package catan.model.value;
 
 import catan.api.Player;
 
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Map;
 
 public class TradeOffer {
@@ -16,10 +18,17 @@ public class TradeOffer {
             Map<ResourceType, Integer> offeredResources,
             Map<ResourceType, Integer> requestedResources
     ) {
+        if (sourcePlayer == null || targetPlayer == null) {
+            throw new IllegalArgumentException("Pemain tidak boleh ada yang null!");
+        }
+        if (offeredResources == null || requestedResources == null) {
+            throw new IllegalArgumentException("Daftar resource tawaran/permintaan tidak boleh null!");
+        }
+
         this.sourcePlayer = sourcePlayer;
         this.targetPlayer = targetPlayer;
-        this.offeredResources = offeredResources;
-        this.requestedResources = requestedResources;
+        this.offeredResources = Collections.unmodifiableMap(new EnumMap<>(offeredResources));
+        this.requestedResources = Collections.unmodifiableMap(new EnumMap<>(requestedResources));
     }
 
     public Player getSourcePlayer() {
@@ -39,7 +48,6 @@ public class TradeOffer {
     }
 
     public boolean isBankTrade() {
-        // Belum diimplementasikan.
-        return false;
+        return targetPlayer == null;
     }
 }

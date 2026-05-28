@@ -3,14 +3,15 @@ package catan.model.state;
 import catan.api.Player;
 import catan.model.value.ResourceType;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
 public class PlayerImpl implements Player {
-    private String name, color;
+    private final String name, color;
     private int victoryPoint = 0;
     private int pipesCount = 0;
-    private Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
+    private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
 
     public PlayerImpl(String name, String color) {
         this.name = name;
@@ -29,7 +30,6 @@ public class PlayerImpl implements Player {
     @Override
     public int getVictoryPoint() { return victoryPoint; }
 
-    @Override
     public int getPipesCount() { return pipesCount; }
 
     @Override
@@ -38,16 +38,34 @@ public class PlayerImpl implements Player {
     }
 
     @Override
+    public Map<ResourceType, Integer> getAllResources() {
+        return Collections.unmodifiableMap(resources);
+    }
+
+    @Override
     public void addResource(ResourceType type, int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Jumlah penambahan tidak boleh negatif!");
         resources.put(type, resources.get(type) + amount);
     }
 
     @Override
-    public void removeResource(ResourceType type, int amount) {
+    public void removeResource(ResourceType type, int amount) throws IllegalArgumentException {
+        if (amount < 0) throw new IllegalArgumentException("Jumlah pengurangan tidak boleh negatif!");
         int current = resources.get(type);
-        if (current >= amount) resources.put(type, current - amount);
+        if (current < amount) {
+            throw new IllegalArgumentException(name + " tidak memiliki cukup resource " + type);
+        }
+        resources.put(type, current - amount);
+        assert resources.get(type) >= 0 : "Internal Error: Resource " + name + " bocor menjadi negatif!";
     }
-    public void addPipe() { this.pipesCount++; }
+
+    public void addPipe() {
+        this.pipesCount++;
+    }
+
     @Override
-    public void addVictoryPoint() { this.victoryPoint++; }
+    public void addVictoryPoint(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("VP tidak boleh negatif!");
+        this.victoryPoint += amount;
+    }
 }

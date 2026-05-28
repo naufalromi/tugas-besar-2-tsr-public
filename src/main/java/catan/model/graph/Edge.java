@@ -2,7 +2,7 @@ package catan.model.graph;
 
 import catan.model.asset.Pipa;
 
-public class Edge { //ini tuh yang tempat bangun road
+public class Edge {
     private final Node startNode;
     private final Node endNode;
     private Pipa pipe;
@@ -25,21 +25,23 @@ public class Edge { //ini tuh yang tempat bangun road
     }
 
     public boolean hasPipe() {
-        // Belum diimplementasikan.
-        return false;
+        return pipe != null;
     }
 
     public boolean touches(Node node) {
-        // Belum diimplementasikan.
-        return false;
+        return startNode.equals(node) || endNode.equals(node);
     }
 
     public Node getOppositeNode(Node node) {
-        // Belum diimplementasikan.
-        return null;
+        if (node.equals(startNode)) return endNode;
+        if (node.equals(endNode)) return startNode;
+        throw new IllegalArgumentException("Node yang diminta bukan bagian dari Edge ini.");
     }
 
     public void placePipe(Pipa pipe) {
-        // Belum diimplementasikan.
+        if (this.pipe != null) {
+            throw new IllegalStateException("Sudah ada pipa yang dibangun di jalur ini!");
+        }
+        this.pipe = pipe;
     }
 }

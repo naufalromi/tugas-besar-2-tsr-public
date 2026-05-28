@@ -7,10 +7,12 @@ import java.util.Collections;
 import java.util.List;
 
 public class Tile {
-    private int col, row;
-    private TerrainType type;
-    private int number;
+    private final int col;
+    private final int row;
+    private final TerrainType type;
+    private final int number;
     private boolean hasNimon;
+
     private final List<Node> cornerNodes = new ArrayList<>();
     private final List<Edge> borderEdges = new ArrayList<>();
 
@@ -22,7 +24,6 @@ public class Tile {
         this.hasNimon = hasNimon;
     }
 
-    // Getter
     public int getCol() { return col; }
     public int getRow() { return row; }
     public TerrainType getType() { return type; }
@@ -32,24 +33,23 @@ public class Tile {
     public List<Edge> getBorderEdges() { return Collections.unmodifiableList(borderEdges); }
 
     public boolean producesOn(int diceValue) {
-        // Belum diimplementasikan.
-        return false;
+        return canProduceResource() && this.number == diceValue;
     }
 
     public boolean canProduceResource() {
-        // Belum diimplementasikan.
-        return false;
+        return type != TerrainType.GURUN &&
+                type != TerrainType.LAUT &&
+                !hasNimon;
     }
 
     public void attachCornerNode(Node node) {
-        // Belum diimplementasikan.
+        if (!cornerNodes.contains(node)) cornerNodes.add(node);
     }
 
     public void attachBorderEdge(Edge edge) {
-        // Belum diimplementasikan.
+        if (!borderEdges.contains(edge)) borderEdges.add(edge);
     }
 
-    // Setter
     public void setHasNimon(boolean status) {
         this.hasNimon = status;
     }
