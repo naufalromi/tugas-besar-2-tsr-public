@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.RollDiceController"
+           style="-fx-background-color: rgba(0, 0, 0, 0.6);">
+
+    <VBox alignment="CENTER" spacing="25" maxWidth="400" maxHeight="350"
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 15; -fx-border-color: #5d5440; -fx-border-width: 3;">
+
+        <padding>
+            <Insets top="30" right="30" bottom="30" left="30"/>
+        </padding>
+
+        <Label text="ROLL DICE" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+        <HBox spacing="20" alignment="CENTER">
+            <StackPane style="-fx-background-color: white; -fx-border-color: #bdc3c7; -fx-border-width: 2; -fx-background-radius: 10; -fx-border-radius: 10;"
+                       prefWidth="80" prefHeight="80">
+                <Label fx:id="dice1Label" text="?" style="-fx-font-size: 40px; -fx-font-weight: bold;"/>
+            </StackPane>
+
+            <Label text="+" style="-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+
+            <StackPane style="-fx-background-color: white; -fx-border-color: #bdc3c7; -fx-border-width: 2; -fx-background-radius: 10; -fx-border-radius: 10;"
+                       prefWidth="80" prefHeight="80">
+                <Label fx:id="dice2Label" text="?" style="-fx-font-size: 40px; -fx-font-weight: bold;"/>
+            </StackPane>
+        </HBox>
+
+        <StackPane>
+            <Button fx:id="rollButton" text="ROLL!" onAction="#handleRoll"
+                    style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-padding: 10 30; -fx-background-radius: 20; -fx-cursor: hand;"/>
+
+            <Button fx:id="continueButton" text="APPLY" onAction="#handleContinue" visible="false"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-padding: 10 30; -fx-background-radius: 20; -fx-cursor: hand;"/>
+        </StackPane>
+
+    </VBox>
+</StackPane>

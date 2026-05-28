@@ -8,11 +8,16 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, -5, 0);
 }
 
+.bottom-bar {
+    -fx-padding: 20 40;
+    -fx-background-color: rgba(255,255,255,0.3);
+}
+
 .button {
     -fx-background-color: #ffbf00;
     -fx-text-fill: white;
-    -fx-padding: 10px 20px;
-    -fx-font-size: 14px;
+    -fx-padding: 6 14;
+    -fx-font-size: 13px;
     -fx-background-radius: 5px;
 }
 
@@ -26,7 +31,8 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-background-radius: 5px;
-    -fx-padding: 10 30;
+    -fx-padding: 6 20;
+    -fx-font-size: 11px;
 }
 
 .button-end-turn:hover {
@@ -35,7 +41,7 @@
 }
 
 .label {
-    -fx-font-size: 16px;
+    -fx-font-size: 15px;
     -fx-text-fill: #333;
 }
 
@@ -43,8 +49,14 @@
     -fx-background-color: transparent;
     -fx-text-fill: #333;
     -fx-font-weight: bold;
-    -fx-font-size: 28px;
-    -fx-padding: 10;
+    -fx-font-size: 24px;
+    -fx-padding: 4;
+}
+
+.timer-caption {
+    -fx-font-size: 11px;
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
 }
 
 .hex-tile {
@@ -59,13 +71,33 @@
     -fx-cursor: hand;
 }
 
-.terrain-hutan { -fx-background-color: #b8d8ba; }
-.terrain-bukit { -fx-background-color: #e09f7d; }
-.terrain-ladang { -fx-background-color: #fef3c7; }
-.terrain-gunung { -fx-background-color: #cbd5e1; }
-.terrain-kebun-pisang { -fx-background-color: #ecfccb; }
-.terrain-gurun { -fx-background-color: #faebd7; }
-.terrain-laut { -fx-background-color: #85b3d1; }
+.terrain-hutan {
+    -fx-background-color: #b8d8ba;
+}
+
+.terrain-bukit {
+    -fx-background-color: #e09f7d;
+}
+
+.terrain-ladang {
+    -fx-background-color: #fef3c7;
+}
+
+.terrain-gunung {
+    -fx-background-color: #cbd5e1;
+}
+
+.terrain-kebun-pisang {
+    -fx-background-color: #ecfccb;
+}
+
+.terrain-gurun {
+    -fx-background-color: #faebd7;
+}
+
+.terrain-laut {
+    -fx-background-color: #85b3d1;
+}
 
 .circle-token {
     -fx-background-color: white;

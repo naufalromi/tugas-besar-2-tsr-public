@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<HBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="catan.controller.BottomBarController"
+      spacing="30"
+      alignment="CENTER_RIGHT"
+      styleClass="bottom-bar">
+
+    <HBox fx:id="resourceBar"
+          spacing="15"
+          alignment="CENTER_LEFT"
+          HBox.hgrow="ALWAYS" />
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="BUILDING COSTS"
+                styleClass="button-info"
+                onAction="#handleShowBuildingCosts"/>
+
+        <Button text="TRADE"
+                styleClass="button-action"
+                onAction="#handleTradeMenu"/>
+
+        <Button text="DEV CARDS"
+                styleClass="button-action"
+                onAction="#handleDevCards"/>
+    </HBox>
+
+    <VBox alignment="CENTER_RIGHT" spacing="2">
+        <Label fx:id="timerLabel"
+               text="01:30"
+               styleClass="timer-panel"/>
+
+        <Label text="TIME REMAINING"
+               styleClass="timer-caption"/>
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="SET DICE"
+                styleClass="button-dev"
+                onAction="#handleSetDice"/>
+
+        <Button text="ROLL DICE"
+                onAction="#handleRollDice"/>
+
+        <Button text="END TURN"
+                styleClass="button-end-turn"
+                onAction="#handleEndTurn"/>
+    </HBox>
+
+</HBox>

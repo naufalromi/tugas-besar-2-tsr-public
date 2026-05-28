@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.BuildingCostController"
+           style="-fx-background-color: rgba(0, 0, 0, 0.6);">
+
+    <VBox alignment="CENTER"
+          spacing="20"
+          prefWidth="650"
+          prefHeight="420"
+          maxWidth="700"
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #5d5440; -fx-border-width: 2;">
+
+        <padding>
+            <Insets top="28" right="40" bottom="28" left="40"/>
+        </padding>
+
+        <Label text="BUILD COSTS"
+               style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+        <Separator/>
+
+        <GridPane hgap="30"
+                  vgap="18"
+                  alignment="CENTER_LEFT">
+
+            <Label text="PIPA"
+                   style="-fx-font-weight: bold;"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="0"/>
+
+            <Label text="1 Kayu, 1 Bata"
+                   wrapText="true"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="1"/>
+
+            <Label text="POS PANTAU"
+                   style="-fx-font-weight: bold;"
+                   GridPane.rowIndex="1"
+                   GridPane.columnIndex="0"/>
+
+            <Label text="1 Kayu, 1 Bata, 1 Gandum, 1 Pisang"
+                   wrapText="true"
+                   GridPane.rowIndex="1"
+                   GridPane.columnIndex="1"/>
+
+            <Label text="LABORATORIUM"
+                   style="-fx-font-weight: bold;"
+                   GridPane.rowIndex="2"
+                   GridPane.columnIndex="0"/>
+
+            <Label text="2 Gandum, 3 Bijih"
+                   wrapText="true"
+                   GridPane.rowIndex="2"
+                   GridPane.columnIndex="1"/>
+
+            <Label text="KARTU"
+                   style="-fx-font-weight: bold;"
+                   GridPane.rowIndex="3"
+                   GridPane.columnIndex="0"/>
+
+            <Label text="1 Gandum, 1 Pisang, 1 Bijih"
+                   wrapText="true"
+                   GridPane.rowIndex="3"
+                   GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <Separator/>
+
+        <Button text="CLOSE"
+                onAction="#handleClose"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 24; -fx-background-radius: 5;"/>
+    </VBox>
+
+</StackPane>
