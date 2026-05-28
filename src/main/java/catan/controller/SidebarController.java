@@ -73,7 +73,6 @@ public class SidebarController {
 
         logContainer.getChildren().add(0, entry);
 
-        // Batasi log maksimal 20 baris agar tidak memakan memori
         if (logContainer.getChildren().size() > 20) {
             logContainer.getChildren().remove(logContainer.getChildren().size() - 1);
         }

@@ -22,7 +22,6 @@ public class RollDiceController implements DialogController {
 
     @FXML
     private void handleRoll(ActionEvent event) {
-        // Logika kocok dadu acak
         int d1 = (int)(Math.random() * 6) + 1;
         int d2 = (int)(Math.random() * 6) + 1;
 
@@ -32,7 +31,6 @@ public class RollDiceController implements DialogController {
         // TODO: Kirim hasil kocokan ke MainGameController/GameEngine
         System.out.println("Hasil Dadu: " + (d1 + d2));
 
-        // Sembunyikan tombol roll, tampilkan tombol ambil resource
         rollButton.setVisible(false);
         continueButton.setVisible(true);
     }
@@ -40,7 +38,6 @@ public class RollDiceController implements DialogController {
     @FXML
     private void handleContinue(ActionEvent event) {
         if (mainController != null) {
-            // Lanjut ke fase pembagian resource
             mainController.closeDialog();
         }
     }

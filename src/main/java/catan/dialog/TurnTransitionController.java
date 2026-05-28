@@ -19,7 +19,6 @@ public class TurnTransitionController implements DialogController {
         this.mainController = mainController;
     }
 
-    // Method ini dipanggil oleh MainGameController sesaat SEBELUM dialog dimunculkan
     public void setupNextPlayer(String playerName, String hexColor) {
         nextPlayerNameLabel.setText(playerName);
         playerColorIndicator.setFill(Color.web(hexColor));
@@ -27,7 +26,6 @@ public class TurnTransitionController implements DialogController {
 
     @FXML
     private void handleStartTurn(ActionEvent event) {
-        // Menutup layar transisi agar map terbuka dan pemain bisa memulai
         if (mainController != null) {
             mainController.closeDialog();
             // TODO: (Opsional) Trigger reset timer atau ubah state menjadi "MAIN_PHASE" di sini

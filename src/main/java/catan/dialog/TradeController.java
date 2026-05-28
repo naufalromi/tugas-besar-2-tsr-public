@@ -26,12 +26,9 @@ public class TradeController implements DialogController {
 
     @FXML
     public void initialize() {
-        // Setup Pilihan Resource
         String[] resources = {"KAYU", "BATA", "GANDUM", "BIJIH", "PISANG"};
         giveResourceCombo.setItems(FXCollections.observableArrayList(resources));
         getResourceCombo.setItems(FXCollections.observableArrayList(resources));
-
-        // Setup Nilai Spinner (Min 0, Max 20, Default 1)
         giveAmountSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 1));
         getAmountSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 1));
     }

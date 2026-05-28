@@ -19,15 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainGameController {
-
-    // --- INJEKSI OTOMATIS JAVAFX ---
     @FXML private BoardController boardController;
     @FXML private SidebarController sidebarController;
     @FXML private BottomBarController bottomBarController;
     @FXML private AnchorPane overlayLayer;
 
-    // --- DOMAIN LOGIC (Dummy Data) ---
-    // TODO: Ganti data dummy ini dengan GameEngine milikmu nanti
+    // TODO: Ganti data dummy ini dengan GameEngine
     private Board gameBoard;
     private List<Player> players;
     private int currentPlayerIndex = 0;
@@ -37,19 +34,15 @@ public class MainGameController {
 
     @FXML
     public void initialize() {
-        // 1. Berikan referensi MainController ke semua sub-controller
         if (boardController != null) boardController.setMainController(this);
         if (sidebarController != null) sidebarController.setMainController(this);
         if (bottomBarController != null) bottomBarController.setMainController(this);
 
-        // 2. Setup Data Permainan
         setupDummyData();
 
-        // 3. Render UI Awal
         updateAllUI();
         sidebarController.log("Game dimulai! Giliran " + players.get(currentPlayerIndex).getName());
 
-        // 4. Jalankan Timer
         setupTimer();
     }
 
@@ -80,39 +73,22 @@ public class MainGameController {
         bottomBarController.updateResourceBar(currentPlayer);
     }
 
-    // --- DELEGASI DARI BOTTOM BAR ---
-
     public void handleRollDice() {
-        // Karena logika random dadu sudah kita taruh di RollDiceController,
-        // kita cukup memunculkan pop-upnya saja di sini.
         showDialog("dialogs/RollDiceDialog.fxml");
     }
 
     public void handleEndTurn() {
-        // 1. Reset timer
         secondsRemaining = 90;
-
-        // 2. Pindah giliran ke pemain selanjutnya
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         Player nextPlayer = players.get(currentPlayerIndex);
-
-        // 3. Update UI di background (akan tertutup oleh layar transisi)
         updateAllUI();
         sidebarController.log("Giliran berpindah ke " + nextPlayer.getName());
-
-        // 4. Munculkan layar transisi penuh (Turn Transition)
         DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");
-
-        // 5. Suntikkan nama dan warna pemain ke layar transisi
         if (controller instanceof TurnTransitionController turnController) {
             turnController.setupNextPlayer(nextPlayer.getName(), nextPlayer.getColor());
         }
     }
 
-    /**
-     * Memuat dan menampilkan pop-up FXML ke dalam overlayLayer.
-     * Mengembalikan DialogController agar bisa disuntik data tambahan jika perlu.
-     */
     public DialogController showDialog(String fxmlPath) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/catan/fxml/" + fxmlPath));
@@ -121,7 +97,6 @@ public class MainGameController {
             Object controller = loader.getController();
             DialogController validDialogController = null;
 
-            // Menggunakan Java 16+ Pattern Matching for instanceof (Tanpa Casting!)
             if (controller instanceof DialogController dialogController) {
                 dialogController.setMainController(this);
                 validDialogController = dialogController;
@@ -149,8 +124,6 @@ public class MainGameController {
         overlayLayer.getChildren().clear();
         overlayLayer.setMouseTransparent(true);
     }
-
-    // --- DELEGASI DARI BOARD ---
 
     public void handleNodeClicked(int nodeId) {
         Player currentPlayer = players.get(currentPlayerIndex);

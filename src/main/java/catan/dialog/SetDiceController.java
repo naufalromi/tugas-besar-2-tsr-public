@@ -20,7 +20,6 @@ public class SetDiceController implements DialogController {
 
     @FXML
     public void initialize() {
-        // Nilai min, max, dan initial diatur di FXML, tapi Factory wajib di-set agar Spinner bekerja
         dice1Spinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 6, 3));
         dice2Spinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 6, 4));
     }
