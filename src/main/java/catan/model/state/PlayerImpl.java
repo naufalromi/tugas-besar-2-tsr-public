@@ -19,8 +19,7 @@ public class PlayerImpl implements Player {
     private int pipesCount = 0;
     private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
     private final List<GameAsset> assets = new ArrayList<>();
-    private final List<ExperimentCard> unplayedCards = new ArrayList<>();
-    private final List<ExperimentCard> playedCards = new ArrayList<>();
+    private List<ExperimentCard> cards = new ArrayList<>();
 
     public PlayerImpl(String name, String color) {
         this.name = name;
@@ -46,7 +45,6 @@ public class PlayerImpl implements Player {
         return resources.getOrDefault(type, 0);
     }
 
-    @Override
     public Map<ResourceType, Integer> getAllResources() {
         return Collections.unmodifiableMap(resources);
     }
@@ -77,49 +75,13 @@ public class PlayerImpl implements Player {
     }
 
     @Override
-    public void addVictoryPoint(int amount) {
-        if (amount < 0) throw new IllegalArgumentException("Victory Point amount cannot be negative!");
-        this.victoryPoint += amount;
-    }
+    public void addVictoryPoint() { this.victoryPoint++; }
 
-    @Override
-    public void removeVictoryPoint(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Victory Point removal amount cannot be negative!");
-        }
-        if (this.victoryPoint < amount) {
-            throw new IllegalStateException(name + " does not have enough Victory Points to remove!");
-        }
-        this.victoryPoint -= amount;
+    public List<ExperimentCard> getCards() {
+        return cards;
     }
-
-    public void addExperimentCard(ExperimentCard card) {
-        if (card == null) {
-            throw new IllegalArgumentException("Card cannot be null!");
-        }
-        unplayedCards.add(card);
-    }
-
-    public void playExperimentCard(ExperimentCard card) {
-        if (!unplayedCards.contains(card)) {
-            throw new IllegalStateException(name + " does not have this card in hand!");
-        }
-        unplayedCards.remove(card);
-        playedCards.add(card);
-    }
-
-    public List<ExperimentCard> getUnplayedCards() {
-        return Collections.unmodifiableList(unplayedCards);
-    }
-
-    public List<ExperimentCard> getPlayedCards() {
-        return Collections.unmodifiableList(playedCards);
-    }
-
-    public int getPlayedKnightsCount() {
-        return (int) playedCards.stream()
-                .filter(card -> card.getCardName().toLowerCase().contains("knight"))
-                .count();
+    public void addCards(ExperimentCard card) {
+        this.cards.add(card);
     }
 
     public void addAsset(GameAsset asset) {

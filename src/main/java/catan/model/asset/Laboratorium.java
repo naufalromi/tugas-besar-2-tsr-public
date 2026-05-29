@@ -6,9 +6,8 @@ import catan.model.graph.Node;
 import java.util.Objects;
 
 public class Laboratorium extends Building {
-    public Laboratorium(String id, Player owner, Node location) {
-
-        super(id, owner, location);
+    public Laboratorium(Player owner, Node location) {
+        super(owner, location);
     }
 
     @Override

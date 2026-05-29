@@ -20,7 +20,7 @@ public class VictoryPointCard implements ExperimentCard {
         if (player == null) throw new IllegalArgumentException("Pemain tidak boleh null!");
 
         int currentVp = player.getVictoryPoint();
-        player.addVictoryPoint(1);
+        player.addVictoryPoint();
 
         assert player.getVictoryPoint() == currentVp + 1 : "Fatal Error: Gagal menambahkan VP dari kartu!";
 

@@ -1,12 +1,27 @@
 package catan.service;
 
-import catan.api.GameState;
+import java.util.List;
+
 import catan.api.Player;
 
-import java.util.Optional;
 
-public interface VictoryService {
-    int calculateVictoryPoints(GameState state, Player player);
-    boolean hasWon(GameState state, Player player);
-    Optional<Player> findWinner(GameState state);
+public class VictoryService {
+    private final List<Player> players;
+    public VictoryService(List<Player> players){
+        this.players=players;
+    }
+    int calculateVictoryPoints(Player player){
+        return player.getVictoryPoint();
+    }
+    Player findWinner(){
+        Player winner=null;
+        int biggest=0;
+        for (Player player : players) {
+            if (biggest<=calculateVictoryPoints(player)){
+                biggest=calculateVictoryPoints(player);
+                winner=player;
+            }
+        }
+        return winner;
+    }
 }

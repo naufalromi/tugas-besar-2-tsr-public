@@ -8,8 +8,8 @@ import java.util.Objects;
 public abstract class Building extends GameAsset {
     private final Node location;
 
-    protected Building(String id, Player owner, Node location) {
-        super(id, owner);
+    protected Building(Player owner, Node location) {
+        super(owner);
         this.location = Objects.requireNonNull(location,
                 "Building location (Node) cannot be null.");
     }

@@ -1,10 +1,37 @@
 package catan.service;
 
-import catan.api.GameState;
+import java.util.List;
+
+import catan.api.Bank;
+import catan.api.Player;
+import catan.model.graph.Board;
+import catan.model.graph.Node;
 import catan.model.graph.Tile;
 import catan.model.value.DiceRoll;
 
-public interface ResourceProductionService {
-    void distributeResources(GameState state, DiceRoll roll);
-    void distributeFromTile(GameState state, Tile tile);
+public class ResourceProductionService {
+    private final Board board;
+    private final Bank bank;
+    private final List<Player> players;
+    public ResourceProductionService(Board board,Bank bank,List<Player> players){
+        this.bank=bank;
+        this.board=board;
+        this.players=players;
+    }
+    void distributeResources(DiceRoll roll){
+        List<Tile> tiles=board.getTilesByDiceNumber(roll.getTotal());
+        for (Tile tile : tiles) {
+            distributeFromTile(tile);
+        }    
+    }
+    void distributeFromTile(Tile tile){
+        for (Player player: players) {
+            for (Node node : tile.getCornerNodes()){
+                if (node.hasBuilding() && node.getBuilding().getOwner()==player) {
+                    bank.takeResource(tile.getType().getResourceType(), 1);
+                    player.addResource(tile.getType().getResourceType(), 1);
+                }
+            }    
+        }
+    }
 }
