@@ -8,7 +8,7 @@
            fx:controller="catan.dialog.TradeController"
            style="-fx-background-color: rgba(0, 0, 0, 0.6);">
 
-    <VBox alignment="CENTER" spacing="15" maxWidth="500" maxHeight="450"
+    <VBox alignment="CENTER" spacing="15" maxWidth="640" maxHeight="620"
           style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-color: #5d5440; -fx-border-width: 2;">
 
         <padding>
@@ -40,8 +40,51 @@
             </Tab>
 
             <Tab text="ANTAR PEMAIN">
-                <VBox spacing="15" alignment="CENTER" style="-fx-padding: 15;">
-                    <Label text="Fitur trade pemain akan menampilkan UI serupa" style="-fx-text-fill: #888;"/>
+                <VBox spacing="12" alignment="CENTER" style="-fx-padding: 15;">
+                    <VBox spacing="4" alignment="CENTER_LEFT"
+                          style="-fx-background-color: #ffffff; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #ddd4c4; -fx-border-radius: 6;">
+                        <Label fx:id="activePlayerLabel" text="Pemain aktif: -" style="-fx-font-weight: bold;"/>
+                        <Label fx:id="responderLabel" text="Pilih target transaksi." style="-fx-font-size: 12px; -fx-text-fill: #5d5440;"/>
+                        <Label fx:id="pendingOfferLabel" text="Belum ada penawaran." wrapText="true"
+                               style="-fx-font-size: 12px; -fx-text-fill: #333;"/>
+                        <Label fx:id="targetResourceLabel" text="Resource target: -" wrapText="true"
+                               style="-fx-font-size: 12px; -fx-text-fill: #333;"/>
+                    </VBox>
+
+                    <HBox spacing="18" alignment="CENTER">
+                        <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #ffeaa7; -fx-padding: 10; -fx-background-radius: 5;">
+                            <Label text="PEMAIN INI BERIKAN" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="playerGiveResourceCombo" promptText="Pilih Resource"/>
+                            <Spinner fx:id="playerGiveAmountSpinner" prefWidth="80"/>
+                        </VBox>
+
+                        <Label text="DITUKAR" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+                        <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #dff9fb; -fx-padding: 10; -fx-background-radius: 5;">
+                            <Label text="PEMAIN INI MINTA" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="playerGetResourceCombo" promptText="Pilih Resource"/>
+                            <Spinner fx:id="playerGetAmountSpinner" prefWidth="80"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="5" alignment="CENTER">
+                        <Label text="TARGET AWAL" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="targetPlayerCombo" promptText="Pemain yang punya resource diminta" prefWidth="260"/>
+                    </VBox>
+
+                    <Label fx:id="playerTradeStatusLabel" text="Trade antar pemain hanya tersedia setelah lempar dadu."
+                           wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #888;"/>
+
+                    <HBox spacing="10" alignment="CENTER">
+                        <Button fx:id="startPlayerTradeButton" text="KIRIM PENAWARAN" onAction="#handleStartPlayerTrade"
+                                style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button fx:id="acceptOfferButton" text="ACCEPT" onAction="#handleAcceptOffer"
+                                style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button fx:id="rejectOfferButton" text="REJECT" onAction="#handleRejectOffer"
+                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button fx:id="counterOfferButton" text="COUNTER-OFFER" onAction="#handleCounterOffer"
+                                style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    </HBox>
                 </VBox>
             </Tab>
         </TabPane>

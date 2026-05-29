@@ -10,6 +10,7 @@ import catan.model.graph.Node;
 import catan.model.state.GameStateImpl;
 import catan.model.state.PlayerImpl;
 import catan.model.value.DiceRoll;
+import catan.model.value.ResourceType;
 import catan.model.value.TradeOffer;
 import catan.model.value.TurnPhase;
 import catan.service.BuildService;
@@ -31,6 +32,7 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class MainGameController {
     @FXML private BoardController boardController;
@@ -345,6 +347,53 @@ public class MainGameController {
     public Player getCurrentPlayer() {
         return gameState.getCurrentPlayer();
     }
+
+    public List<Player> getPlayerTradeTargets(ResourceType requestedResource, int requestedAmount) {
+        return tradeService.getPlayerTradeTargets(gameState, requestedResource, requestedAmount);
+    }
+
+    public boolean canUsePlayerTrade() {
+        return tradeService.canUsePlayerTrade(gameState);
+    }
+
+    public TradeOffer createBankTradeOffer(
+            ResourceType offeredResource,
+            int offeredAmount,
+            ResourceType requestedResource,
+            int requestedAmount
+    ) {
+        return tradeService.createBankTradeOffer(
+                getCurrentPlayer(),
+                offeredResource,
+                offeredAmount,
+                requestedResource,
+                requestedAmount
+        );
+    }
+
+    public TradeOffer createPlayerTradeOffer(
+            Player source,
+            Player target,
+            ResourceType offeredResource,
+            int offeredAmount,
+            ResourceType requestedResource,
+            int requestedAmount
+    ) {
+        return tradeService.createPlayerTradeOffer(
+                gameState,
+                source,
+                target,
+                offeredResource,
+                offeredAmount,
+                requestedResource,
+                requestedAmount
+        );
+    }
+
+    public Map<ResourceType, Integer> getPlayerResourceCounts(Player player) {
+        return tradeService.getPlayerResourceCounts(player);
+    }
+
     public DiceRoll rollDice() {
         DiceRoll roll = diceService.roll();
         log("Hasil dadu: " + describeRoll(roll));
