@@ -11,39 +11,48 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SceneManager {
-    private static Stage stage;
-    private static List<Player> pendingPlayers = new ArrayList<>();
+    private static SceneManager instance;
+    private Stage stage;
 
-    public static void setStage(Stage s) { stage = s; }
-    public static Stage getStage() { return stage; }
+    private SceneManager() {}
 
-    public static void setPendingPlayers(List<Player> players) {
-        pendingPlayers = new ArrayList<>(players);
+    public static synchronized SceneManager getInstance() {
+        if (instance == null) {
+            instance = new SceneManager();
+        }
+        return instance;
     }
 
-    public static List<Player> consumePendingPlayers() {
-        List<Player> players = pendingPlayers;
-        pendingPlayers = new ArrayList<>();
-        return players;
+    public void setStage(Stage s) {
+        this.stage = s;
     }
 
-    public static void switchScene(String fxmlFile) {
+    public Stage getStage() {
+        return stage;
+    }
+
+    public <T> T switchScene(String fxmlFile) {
         try {
             String path = "/catan/fxml/" + fxmlFile;
-            URL fxmlLocation = SceneManager.class.getResource(path);
+            URL fxmlLocation = getClass().getResource(path);
 
             if (fxmlLocation == null) {
-                throw new RuntimeException("Can't find FXML: " + path + "\n");
+                throw new RuntimeException("Can't find FXML: " + path);
             }
 
             FXMLLoader loader = new FXMLLoader(fxmlLocation);
             Parent root = loader.load();
+
             if (stage != null && stage.getScene() != null) {
                 stage.getScene().setRoot(root);
             }
+
+            return loader.getController();
+
         } catch (IOException e) {
             System.err.println("Error when load FXML: " + e.getMessage());
             e.printStackTrace();
+            return null;
         }
     }
 }

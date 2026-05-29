@@ -14,7 +14,6 @@ public interface Player {
     void removeResource(ResourceType type, int amount);
     void addVictoryPoint();
     void addPipe();
-    int getAllResourceCount();
     List<ExperimentCard> getCards();
     void addCards(ExperimentCard card);
 }

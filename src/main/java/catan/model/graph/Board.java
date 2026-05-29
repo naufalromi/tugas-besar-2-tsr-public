@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 public class Board {
     private List<Tile> tiles = new ArrayList<>();
@@ -49,60 +50,63 @@ public class Board {
             TerrainType type = terrainPool.get(i);
 
             int number = 0;
-            boolean nimonDisini = false;
+            boolean thereNimon;
 
             if (type == TerrainType.GURUN) {
                 number = 0;
-                nimonDisini = true;
+                thereNimon = true;
             } else {
                 number = numberPool.get(numberIdx++);
+                thereNimon = false;
             }
 
-            Tile tile = new Tile(col, row, type, number, nimonDisini);
+            Tile tile = new Tile(col, row, type, number, thereNimon);
             tiles.add(tile);
-            if (nimonDisini) {
+            if (thereNimon) {
                 robberTile = tile;
             }
         }
     }
 
-    public List<Tile> getTiles() {
-        return tiles;
-    }
-
-    public List<Node> getNodes() {
-        return nodes;
-    }
-
-    public List<Edge> getEdges() {
-        return edges;
-    }
-
-    public Tile getRobberTile() {
-        return robberTile;
-    }
+    public List<Tile> getTiles() { return Collections.unmodifiableList(tiles); }
+    public List<Node> getNodes() { return Collections.unmodifiableList(nodes); }
+    public List<Edge> getEdges() { return Collections.unmodifiableList(edges); }
+    public Tile getRobberTile() { return robberTile; }
 
     public Tile getTileAt(int col, int row) {
-        // Belum diimplementasikan.
-        return null;
+        return tiles.stream()
+                .filter(t -> t.getCol() == col && t.getRow() == row)
+                .findFirst()
+                .orElse(null);
     }
 
     public List<Tile> getTilesByDiceNumber(int diceValue) {
-        // Belum diimplementasikan.
-        return Collections.emptyList();
+        return tiles.stream()
+                .filter(t -> t.producesOn(diceValue))
+                .collect(Collectors.toList());
     }
 
     public List<Node> getAdjacentNodes(Node node) {
-        // Belum diimplementasikan.
-        return Collections.emptyList();
+        return node.getAdjacentEdges().stream()
+                .map(edge -> edge.getOppositeNode(node))
+                .collect(Collectors.toList());
     }
 
     public List<Edge> getAdjacentEdges(Node node) {
-        // Belum diimplementasikan.
-        return Collections.emptyList();
+        return node.getAdjacentEdges();
     }
 
     public void moveRobber(Tile destination) {
-        // Belum diimplementasikan.
+        if (destination.equals(robberTile)) {
+            throw new IllegalArgumentException("Nimon is already on this tile!");
+        }
+        if (destination.getType() == TerrainType.LAUT) {
+            throw new IllegalArgumentException("Nimon cannot be moved to the sea tile!");
+        }
+        if (robberTile != null) {
+            robberTile.setHasNimon(false);
+        }
+        destination.setHasNimon(true);
+        robberTile = destination;
     }
 }

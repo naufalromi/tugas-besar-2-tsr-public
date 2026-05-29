@@ -18,12 +18,10 @@ public class DiceRoll {
     }
 
     public int getTotal() {
-        // Belum diimplementasikan.
-        return 0;
+        return firstDie + secondDie;
     }
 
     public boolean triggersRobber() {
-        // Belum diimplementasikan.
-        return false;
+        return getTotal() == 7;
     }
 }

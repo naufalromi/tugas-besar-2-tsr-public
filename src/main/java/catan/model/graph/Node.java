@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Node {//ini tuh yang tempat bangun rumah
+public class Node {
     private final List<Tile> adjacentTiles = new ArrayList<>();
     private final List<Edge> adjacentEdges = new ArrayList<>();
     private Building building;
@@ -24,24 +24,30 @@ public class Node {//ini tuh yang tempat bangun rumah
     }
 
     public boolean hasBuilding() {
-        // Belum diimplementasikan.
-        return false;
+        return building != null;
     }
 
     public boolean isAdjacentTo(Node other) {
-        // Belum diimplementasikan.
-        return false;
+        return adjacentEdges.stream()
+                .anyMatch(edge -> edge.touches(other));
     }
 
     public void attachTile(Tile tile) {
-        // Belum diimplementasikan.
+        if (!adjacentTiles.contains(tile)) {
+            adjacentTiles.add(tile);
+        }
     }
 
     public void attachEdge(Edge edge) {
-        // Belum diimplementasikan.
+        if (!adjacentEdges.contains(edge)) {
+            adjacentEdges.add(edge);
+        }
     }
 
     public void placeBuilding(Building building) {
-        // Belum diimplementasikan.
+        if (this.building != null) {
+            throw new IllegalStateException("Titik ini sudah ditempati oleh bangunan lain!");
+        }
+        this.building = building;
     }
 }

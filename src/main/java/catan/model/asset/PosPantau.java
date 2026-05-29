@@ -10,13 +10,11 @@ public class PosPantau extends Building {
 
     @Override
     public int getVictoryPointValue() {
-        // Belum diimplementasikan.
-        return 0;
+        return 1;
     }
 
     @Override
     public int getProductionMultiplier() {
-        // Belum diimplementasikan.
-        return 0;
+        return 1;
     }
 }

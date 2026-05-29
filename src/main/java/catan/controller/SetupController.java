@@ -21,9 +21,6 @@ public class SetupController {
     @FXML private ComboBox<String> playerCountCombo;
     @FXML private Label errorLabel;
 
-    private File selectedMapPlugin;
-    private File selectedBotPlugin;
-
     private final String[] availableColors = {
             "#d72638", // red
             "#247ba0", // blue
@@ -105,8 +102,8 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            selectedMapPlugin = selectedfile;
-            errorLabel.setText("Map plugin loaded: " + selectedfile.getName());
+            System.out.println("Success to select file");
+            // TODO: Gunakan PluginLoader untuk load file JAR ini
         } else {
             errorLabel.setText("");
         }
@@ -121,8 +118,8 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            selectedBotPlugin = selectedfile;
-            errorLabel.setText("Bot plugin loaded: " + selectedfile.getName());
+            System.out.println("Success to select file");
+            // TODO: Gunakan PluginLoader untuk load file JAR ini
         } else {
             errorLabel.setText("");
         }
@@ -139,28 +136,35 @@ public class SetupController {
         }
 
         // name validation
-        for (int i = 0; i < playerNameFields.size(); i++) {
-            String name = playerNameFields.get(i).getText().trim();
-            if (name.isEmpty()) {
-                errorLabel.setText("Player name cannot be empty.");
-                return;
-            }
+        boolean hasEmptyName = playerNameFields.stream()
+                .map(TextField::getText)
+                .map(String::trim)
+                .anyMatch(String::isEmpty);
+        if (hasEmptyName) {
+            errorLabel.setText("Player name cannot be empty.");
+            return;
         }
 
         // color validation
-        Set<String> uniqueColors = new HashSet<>(selectedColors.values());
-        if (uniqueColors.size() < selectedColors.size()) {
+        long uniqueColorCount = selectedColors.values().stream().distinct().count();
+        if (uniqueColorCount < selectedColors.size()) {
             errorLabel.setText("Players cannot choose the same color.");
             return;
         }
 
-        List<Player> players = new ArrayList<>();
+        List<Player> startingPlayers = new ArrayList<>();
         for (int i = 0; i < playerNameFields.size(); i++) {
             String name = playerNameFields.get(i).getText().trim();
-            players.add(new PlayerImpl(name, selectedColors.get(i)));
+            String color = selectedColors.get(i);
+            startingPlayers.add(new PlayerImpl(name, color));
         }
 
-        SceneManager.setPendingPlayers(players);
-        SceneManager.switchScene("Game.fxml");
+        MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");
+
+        if (mainController != null) {
+            // TODO: Buat method initializeGame(List<Player> players) di MainGameController
+            // mainController.initializeGame(startingPlayers);
+            System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
+        }
     }
 }

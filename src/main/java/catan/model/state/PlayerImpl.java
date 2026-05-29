@@ -1,20 +1,26 @@
 package catan.model.state;
 
-import catan.api.ExperimentCard;
 import catan.api.Player;
+import catan.api.ExperimentCard;
 import catan.model.value.ResourceType;
+import catan.model.asset.GameAsset;
+import catan.model.asset.Building;
+import catan.model.asset.Pipa;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 public class PlayerImpl implements Player {
-    private String name, color;
+    private final String name, color;
     private int victoryPoint = 0;
     private int pipesCount = 0;
-    private Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
-    private List<ExperimentCard> cards= new ArrayList<>();
+    private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
+    private final List<GameAsset> assets = new ArrayList<>();
+    private List<ExperimentCard> cards = new ArrayList<>();
+
     public PlayerImpl(String name, String color) {
         this.name = name;
         this.color = color;
@@ -32,7 +38,6 @@ public class PlayerImpl implements Player {
     @Override
     public int getVictoryPoint() { return victoryPoint; }
 
-    @Override
     public int getPipesCount() { return pipesCount; }
 
     @Override
@@ -40,30 +45,65 @@ public class PlayerImpl implements Player {
         return resources.getOrDefault(type, 0);
     }
 
+    public Map<ResourceType, Integer> getAllResources() {
+        return Collections.unmodifiableMap(resources);
+    }
+
     @Override
     public void addResource(ResourceType type, int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Addition amount cannot be negative!");
+        }
         resources.put(type, resources.get(type) + amount);
     }
 
     @Override
     public void removeResource(ResourceType type, int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Removal amount cannot be negative!");
+        }
         int current = resources.get(type);
-        if (current >= amount) resources.put(type, current - amount);
+        if (current < amount) {
+            throw new IllegalArgumentException(name + " does not have enough " + type + " resource!");
+        }
+        resources.put(type, current - amount);
+        assert resources.get(type) >= 0 : "Internal Error: Resource count for " + name + " leaked to negative!";
     }
-    public void addPipe() { this.pipesCount++; }
+
+    public void addPipe() {
+        this.pipesCount++;
+    }
+
     @Override
     public void addVictoryPoint() { this.victoryPoint++; }
-    public int getAllResourceCount(){
-        int count=0;
-        for (ResourceType type : ResourceType.values()) {
-            count+=resources.get(type);
-        }
-        return count;
-    }
+
     public List<ExperimentCard> getCards() {
         return cards;
     }
-     public void addCards(ExperimentCard card) {
+    public void addCards(ExperimentCard card) {
         this.cards.add(card);
+    }
+
+    public void addAsset(GameAsset asset) {
+        if (asset == null) {
+            throw new IllegalArgumentException("Asset cannot be null!");
+        }
+
+        assets.add(asset);
+        syncLegacyState(asset);
+    }
+
+    public List<GameAsset> getAssets() {
+        return Collections.unmodifiableList(assets);
+    }
+
+    private void syncLegacyState(GameAsset asset) {
+        if (asset instanceof Pipa) {
+            pipesCount++;
+            return;
+        }
+        if (asset instanceof Building b) {
+            victoryPoint += b.getVictoryPointValue();
+        }
     }
 }

@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 public class App extends Application{
     @Override
     public void start(Stage stage) throws Exception {
-        SceneManager.setStage(stage);
+        SceneManager.getInstance().setStage(stage);
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/catan/fxml/MainMenu.fxml"));
         Parent root = loader.load();
         stage.setScene(new Scene(root));

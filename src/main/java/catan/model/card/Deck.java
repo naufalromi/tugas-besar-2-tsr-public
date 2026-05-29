@@ -2,27 +2,45 @@ package catan.model.card;
 
 import catan.api.ExperimentCard;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class Deck {
-    private final Deque<ExperimentCard> cards = new ArrayDeque<>();
+    private final List<ExperimentCard> cards = new ArrayList<>();
 
     public ExperimentCard draw() {
-        // Belum diimplementasikan.
-        return null;
+        if (cards.isEmpty()) {
+            throw new IllegalStateException("Deck is empty. Cannot draw a card!");
+        }
+
+        int lastIndex = cards.size() - 1;
+        ExperimentCard drawnCard = cards.remove(lastIndex);
+
+        assert cards.size() == lastIndex : "Internal error: Failed to decrement card count in deck!";
+
+        return drawnCard;
     }
 
     public void shuffle() {
-        // Belum diimplementasikan.
+        Collections.shuffle(cards);
     }
-    
+
     public void addToDeck(ExperimentCard card) {
-        // Belum diimplementasikan.
+        if (card == null) {
+            throw new IllegalArgumentException("Card cannot be null!");
+        }
+        cards.add(card);
+    }
+
+    public void addAll(List<? extends ExperimentCard> newCards) {
+        if (newCards == null) {
+            throw new IllegalArgumentException("Card collection cannot be null!");
+        }
+        cards.addAll(newCards);
     }
 
     public int remainingCards() {
-        // Belum diimplementasikan.
-        return 0;
+        return cards.size();
     }
 }
