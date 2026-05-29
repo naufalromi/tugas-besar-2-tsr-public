@@ -21,18 +21,18 @@ public class BankImpl implements Bank {
     @Override
     public boolean hasResource(ResourceType type, int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Amount of resource can't be negative");
+            return false;
         }
         return inventory.getOrDefault(type, 0) >= amount;
     }
 
     @Override
-    public void takeResource(ResourceType type, int amount) throws IllegalStateException {
+    public void takeResource(ResourceType type, int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Amount of resource can't be negative");
         }
         if (!hasResource(type, amount)) {
-            throw new IllegalStateException("Bank is lack of resource " + type);
+            throw new IllegalArgumentException("Bank is lack of resource " + type);
         }
 
         int current = inventory.get(type);
@@ -48,6 +48,12 @@ public class BankImpl implements Bank {
         }
         inventory.put(type, inventory.getOrDefault(type, 0) + amount);
     }
+
+    @Override
+    public void returnResource(ResourceType type, int amount) {
+        depositResource(type, amount);
+    }
+
     public Map<ResourceType, Integer> getInventory() {
         return Collections.unmodifiableMap(inventory);
     }

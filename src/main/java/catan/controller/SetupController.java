@@ -162,8 +162,7 @@ public class SetupController {
         MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");
 
         if (mainController != null) {
-            // TODO: Buat method initializeGame(List<Player> players) di MainGameController
-            // mainController.initializeGame(startingPlayers);
+            mainController.initializeGame(startingPlayers);
             System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
         }
     }

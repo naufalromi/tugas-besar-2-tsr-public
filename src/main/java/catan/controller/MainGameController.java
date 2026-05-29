@@ -2,6 +2,7 @@ package catan.controller;
 
 import catan.api.ExperimentCard;
 import catan.api.Player;
+import catan.dialog.BuildConfirmController;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
 import catan.model.graph.Edge;
@@ -17,10 +18,10 @@ import catan.service.DiceService;
 import catan.service.ResourceProductionService;
 import catan.service.RobberService;
 import catan.service.TradeService;
-import catan.util.SceneManager;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -35,6 +36,7 @@ public class MainGameController {
     @FXML private BoardController boardController;
     @FXML private SidebarController sidebarController;
     @FXML private BottomBarController bottomBarController;
+    @FXML private javafx.scene.Node bottomBar;
     @FXML private AnchorPane overlayLayer;
 
     private GameStateImpl gameState;
@@ -47,6 +49,7 @@ public class MainGameController {
 
     private int secondsRemaining = 90;
     private Timeline timeline;
+    private boolean initialSetupWatchPostBuilt;
 
     @FXML
     public void initialize() {
@@ -54,23 +57,51 @@ public class MainGameController {
         if (sidebarController != null) sidebarController.setMainController(this);
         if (bottomBarController != null) bottomBarController.setMainController(this);
 
-        setupGameState();
+        initializeGame(null);
+    }
 
+    public void initializeGame(List<Player> players) {
+        if (players == null || players.isEmpty()) {
+            players = createDefaultPlayers();
+        }
+
+        secondsRemaining = 90;
+        initialSetupWatchPostBuilt = false;
+        setupGameState(players);
         updateAllUI();
-        log("Game dimulai! Giliran " + getCurrentPlayer().getName());
-
+        bottomBarController.updateTimerLabel(secondsRemaining);
+        log("Game dimulai! Giliran " + gameState.getCurrentPlayer().getName());
         setupTimer();
     }
 
-    private void setupGameState() {
-        gameState = new GameStateImpl();
-
-        List<Player> configuredPlayers = SceneManager.consumePendingPlayers();
-        if (configuredPlayers.isEmpty()) {
-            configuredPlayers = createDefaultPlayers();
+    public void setGameState(GameStateImpl loadedGameState) {
+        if (loadedGameState == null) {
+            throw new IllegalArgumentException("Loaded GameState can't be null");
+        }
+        if (loadedGameState.getAllPlayers().isEmpty()) {
+            throw new IllegalArgumentException("Loaded GameState must have at least one player");
         }
 
-        for (Player player : configuredPlayers) {
+        gameState = loadedGameState;
+        buildService = new BuildService(gameState);
+        resourceProductionService = new ResourceProductionService(
+                gameState.getBoard(),
+                gameState.getBank(),
+                gameState.getAllPlayers()
+        );
+
+        secondsRemaining = 90;
+        initialSetupWatchPostBuilt = false;
+        updateAllUI();
+        bottomBarController.updateTimerLabel(secondsRemaining);
+        log("Game dimuat! Giliran " + gameState.getCurrentPlayer().getName());
+        setupTimer();
+    }
+
+    private void setupGameState(List<Player> players) {
+        gameState = new GameStateImpl();
+
+        for (Player player : players) {
             gameState.addPlayer(player);
         }
 
@@ -91,7 +122,13 @@ public class MainGameController {
     }
 
     private void setupTimer() {
+        if (timeline != null) {
+            timeline.stop();
+        }
         timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            if (isInitialSetupPhase()) {
+                return;
+            }
             secondsRemaining--;
             bottomBarController.updateTimerLabel(secondsRemaining);
             if (secondsRemaining <= 0) {
@@ -103,10 +140,21 @@ public class MainGameController {
     }
 
     public void updateAllUI() {
-        Player currentPlayer = getCurrentPlayer();
+        Player currentPlayer = gameState.getCurrentPlayer();
         boardController.renderBoard(gameState.getBoard());
         sidebarController.refreshSidebar(gameState.getAllPlayers(), gameState.getCurrentPlayerIndex());
         bottomBarController.updateResourceBar(currentPlayer);
+        updateBottomBarVisibility();
+    }
+
+    private void updateBottomBarVisibility() {
+        if (bottomBar == null || gameState == null) {
+            return;
+        }
+
+        boolean shouldShowBottomBar = !isInitialSetupPhase();
+        bottomBar.setVisible(shouldShowBottomBar);
+        bottomBar.setManaged(shouldShowBottomBar);
     }
 
     public void handleRollDice() {
@@ -114,11 +162,20 @@ public class MainGameController {
     }
 
     public void handleEndTurn() {
+        if (isInitialSetupPhase()) {
+            log("Initial setup: bangun 1 Pos Pantau lalu 1 Pipa untuk mengakhiri giliran.");
+            return;
+        }
+
         secondsRemaining = 90;
         gameState.advanceToNextPlayer();
-        Player nextPlayer = getCurrentPlayer();
+        Player nextPlayer = gameState.getCurrentPlayer();
         updateAllUI();
         log("Giliran berpindah ke " + nextPlayer.getName());
+        showTurnTransition(nextPlayer);
+    }
+
+    private void showTurnTransition(Player nextPlayer) {
         DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");
         if (controller instanceof TurnTransitionController turnController) {
             turnController.setupNextPlayer(nextPlayer.getName(), nextPlayer.getColor());
@@ -168,9 +225,52 @@ public class MainGameController {
             return;
         }
 
-        buildService.buildWatchPost(nodes.get(nodeId));
-        log(getCurrentPlayer().getName() + " membangun Pos Pantau di Node " + nodeId);
-        updateAllUI();
+        Node node = nodes.get(nodeId);
+        if (isInitialSetupPhase()) {
+            handleInitialSetupNodeClicked(node, nodeId);
+            return;
+        }
+
+        if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
+            log("Bangunan hanya bisa dibuat setelah lempar dadu.");
+            return;
+        }
+
+        if (buildService.canBuildOnNode(node)){
+            if (node.hasBuilding()) {
+                showBuildConfirmation("Laboratorium", () -> {
+                buildService.upgradeToLaboratory(node);
+                log(gameState.getCurrentPlayer().getName() + " membangun Pos Pantau di Node " + nodeId);
+                updateAllUI();
+                });
+                return; 
+            }
+            showBuildConfirmation("Pos Pantau", () -> {
+                buildService.buildWatchPost(node);
+                log(gameState.getCurrentPlayer().getName() + " membangun Pos Pantau di Node " + nodeId);
+                updateAllUI();
+            });
+        }
+
+    }
+
+    private void handleInitialSetupNodeClicked(Node node, int nodeId) {
+        if (initialSetupWatchPostBuilt) {
+            log("Initial setup: Pos Pantau sudah dibangun. Sekarang bangun 1 Pipa.");
+            return;
+        }
+
+        if (node.hasBuilding()) {
+            log("Initial setup: Node " + nodeId + " sudah memiliki bangunan.");
+            return;
+        }
+
+        showBuildConfirmation("Pos Pantau", () -> {
+            buildService.buildWatchPost(node);
+            initialSetupWatchPostBuilt = true;
+            log(gameState.getCurrentPlayer().getName() + " membangun Pos Pantau di Node " + nodeId);
+            updateAllUI();
+        });
     }
 
     public void handleEdgeClicked(int edgeId) {
@@ -179,20 +279,72 @@ public class MainGameController {
             log("Edge " + edgeId + " belum terhubung ke model board.");
             return;
         }
+        Edge edge = edges.get(edgeId);
+        if (isInitialSetupPhase()) {
+            handleInitialSetupEdgeClicked(edge, edgeId);
+            return;
+        }
 
-        buildService.buildPipe(edges.get(edgeId));
-        log(getCurrentPlayer().getName() + " membangun Pipa di Edge " + edgeId);
-        updateAllUI();
+        if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
+            log("Pipa hanya bisa dibuat setelah lempar dadu.");
+            return;
+        }
+
+        if (buildService.canBuildOnEdge(edge)) {
+            showBuildConfirmation("Pipa", () -> {
+                buildService.buildPipe(edge);
+                log(gameState.getCurrentPlayer().getName() + " membangun Pipa di Edge " + edgeId);
+                updateAllUI();
+            });
+        }
+
     }
 
+    private void handleInitialSetupEdgeClicked(Edge edge, int edgeId) {
+        if (!initialSetupWatchPostBuilt) {
+            log("Initial setup: bangun Pos Pantau terlebih dahulu.");
+            return;
+        }
+
+        if (!buildService.canBuildOnEdge(edge)) {
+            log("Initial setup: Edge " + edgeId + " sudah memiliki Pipa.");
+            return;
+        }
+
+        showBuildConfirmation("Pipa", () -> {
+            buildService.buildPipe(edge);
+            log(gameState.getCurrentPlayer().getName() + " membangun Pipa di Edge " + edgeId);
+            updateAllUI();
+            Platform.runLater(this::finishInitialSetupTurn);
+        });
+    }
+
+    private void finishInitialSetupTurn() {
+        secondsRemaining = 90;
+        gameState.advanceToNextPlayer();
+        initialSetupWatchPostBuilt = false;
+
+        Player nextPlayer = gameState.getCurrentPlayer();
+        updateAllUI();
+
+        if (isInitialSetupPhase()) {
+            log("Giliran initial setup berpindah ke " + nextPlayer.getName());
+        } else {
+            log("Initial setup selesai. " + nextPlayer.getName() + " menunggu lempar dadu.");
+        }
+
+        showTurnTransition(nextPlayer);
+    }
+
+    private void showBuildConfirmation(String assetName, Runnable onConfirm) {
+        DialogController controller = showDialog("dialogs/BuildConfirmDialog.fxml");
+        if (controller instanceof BuildConfirmController confirmController) {
+            confirmController.setup(assetName, onConfirm);
+        }
+    }
     public Player getCurrentPlayer() {
         return gameState.getCurrentPlayer();
     }
-
-    public List<Player> getPlayers() {
-        return gameState.getAllPlayers();
-    }
-
     public DiceRoll rollDice() {
         DiceRoll roll = diceService.roll();
         log("Hasil dadu: " + describeRoll(roll));
@@ -211,6 +363,7 @@ public class MainGameController {
         }
 
         resourceProductionService.distributeResources(roll);
+        gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
         updateAllUI();
 
         if (roll.triggersRobber()) {
@@ -219,13 +372,13 @@ public class MainGameController {
     }
 
     public void startTurn() {
-        gameState.setTurnPhase(TurnPhase.MAIN_ACTION);
+        updateAllUI();
     }
 
     public boolean executeTrade(TradeOffer offer) {
         try {
             tradeService.executeTrade(gameState, offer);
-            log(getCurrentPlayer().getName() + " melakukan pertukaran.");
+            log(gameState.getCurrentPlayer().getName() + " melakukan pertukaran.");
             updateAllUI();
             return true;
         } catch (IllegalArgumentException exception) {
@@ -240,19 +393,19 @@ public class MainGameController {
             return null;
         }
 
-        ExperimentCard card = cardService.drawCard(gameState.getDeck(), getCurrentPlayer());
+        ExperimentCard card = cardService.drawCard(gameState.getDeck(), gameState.getCurrentPlayer());
         if (card == null) {
             log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
             return null;
         }
 
-        log(getCurrentPlayer().getName() + " membeli " + card.getCardName());
+        log(gameState.getCurrentPlayer().getName() + " membeli " + card.getCardName());
         updateAllUI();
         return card;
     }
 
     public void playExperimentCard(int cardIndex) {
-        if (cardIndex < 0 || cardIndex >= getCurrentPlayer().getCards().size()) {
+        if (cardIndex < 0 || cardIndex >= gameState.getCurrentPlayer().getCards().size()) {
             log("Kartu tidak valid.");
             return;
         }
@@ -263,7 +416,7 @@ public class MainGameController {
 
     public List<Player> getStealablePlayers() {
         List<Player> targets = new ArrayList<>();
-        Player currentPlayer = getCurrentPlayer();
+        Player currentPlayer = gameState.getCurrentPlayer();
 
         for (Player player : gameState.getAllPlayers()) {
             if (player != currentPlayer && player.getAllResourceCount() > 0) {
@@ -275,8 +428,8 @@ public class MainGameController {
     }
 
     public void stealFromPlayer(Player source) {
-        robberService.stealResource(gameState, source, getCurrentPlayer());
-        log(getCurrentPlayer().getName() + " mencoba mencuri dari " + source.getName());
+        robberService.stealResource(gameState, source, gameState.getCurrentPlayer());
+        log(gameState.getCurrentPlayer().getName() + " mencoba mencuri dari " + source.getName());
         updateAllUI();
     }
 
@@ -293,5 +446,9 @@ public class MainGameController {
     private String describeRoll(DiceRoll roll) {
         return roll.getFirstDie() + " + " + roll.getSecondDie()
                 + " = " + (roll.getFirstDie() + roll.getSecondDie());
+    }
+
+    private boolean isInitialSetupPhase() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.INITIAL_SETUP;
     }
 }

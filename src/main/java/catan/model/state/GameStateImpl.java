@@ -18,6 +18,7 @@ public class GameStateImpl implements GameState {
     private final List<Player> players;
     private int currentPlayerIndex;
     private TurnPhase turnPhase;
+    private int initialSetupTurnsCompleted;
     private Player longestRoadHolder = null;
     private Player largestArmyHolder = null;
 
@@ -28,6 +29,7 @@ public class GameStateImpl implements GameState {
         this.players = new ArrayList<>();
         this.currentPlayerIndex = 0;
         this.turnPhase = TurnPhase.INITIAL_SETUP;
+        this.initialSetupTurnsCompleted = 0;
     }
 
     public GameStateImpl(Board board, Bank bank, Deck deck, List<Player> players, int currentPlayerIndex, TurnPhase turnPhase) {
@@ -40,6 +42,9 @@ public class GameStateImpl implements GameState {
         this.players = players;
         this.currentPlayerIndex = currentPlayerIndex;
         this.turnPhase = turnPhase;
+        this.initialSetupTurnsCompleted = turnPhase == TurnPhase.INITIAL_SETUP
+                ? countPlacedPipes()
+                : players.size() * 2;
     }
 
     @Override
@@ -87,6 +92,10 @@ public class GameStateImpl implements GameState {
         this.turnPhase = turnPhase;
     }
 
+    public int getInitialSetupTurnsCompleted() {
+        return initialSetupTurnsCompleted;
+    }
+
     public void setLongestRoadHolder(Player player) {
         this.longestRoadHolder = player;
     }
@@ -98,10 +107,35 @@ public class GameStateImpl implements GameState {
     public void advanceToNextPlayer() {
         if (players.isEmpty()) return;
 
+        if (turnPhase == TurnPhase.INITIAL_SETUP) {
+            advanceInitialSetupTurn();
+            return;
+        }
+
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         this.turnPhase = TurnPhase.WAITING_FOR_DICE;
 
         assert currentPlayerIndex >= 0 && currentPlayerIndex < players.size()
                 : "Internal Error: Player list out of bound";
+    }
+
+    private void advanceInitialSetupTurn() {
+        initialSetupTurnsCompleted++;
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+
+        if (initialSetupTurnsCompleted >= players.size() * 2) {
+            this.turnPhase = TurnPhase.WAITING_FOR_DICE;
+        } else {
+            this.turnPhase = TurnPhase.INITIAL_SETUP;
+        }
+
+        assert currentPlayerIndex >= 0 && currentPlayerIndex < players.size()
+                : "Internal Error: Player list out of bound";
+    }
+
+    private int countPlacedPipes() {
+        return (int) board.getEdges().stream()
+                .filter(edge -> edge.hasPipe())
+                .count();
     }
 }

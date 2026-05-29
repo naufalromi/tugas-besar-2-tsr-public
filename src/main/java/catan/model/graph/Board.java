@@ -4,11 +4,16 @@ import catan.model.value.TerrainType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class Board {
+    private static final int[] CORNER_X_OFFSETS = {2, 2, 1, 0, 0, 1};
+    private static final int[] CORNER_Y_OFFSETS = {1, 3, 4, 3, 1, 0};
+
     private List<Tile> tiles = new ArrayList<>();
     private List<Node> nodes = new ArrayList<>();
     private List<Edge> edges = new ArrayList<>();
@@ -65,6 +70,76 @@ public class Board {
             if (thereNimon) {
                 robberTile = tile;
             }
+        }
+
+        initializeGraph();
+    }
+
+    private void initializeGraph() {
+        Map<PointKey, Node> nodeByPosition = new HashMap<>();
+        Map<EdgeKey, Edge> edgeByNodes = new HashMap<>();
+
+        for (Tile tile : tiles) {
+            Node[] cornerNodes = new Node[6];
+            PointKey[] cornerKeys = new PointKey[6];
+
+            for (int corner = 0; corner < 6; corner++) {
+                PointKey key = getCornerKey(tile, corner);
+                Node node = nodeByPosition.get(key);
+
+                if (node == null) {
+                    node = new Node();
+                    nodeByPosition.put(key, node);
+                    nodes.add(node);
+                }
+
+                node.attachTile(tile);
+                tile.attachCornerNode(node);
+                cornerNodes[corner] = node;
+                cornerKeys[corner] = key;
+            }
+
+            for (int corner = 0; corner < 6; corner++) {
+                int nextCorner = (corner + 1) % 6;
+                EdgeKey key = EdgeKey.of(cornerKeys[corner], cornerKeys[nextCorner]);
+                Edge edge = edgeByNodes.get(key);
+
+                if (edge == null) {
+                    edge = new Edge(cornerNodes[corner], cornerNodes[nextCorner]);
+                    edgeByNodes.put(key, edge);
+                    edges.add(edge);
+                    cornerNodes[corner].attachEdge(edge);
+                    cornerNodes[nextCorner].attachEdge(edge);
+                }
+
+                tile.attachBorderEdge(edge);
+            }
+        }
+    }
+
+    private PointKey getCornerKey(Tile tile, int corner) {
+        int x = (tile.getCol() * 2) + (tile.getRow() % 2) + CORNER_X_OFFSETS[corner];
+        int y = (tile.getRow() * 3) + CORNER_Y_OFFSETS[corner];
+        return new PointKey(x, y);
+    }
+
+    private record PointKey(int x, int y) implements Comparable<PointKey> {
+        @Override
+        public int compareTo(PointKey other) {
+            int xComparison = Integer.compare(x, other.x);
+            if (xComparison != 0) {
+                return xComparison;
+            }
+            return Integer.compare(y, other.y);
+        }
+    }
+
+    private record EdgeKey(PointKey first, PointKey second) {
+        static EdgeKey of(PointKey first, PointKey second) {
+            if (first.compareTo(second) <= 0) {
+                return new EdgeKey(first, second);
+            }
+            return new EdgeKey(second, first);
         }
     }
 

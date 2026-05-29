@@ -18,8 +18,8 @@ public class TradeOffer {
             Map<ResourceType, Integer> offeredResources,
             Map<ResourceType, Integer> requestedResources
     ) {
-        if (sourcePlayer == null || targetPlayer == null) {
-            throw new IllegalArgumentException("Pemain tidak boleh ada yang null!");
+        if (sourcePlayer == null) {
+            throw new IllegalArgumentException("Pemain sumber tidak boleh null!");
         }
         if (offeredResources == null || requestedResources == null) {
             throw new IllegalArgumentException("Daftar resource tawaran/permintaan tidak boleh null!");

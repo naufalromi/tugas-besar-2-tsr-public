@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.BuildConfirmController"
+           style="-fx-background-color: rgba(0, 0, 0, 0.6);">
+
+    <VBox alignment="CENTER" spacing="16" maxWidth="420" maxHeight="240"
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 12; -fx-border-color: #5d5440; -fx-border-width: 2;">
+
+        <padding>
+            <Insets top="22" right="26" bottom="22" left="26"/>
+        </padding>
+
+        <Label text="BUILD CONFIRMATION"
+               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+        <Label fx:id="messageLabel" text="Do you want to build here?"
+               style="-fx-font-size: 14px; -fx-text-fill: #555;" wrapText="true"
+               textAlignment="CENTER"/>
+
+        <Separator/>
+
+        <HBox spacing="14" alignment="CENTER">
+            <Button text="CANCEL" onAction="#handleCancel"
+                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button fx:id="confirmButton" text="BUILD" onAction="#handleConfirm"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
+
+    </VBox>
+</StackPane>

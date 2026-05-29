@@ -10,6 +10,13 @@ public interface Player {
     int getVictoryPoint();
     int getPipesCount();
     int getResourceCount(ResourceType type);
+    default int getAllResourceCount() {
+        int total = 0;
+        for (ResourceType type : ResourceType.values()) {
+            total += getResourceCount(type);
+        }
+        return total;
+    }
     void addResource(ResourceType type, int amount);
     void removeResource(ResourceType type, int amount);
     void addVictoryPoint();

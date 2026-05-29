@@ -1,6 +1,8 @@
 package catan.controller;
 
 import catan.model.graph.Board;
+import catan.model.graph.Edge;
+import catan.model.graph.Node;
 import catan.model.graph.Tile;
 import catan.model.value.TerrainType;
 import javafx.fxml.FXML;
@@ -13,8 +15,9 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class BoardController {
 
@@ -24,23 +27,13 @@ public class BoardController {
     private MainGameController mainController;
     private final double HEX_SIZE = 50.0;
 
-    private List<Point2D> nodePositions = new ArrayList<>();
-    private List<Circle> drawnNodes = new ArrayList<>();
-    private List<Line> drawnEdges = new ArrayList<>();
-    private int nextNodeId;
-    private int nextEdgeId;
-
     public void setMainController(MainGameController mainController) {
         this.mainController = mainController;
     }
 
     public void renderBoard(Board board) {
         gameBoardPane.getChildren().clear();
-        nodePositions.clear();
-        drawnEdges.clear();
-        drawnNodes.clear();
-        nextNodeId = 0;
-        nextEdgeId = 0;
+        Map<Node, Point2D> nodePositions = new HashMap<>();
 
         double offsetX = 0.0;
         double offsetY = 0.0;
@@ -50,35 +43,17 @@ public class BoardController {
         }
 
         for (Tile tileData : board.getTiles()) {
-            double w = Math.sqrt(3) * HEX_SIZE;
-            double h = 2 * HEX_SIZE;
-            double x = w * (tileData.getCol() + (tileData.getRow() % 2 == 0 ? 0 : 0.5)) + offsetX;
-            double y = (h * 0.75) * tileData.getRow() + offsetY;
-
-            double centerX = x + (w / 2);
-            double centerY = y + (h / 2);
-
-            double[] xPoints = new double[6];
-            double[] yPoints = new double[6];
-
-            for (int i = 0; i < 6; i++) {
-                double angleDeg = 60 * i - 30;
-                double angleRad = Math.toRadians(angleDeg);
-                xPoints[i] = centerX + HEX_SIZE * Math.cos(angleRad);
-                yPoints[i] = centerY + HEX_SIZE * Math.sin(angleRad);
-                nodePositions.add(new Point2D(xPoints[i], yPoints[i]));
-            }
-            drawEdges(xPoints, yPoints);
+            cacheNodePositions(tileData, offsetX, offsetY, nodePositions);
         }
-        drawNodes();
+
+        drawEdges(board.getEdges(), nodePositions);
+        drawNodes(board.getNodes(), nodePositions);
     }
 
     private void renderTile(Tile tileData, double offsetX, double offsetY) {
         StackPane hexUI = createTileUI(tileData);
-        double w = Math.sqrt(3) * HEX_SIZE;
-        double h = 2 * HEX_SIZE;
-        double x = w * (tileData.getCol() + (tileData.getRow() % 2 == 0 ? 0 : 0.5)) + offsetX;
-        double y = (h * 0.75) * tileData.getRow() + offsetY;
+        double x = getTileX(tileData, offsetX);
+        double y = getTileY(tileData, offsetY);
         hexUI.setLayoutX(x);
         hexUI.setLayoutY(y);
         gameBoardPane.getChildren().add(hexUI);
@@ -129,65 +104,96 @@ public class BoardController {
         };
     }
 
-    private void drawNodes() {
-        for (Point2D point : nodePositions) {
-            if (!isNodeAlreadyDrawn(point)) {
-                Circle node = new Circle(point.getX(), point.getY(), 5);
-                node.getStyleClass().add("node-point");
+    private void cacheNodePositions(Tile tileData, double offsetX, double offsetY, Map<Node, Point2D> nodePositions) {
+        Point2D[] cornerPoints = getTileCornerPoints(tileData, offsetX, offsetY);
+        List<Node> cornerNodes = tileData.getCornerNodes();
 
-                final int id = nextNodeId;
-                node.setOnMouseClicked(event -> {
-                    if (mainController != null) mainController.handleNodeClicked(id);
-                });
+        for (int i = 0; i < cornerNodes.size() && i < cornerPoints.length; i++) {
+            nodePositions.putIfAbsent(cornerNodes.get(i), cornerPoints[i]);
+        }
+    }
 
-                gameBoardPane.getChildren().add(node);
-                drawnNodes.add(node);
-                nextNodeId++;
+    private Point2D[] getTileCornerPoints(Tile tileData, double offsetX, double offsetY) {
+        double w = Math.sqrt(3) * HEX_SIZE;
+        double h = 2 * HEX_SIZE;
+        double x = getTileX(tileData, offsetX);
+        double y = getTileY(tileData, offsetY);
+        double centerX = x + (w / 2);
+        double centerY = y + (h / 2);
+
+        Point2D[] cornerPoints = new Point2D[6];
+        for (int i = 0; i < cornerPoints.length; i++) {
+            double angleDeg = 60 * i - 30;
+            double angleRad = Math.toRadians(angleDeg);
+            double cornerX = centerX + HEX_SIZE * Math.cos(angleRad);
+            double cornerY = centerY + HEX_SIZE * Math.sin(angleRad);
+            cornerPoints[i] = new Point2D(cornerX, cornerY);
+        }
+        return cornerPoints;
+    }
+
+    private double getTileX(Tile tileData, double offsetX) {
+        double w = Math.sqrt(3) * HEX_SIZE;
+        return w * (tileData.getCol() + (tileData.getRow() % 2 == 0 ? 0 : 0.5)) + offsetX;
+    }
+
+    private double getTileY(Tile tileData, double offsetY) {
+        double h = 2 * HEX_SIZE;
+        return (h * 0.75) * tileData.getRow() + offsetY;
+    }
+
+    private void drawNodes(List<Node> nodes, Map<Node, Point2D> nodePositions) {
+        for (int i = 0; i < nodes.size(); i++) {
+            Point2D point = nodePositions.get(nodes.get(i));
+            if (point == null) {
+                continue;
             }
+
+            Circle node = new Circle(point.getX(), point.getY(), 5);
+            node.getStyleClass().add("node-point");
+            applyBuildingColor(node, nodes.get(i));
+
+            final int id = i;
+            node.setOnMouseClicked(event -> {
+                if (mainController != null) mainController.handleNodeClicked(id);
+            });
+
+            gameBoardPane.getChildren().add(node);
         }
     }
 
-    private boolean isNodeAlreadyDrawn(Point2D newPoint) {
-        for (Circle existingNode : drawnNodes) {
-            double dx = existingNode.getCenterX() - newPoint.getX();
-            double dy = existingNode.getCenterY() - newPoint.getY();
-            if (Math.sqrt(dx * dx + dy * dy) < 1.0) return true;
+    private void applyBuildingColor(Circle nodeCircle, Node nodeData) {
+        if (!nodeData.hasBuilding()) {
+            return;
         }
-        return false;
+
+        String ownerColor = nodeData.getBuilding().getOwner().getColor();
+        if (ownerColor == null || ownerColor.isBlank()) {
+            return;
+        }
+
+        nodeCircle.setStyle("-fx-fill: " + ownerColor + "; -fx-stroke: white; -fx-stroke-width: 2px;");
     }
 
-    private void drawEdges(double[] xPoints, double[] yPoints) {
-        for (int i = 0; i < 6; i++) {
-            int next = (i + 1) % 6;
-            double x1 = xPoints[i], y1 = yPoints[i];
-            double x2 = xPoints[next], y2 = yPoints[next];
-            Point2D midPoint = new Point2D((x1 + x2) / 2, (y1 + y2) / 2);
-
-            if (!isEdgeAlreadyDrawn(midPoint)) {
-                Line edge = new Line(x1, y1, x2, y2);
-                edge.getStyleClass().add("edge-line");
-                edge.setPickOnBounds(true);
-
-                final int id = nextEdgeId;
-                edge.setOnMouseClicked(event -> {
-                    if (mainController != null) mainController.handleEdgeClicked(id);
-                });
-
-                gameBoardPane.getChildren().add(edge);
-                drawnEdges.add(edge);
-                nextEdgeId++;
+    private void drawEdges(List<Edge> edges, Map<Node, Point2D> nodePositions) {
+        for (int i = 0; i < edges.size(); i++) {
+            Edge edgeData = edges.get(i);
+            Point2D start = nodePositions.get(edgeData.getStartNode());
+            Point2D end = nodePositions.get(edgeData.getEndNode());
+            if (start == null || end == null) {
+                continue;
             }
-        }
-    }
 
-    private boolean isEdgeAlreadyDrawn(Point2D midPoint) {
-        for (Line existingEdge : drawnEdges) {
-            double exMidX = (existingEdge.getStartX() + existingEdge.getEndX()) / 2;
-            double exMidY = (existingEdge.getStartY() + existingEdge.getEndY()) / 2;
-            double dx = exMidX - midPoint.getX();
-            double dy = exMidY - midPoint.getY();
-            if (Math.sqrt(dx * dx + dy * dy) < 1.0) return true;
+            Line edge = new Line(start.getX(), start.getY(), end.getX(), end.getY());
+            edge.getStyleClass().add("edge-line");
+            edge.setPickOnBounds(true);
+
+            final int id = i;
+            edge.setOnMouseClicked(event -> {
+                if (mainController != null) mainController.handleEdgeClicked(id);
+            });
+
+            gameBoardPane.getChildren().add(edge);
         }
-        return false;
     }
 }

@@ -63,10 +63,7 @@ public class PlayerImpl implements Player {
             throw new IllegalArgumentException("Removal amount cannot be negative!");
         }
         int current = resources.get(type);
-        if (current < amount) {
-            throw new IllegalArgumentException(name + " does not have enough " + type + " resource!");
-        }
-        resources.put(type, current - amount);
+        resources.put(type, Math.max(0, current - amount));
         assert resources.get(type) >= 0 : "Internal Error: Resource count for " + name + " leaked to negative!";
     }
 
