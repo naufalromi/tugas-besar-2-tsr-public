@@ -1,5 +1,8 @@
 package catan.controller;
 
+import catan.api.Player;
+import catan.model.state.PlayerImpl;
+import catan.util.SceneManager;
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
@@ -13,12 +16,13 @@ import javafx.stage.FileChooser;
 import java.util.*;
 import java.io.File;
 
-import catan.util.SceneManager;
-
 public class SetupController {
     @FXML private VBox playerInputsContainer;
     @FXML private ComboBox<String> playerCountCombo;
     @FXML private Label errorLabel;
+
+    private File selectedMapPlugin;
+    private File selectedBotPlugin;
 
     private final String[] availableColors = {
             "#d72638", // red
@@ -101,9 +105,10 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            System.out.println("Success to select file");
+            selectedMapPlugin = selectedfile;
+            errorLabel.setText("Map plugin loaded: " + selectedfile.getName());
         } else {
-            System.out.println("Failed to select file");
+            errorLabel.setText("");
         }
     }
 
@@ -116,9 +121,10 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            System.out.println("Success to select file");
+            selectedBotPlugin = selectedfile;
+            errorLabel.setText("Bot plugin loaded: " + selectedfile.getName());
         } else {
-            System.out.println("Failed to select file");
+            errorLabel.setText("");
         }
     }
 
@@ -148,6 +154,13 @@ public class SetupController {
             return;
         }
 
+        List<Player> players = new ArrayList<>();
+        for (int i = 0; i < playerNameFields.size(); i++) {
+            String name = playerNameFields.get(i).getText().trim();
+            players.add(new PlayerImpl(name, selectedColors.get(i)));
+        }
+
+        SceneManager.setPendingPlayers(players);
         SceneManager.switchScene("Game.fxml");
     }
 }

@@ -10,11 +10,11 @@ public class DiceService {
     public DiceService() {
         random=new Random();
     }
-    DiceRoll roll(){
-        DiceRoll dice = new DiceRoll(random.nextInt(1,6),random.nextInt(1, 6));
+    public DiceRoll roll(){
+        DiceRoll dice = new DiceRoll(random.nextInt(1,7),random.nextInt(1, 7));
         return dice;
     }
-    DiceRoll fixedRoll(int firstDie, int secondDie){
+    public DiceRoll fixedRoll(int firstDie, int secondDie){
         DiceRoll dice = new DiceRoll(firstDie, secondDie);
         return dice;
     }

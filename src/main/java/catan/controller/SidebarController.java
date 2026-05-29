@@ -55,9 +55,7 @@ public class SidebarController {
 
             header.getChildren().addAll(colorInd, nameLabel, spacer, vpBadge);
 
-            // TODO: Ganti dengan logic mengambil jumlah resouce asli pemain
-            int dummyTotalRes = 17;
-            Label stats = new Label("PIPE: " + p.getPipesCount() + "/15   RES: " + dummyTotalRes);
+            Label stats = new Label("PIPE: " + p.getPipesCount() + "/15   RES: " + p.getAllResourceCount());
             stats.setStyle("-fx-text-fill: #888; -fx-font-size: 11px;");
 
             card.getChildren().addAll(header, stats);

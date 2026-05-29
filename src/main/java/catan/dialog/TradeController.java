@@ -1,6 +1,8 @@
 package catan.dialog;
 
 import catan.controller.MainGameController;
+import catan.model.value.ResourceType;
+import catan.model.value.TradeOffer;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -8,6 +10,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public class TradeController implements DialogController {
 
@@ -29,7 +34,7 @@ public class TradeController implements DialogController {
         String[] resources = {"KAYU", "BATA", "GANDUM", "BIJIH", "PISANG"};
         giveResourceCombo.setItems(FXCollections.observableArrayList(resources));
         getResourceCombo.setItems(FXCollections.observableArrayList(resources));
-        giveAmountSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 1));
+        giveAmountSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 4));
         getAmountSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 1));
     }
 
@@ -42,17 +47,49 @@ public class TradeController implements DialogController {
 
     @FXML
     private void handleTrade(ActionEvent event) {
-        String giveRes = giveResourceCombo.getValue();
+        ResourceType giveRes = parseResource(giveResourceCombo.getValue());
         int giveAmount = giveAmountSpinner.getValue();
 
-        String getRes = getResourceCombo.getValue();
+        ResourceType getRes = parseResource(getResourceCombo.getValue());
         int getAmount = getAmountSpinner.getValue();
 
-        System.out.println("Tukar " + giveAmount + " " + giveRes + " menjadi " + getAmount + " " + getRes);
-        // TODO: Validasi dan eksekusi transaksi lewat GameEngine
+        if (giveRes == null || getRes == null || giveAmount <= 0 || getAmount <= 0) {
+            tradeRatioLabel.setText("Pilih resource dan jumlah yang valid.");
+            return;
+        }
 
         if (mainController != null) {
-            mainController.closeDialog();
+            Map<ResourceType, Integer> offeredResources = new EnumMap<>(ResourceType.class);
+            Map<ResourceType, Integer> requestedResources = new EnumMap<>(ResourceType.class);
+            offeredResources.put(giveRes, giveAmount);
+            requestedResources.put(getRes, getAmount);
+
+            TradeOffer offer = new TradeOffer(
+                    mainController.getCurrentPlayer(),
+                    null,
+                    offeredResources,
+                    requestedResources
+            );
+            if (mainController.executeTrade(offer)) {
+                mainController.closeDialog();
+            } else {
+                tradeRatioLabel.setText("Pertukaran gagal. Cek resource dan rasio 4:1.");
+            }
         }
+    }
+
+    private ResourceType parseResource(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        return switch (value) {
+            case "KAYU" -> ResourceType.KAYU;
+            case "BATA" -> ResourceType.BATUBATA;
+            case "GANDUM" -> ResourceType.GANDUM;
+            case "BIJIH" -> ResourceType.BIJIH;
+            case "PISANG" -> ResourceType.BANANA;
+            default -> null;
+        };
     }
 }

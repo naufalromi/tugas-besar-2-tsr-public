@@ -27,8 +27,8 @@ public class TurnTransitionController implements DialogController {
     @FXML
     private void handleStartTurn(ActionEvent event) {
         if (mainController != null) {
+            mainController.startTurn();
             mainController.closeDialog();
-            // TODO: (Opsional) Trigger reset timer atau ubah state menjadi "MAIN_PHASE" di sini
         }
     }
 }

@@ -23,10 +23,7 @@ public class MainMenuController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            System.out.println("Success to select file");
             SceneManager.switchScene("Game.fxml");
-        } else {
-            System.out.println("Failed to select file");
         }
     }
 

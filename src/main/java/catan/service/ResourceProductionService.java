@@ -18,13 +18,13 @@ public class ResourceProductionService {
         this.board=board;
         this.players=players;
     }
-    void distributeResources(DiceRoll roll){
+    public void distributeResources(DiceRoll roll){
         List<Tile> tiles=board.getTilesByDiceNumber(roll.getTotal());
         for (Tile tile : tiles) {
             distributeFromTile(tile);
         }    
     }
-    void distributeFromTile(Tile tile){
+    public void distributeFromTile(Tile tile){
         for (Player player: players) {
             for (Node node : tile.getCornerNodes()){
                 if (node.hasBuilding() && node.getBuilding().getOwner()==player) {

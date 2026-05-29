@@ -39,7 +39,6 @@ public class TradeOffer {
     }
 
     public boolean isBankTrade() {
-        // Belum diimplementasikan.
-        return false;
+        return targetPlayer == null;
     }
 }

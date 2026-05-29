@@ -1,6 +1,7 @@
 package catan.dialog;
 
 import catan.controller.MainGameController;
+import catan.model.value.DiceRoll;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Spinner;
@@ -36,10 +37,9 @@ public class SetDiceController implements DialogController {
         int d1 = dice1Spinner.getValue();
         int d2 = dice2Spinner.getValue();
 
-        System.out.println("Set Dadu Manual: " + d1 + " + " + d2 + " = " + (d1 + d2));
-        // TODO: Kirim hasil paksaan (Set Dice) ke MainGameController/GameEngine
-
         if (mainController != null) {
+            DiceRoll roll = mainController.fixedRoll(d1, d2);
+            mainController.applyDiceRoll(roll);
             mainController.closeDialog();
         }
     }

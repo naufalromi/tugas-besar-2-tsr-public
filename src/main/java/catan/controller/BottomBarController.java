@@ -29,16 +29,20 @@ public class BottomBarController {
         resourceBar.getChildren().clear();
         resourceBar.setSpacing(15);
 
-        // Asumsi data akan diambil dari model currentPlayer
         String[] resources = {"KAYU", "BATA", "GANDUM", "BIJIH", "PISANG"};
         String[] icons = {"🌲", "🧱", "🌾", "⛰️", "🍌"};
         String[] colors = {"#d4e4bc", "#f1e3b5", "#f9f2d1", "#e2e2e2", "#fff9c4"};
-
-        // Dummy count, nanti ganti: currentPlayer.getResourceCount(ResourceType.KAYU)
-        int[] counts = {4, 2, 7, 1, 3};
+        ResourceType[] types = {
+                ResourceType.KAYU,
+                ResourceType.BATUBATA,
+                ResourceType.GANDUM,
+                ResourceType.BIJIH,
+                ResourceType.BANANA
+        };
 
         for (int i = 0; i < resources.length; i++) {
-            StackPane card = createResourceCard(resources[i], icons[i], counts[i], colors[i]);
+            int count = currentPlayer.getResourceCount(types[i]);
+            StackPane card = createResourceCard(resources[i], icons[i], count, colors[i]);
             resourceBar.getChildren().add(card);
         }
     }

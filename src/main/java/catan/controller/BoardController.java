@@ -27,6 +27,8 @@ public class BoardController {
     private List<Point2D> nodePositions = new ArrayList<>();
     private List<Circle> drawnNodes = new ArrayList<>();
     private List<Line> drawnEdges = new ArrayList<>();
+    private int nextNodeId;
+    private int nextEdgeId;
 
     public void setMainController(MainGameController mainController) {
         this.mainController = mainController;
@@ -37,6 +39,8 @@ public class BoardController {
         nodePositions.clear();
         drawnEdges.clear();
         drawnNodes.clear();
+        nextNodeId = 0;
+        nextEdgeId = 0;
 
         double offsetX = 0.0;
         double offsetY = 0.0;
@@ -126,20 +130,19 @@ public class BoardController {
     }
 
     private void drawNodes() {
-        int nodeId = 0;
         for (Point2D point : nodePositions) {
             if (!isNodeAlreadyDrawn(point)) {
                 Circle node = new Circle(point.getX(), point.getY(), 5);
                 node.getStyleClass().add("node-point");
 
-                final int id = nodeId;
+                final int id = nextNodeId;
                 node.setOnMouseClicked(event -> {
                     if (mainController != null) mainController.handleNodeClicked(id);
                 });
 
                 gameBoardPane.getChildren().add(node);
                 drawnNodes.add(node);
-                nodeId++;
+                nextNodeId++;
             }
         }
     }
@@ -154,7 +157,6 @@ public class BoardController {
     }
 
     private void drawEdges(double[] xPoints, double[] yPoints) {
-        int edgeId = 0;
         for (int i = 0; i < 6; i++) {
             int next = (i + 1) % 6;
             double x1 = xPoints[i], y1 = yPoints[i];
@@ -166,14 +168,14 @@ public class BoardController {
                 edge.getStyleClass().add("edge-line");
                 edge.setPickOnBounds(true);
 
-                final int id = edgeId;
+                final int id = nextEdgeId;
                 edge.setOnMouseClicked(event -> {
                     if (mainController != null) mainController.handleEdgeClicked(id);
                 });
 
                 gameBoardPane.getChildren().add(edge);
                 drawnEdges.add(edge);
-                edgeId++;
+                nextEdgeId++;
             }
         }
     }

@@ -14,7 +14,7 @@ public class BuildService {
     public BuildService(GameState state ){
         this.state=state; 
     }
-    Pipa buildPipe(Edge edge){
+    public Pipa buildPipe(Edge edge){
         Player player=state.getCurrentPlayer();
         if (player.getResourceCount(ResourceType.KAYU)<1 || player.getResourceCount(ResourceType.BATUBATA)<1) {
              //throw error
@@ -24,7 +24,7 @@ public class BuildService {
         player.addPipe();
         return pipe;
     }
-    PosPantau buildWatchPost(Node node){
+    public PosPantau buildWatchPost(Node node){
         Player player=state.getCurrentPlayer();
         if (player.getResourceCount(ResourceType.KAYU)<1 || player.getResourceCount(ResourceType.BATUBATA)<1 || player.getResourceCount(ResourceType.BANANA)<1 || player.getResourceCount(ResourceType.GANDUM)<1) {
              //throw error
@@ -34,7 +34,7 @@ public class BuildService {
         player.addVictoryPoint();
         return building;
     }
-    Laboratorium upgradeToLaboratory(Node node){
+    public Laboratorium upgradeToLaboratory(Node node){
         Player player=state.getCurrentPlayer();
         if (player.getResourceCount(ResourceType.KAYU)<1 || player.getResourceCount(ResourceType.BATUBATA)<1 || player.getResourceCount(ResourceType.BANANA)<1 || player.getResourceCount(ResourceType.GANDUM)<1) {
              //throw error

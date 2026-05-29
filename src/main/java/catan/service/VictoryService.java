@@ -10,10 +10,10 @@ public class VictoryService {
     public VictoryService(List<Player> players){
         this.players=players;
     }
-    int calculateVictoryPoints(Player player){
+    public int calculateVictoryPoints(Player player){
         return player.getVictoryPoint();
     }
-    Player findWinner(){
+    public Player findWinner(){
         Player winner=null;
         int biggest=0;
         for (Player player : players) {

@@ -1,6 +1,7 @@
 package catan.dialog;
 
 import catan.controller.MainGameController;
+import catan.model.value.DiceRoll;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -14,6 +15,7 @@ public class RollDiceController implements DialogController {
     @FXML private Button continueButton;
 
     private MainGameController mainController;
+    private DiceRoll currentRoll;
 
     @Override
     public void setMainController(MainGameController mainController) {
@@ -22,14 +24,13 @@ public class RollDiceController implements DialogController {
 
     @FXML
     private void handleRoll(ActionEvent event) {
-        int d1 = (int)(Math.random() * 6) + 1;
-        int d2 = (int)(Math.random() * 6) + 1;
+        if (mainController == null) {
+            return;
+        }
 
-        dice1Label.setText(String.valueOf(d1));
-        dice2Label.setText(String.valueOf(d2));
-
-        // TODO: Kirim hasil kocokan ke MainGameController/GameEngine
-        System.out.println("Hasil Dadu: " + (d1 + d2));
+        currentRoll = mainController.rollDice();
+        dice1Label.setText(String.valueOf(currentRoll.getFirstDie()));
+        dice2Label.setText(String.valueOf(currentRoll.getSecondDie()));
 
         rollButton.setVisible(false);
         continueButton.setVisible(true);
@@ -38,6 +39,7 @@ public class RollDiceController implements DialogController {
     @FXML
     private void handleContinue(ActionEvent event) {
         if (mainController != null) {
+            mainController.applyDiceRoll(currentRoll);
             mainController.closeDialog();
         }
     }

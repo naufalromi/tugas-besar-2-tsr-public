@@ -3,7 +3,6 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.shape.Circle?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="catan.dialog.RobberController"
@@ -24,19 +23,7 @@
 
         <Separator/>
 
-        <HBox fx:id="victimsContainer" spacing="15" alignment="CENTER">
-
-            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: #ecf0f1; -fx-padding: 15; -fx-background-radius: 8; -fx-cursor: hand;" onMouseClicked="#handleStealFromPlayer">
-                <Circle radius="15" fill="#3498db"/> <Label text="Stewart" style="-fx-font-weight: bold;"/>
-                <Label text="3 Kartu" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/>
-            </VBox>
-
-            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: #ecf0f1; -fx-padding: 15; -fx-background-radius: 8; -fx-cursor: hand;" onMouseClicked="#handleStealFromPlayer">
-                <Circle radius="15" fill="#2ecc71"/> <Label text="Gro" style="-fx-font-weight: bold;"/>
-                <Label text="5 Kartu" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/>
-            </VBox>
-
-        </HBox>
+        <HBox fx:id="victimsContainer" spacing="15" alignment="CENTER"/>
 
         <Label fx:id="noVictimLabel" text="Tidak ada pemain di sekitar area ini."
                style="-fx-text-fill: #7f8c8d; -fx-font-style: italic;" visible="false" managed="false"/>
