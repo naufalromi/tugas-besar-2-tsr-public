@@ -11,7 +11,7 @@ import catan.util.SceneManager;
 public class MainMenuController {
     @FXML
     private void handleNewGame() {
-        SceneManager.switchScene("Setup.fxml");
+        SceneManager.getInstance().switchScene("Setup.fxml");
     }
 
     @FXML
@@ -22,9 +22,12 @@ public class MainMenuController {
                 new FileChooser.ExtensionFilter("JSON Files", "*.json")
         );
         File selectedfile = fileChooser.showOpenDialog(null);
+
         if (selectedfile != null) {
-            System.out.println("Success to select file");
-            SceneManager.switchScene("Game.fxml");
+            System.out.println("Success to select file: " + selectedfile.getName());
+            // TODO: Panggil SaveLoad untuk membaca JSON dan me-restore GameState
+            // TODO: Injection GameState yang ter-load ke dalam MainGameController
+            SceneManager.getInstance().switchScene("Game.fxml");
         } else {
             System.out.println("Failed to select file");
         }

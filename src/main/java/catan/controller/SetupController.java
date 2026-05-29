@@ -1,5 +1,8 @@
 package catan.controller;
 
+import catan.api.Player;
+import catan.model.state.PlayerImpl;
+
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
@@ -102,6 +105,7 @@ public class SetupController {
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
             System.out.println("Success to select file");
+            // TODO: Gunakan PluginLoader untuk load file JAR ini
         } else {
             System.out.println("Failed to select file");
         }
@@ -117,6 +121,7 @@ public class SetupController {
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
             System.out.println("Success to select file");
+            // TODO: Gunakan PluginLoader untuk load file JAR ini
         } else {
             System.out.println("Failed to select file");
         }
@@ -133,21 +138,35 @@ public class SetupController {
         }
 
         // name validation
-        for (int i = 0; i < playerNameFields.size(); i++) {
-            String name = playerNameFields.get(i).getText().trim();
-            if (name.isEmpty()) {
-                errorLabel.setText("Player name cannot be empty.");
-                return;
-            }
+        boolean hasEmptyName = playerNameFields.stream()
+                .map(TextField::getText)
+                .map(String::trim)
+                .anyMatch(String::isEmpty);
+        if (hasEmptyName) {
+            errorLabel.setText("Player name cannot be empty.");
+            return;
         }
 
         // color validation
-        Set<String> uniqueColors = new HashSet<>(selectedColors.values());
-        if (uniqueColors.size() < selectedColors.size()) {
+        long uniqueColorCount = selectedColors.values().stream().distinct().count();
+        if (uniqueColorCount < selectedColors.size()) {
             errorLabel.setText("Players cannot choose the same color.");
             return;
         }
 
-        SceneManager.switchScene("Game.fxml");
+        List<Player> startingPlayers = new ArrayList<>();
+        for (int i = 0; i < playerNameFields.size(); i++) {
+            String name = playerNameFields.get(i).getText().trim();
+            String color = selectedColors.get(i);
+            startingPlayers.add(new PlayerImpl(name, color));
+        }
+
+        MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");
+
+        if (mainController != null) {
+            // TODO: Buat method initializeGame(List<Player> players) di MainGameController
+            // mainController.initializeGame(startingPlayers);
+            System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
+        }
     }
 }

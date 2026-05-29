@@ -19,7 +19,7 @@ public class BankImpl implements Bank {
     @Override
     public boolean hasResource(ResourceType type, int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Jumlah pengecekan resource tidak boleh negatif!");
+            throw new IllegalArgumentException("Amount of resource can't be negative");
         }
         return inventory.getOrDefault(type, 0) >= amount;
     }
@@ -27,22 +27,22 @@ public class BankImpl implements Bank {
     @Override
     public void takeResource(ResourceType type, int amount) throws IllegalStateException {
         if (amount < 0) {
-            throw new IllegalArgumentException("Jumlah pengambilan tidak boleh negatif!");
+            throw new IllegalArgumentException("Amount of resource can't be negative");
         }
         if (!hasResource(type, amount)) {
-            throw new IllegalStateException("Bank kehabisan resource: " + type);
+            throw new IllegalStateException("Bank is lack of resource " + type);
         }
 
         int current = inventory.get(type);
         inventory.put(type, current - amount);
 
-        assert inventory.get(type) >= 0 : "Internal Error: Resource Bank menjadi negatif!";
+        assert inventory.get(type) >= 0 : "Internal Error: Resource Bank is negative";
     }
 
     @Override
     public void depositResource(ResourceType type, int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Jumlah deposit tidak boleh negatif!");
+            throw new IllegalArgumentException("Deposit can't be negative");
         }
         inventory.put(type, inventory.getOrDefault(type, 0) + amount);
     }

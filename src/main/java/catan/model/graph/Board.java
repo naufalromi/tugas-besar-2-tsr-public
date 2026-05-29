@@ -98,10 +98,10 @@ public class Board {
 
     public void moveRobber(Tile destination) {
         if (destination.equals(robberTile)) {
-            throw new IllegalArgumentException("Nimons sudah berada di posisi tersebut!");
+            throw new IllegalArgumentException("Nimon is already on this tile!");
         }
         if (destination.getType() == TerrainType.LAUT) {
-            throw new IllegalArgumentException("Nimons tidak bisa dipindahkan ke Laut!");
+            throw new IllegalArgumentException("Nimon cannot be moved to the sea tile!");
         }
         if (robberTile != null) {
             robberTile.setHasNimon(false);

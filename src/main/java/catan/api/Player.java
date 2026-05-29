@@ -14,4 +14,5 @@ public interface Player {
     void addResource(ResourceType type, int amount);
     void removeResource(ResourceType type, int amount);
     void addVictoryPoint(int amount);
+    void removeVictoryPoint(int amount);
 }

@@ -11,13 +11,13 @@ public class Deck {
 
     public ExperimentCard draw() {
         if (cards.isEmpty()) {
-            throw new IllegalStateException("Deck sudah kosong, tidak bisa mengambil kartu!");
+            throw new IllegalStateException("Deck is empty. Cannot draw a card!");
         }
 
         int lastIndex = cards.size() - 1;
         ExperimentCard drawnCard = cards.remove(lastIndex);
 
-        assert cards.size() == lastIndex : "Internal Error: Gagal mengurangi jumlah kartu dari tumpukan!";
+        assert cards.size() == lastIndex : "Internal error: Failed to decrement card count in deck!";
 
         return drawnCard;
     }
@@ -28,14 +28,14 @@ public class Deck {
 
     public void addToDeck(ExperimentCard card) {
         if (card == null) {
-            throw new IllegalArgumentException("Kartu yang dimasukkan tidak boleh null!");
+            throw new IllegalArgumentException("Card cannot be null!");
         }
         cards.add(card);
     }
 
     public void addAll(List<? extends ExperimentCard> newCards) {
         if (newCards == null) {
-            throw new IllegalArgumentException("Kumpulan kartu tidak boleh null!");
+            throw new IllegalArgumentException("Card collection cannot be null!");
         }
         cards.addAll(newCards);
     }
