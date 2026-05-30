@@ -9,6 +9,13 @@ import java.util.List;
 public class Deck {
     private final List<ExperimentCard> cards = new ArrayList<>();
 
+    public Deck() {
+    }
+
+    public Deck(List<? extends ExperimentCard> cards) {
+        addAll(cards);
+    }
+
     public ExperimentCard draw() {
         if (cards.isEmpty()) {
             throw new IllegalStateException("Deck is empty. Cannot draw a card!");
@@ -36,6 +43,11 @@ public class Deck {
     public void addAll(List<? extends ExperimentCard> newCards) {
         if (newCards == null) {
             throw new IllegalArgumentException("Card collection cannot be null!");
+        }
+        for (ExperimentCard card : newCards) {
+            if (card == null) {
+                throw new IllegalArgumentException("Card collection cannot contain null!");
+            }
         }
         cards.addAll(newCards);
     }
