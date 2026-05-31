@@ -6,6 +6,7 @@ import catan.api.Player;
 import catan.dialog.BuildConfirmController;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
+import catan.exceptions.MoneyNotInsufficient;
 import catan.model.card.DeckFactory;
 import catan.model.card.MonopolyCard;
 import catan.model.graph.Edge;
@@ -448,9 +449,20 @@ public class MainGameController {
     private void showBuildConfirmation(String assetName, Runnable onConfirm) {
         DialogController controller = showDialog("dialogs/BuildConfirmDialog.fxml");
         if (controller instanceof BuildConfirmController confirmController) {
-            confirmController.setup(assetName, onConfirm);
+            confirmController.setup(assetName, () -> executeBuildAction(assetName, onConfirm));
         }
     }
+
+    private void executeBuildAction(String assetName, Runnable action) {
+        try {
+            action.run();
+        } catch (MoneyNotInsufficient exception) {
+            log("Gagal membangun " + assetName + ": resource tidak cukup.");
+        } catch (IllegalArgumentException exception) {
+            log("Gagal membangun " + assetName + ": " + exception.getMessage());
+        }
+    }
+
     public Player getCurrentPlayer() {
         return gameState.getCurrentPlayer();
     }
