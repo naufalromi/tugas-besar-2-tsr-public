@@ -1,5 +1,8 @@
 package catan.controller;
 
+import catan.api.Player;
+import catan.model.asset.Building;
+import catan.model.asset.Laboratorium;
 import catan.model.graph.Board;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
@@ -25,7 +28,7 @@ public class BoardController {
     @FXML private Pane gameBoardPane;
 
     private MainGameController mainController;
-    private final double HEX_SIZE = 50.0;
+    private final double HEX_SIZE = 70.0;
 
     public void setMainController(MainGameController mainController) {
         this.mainController = mainController;
@@ -65,31 +68,41 @@ public class BoardController {
 
     private StackPane createTileUI(Tile tileData) {
         StackPane tileContainer = new StackPane();
-        tileContainer.setPrefSize(Math.sqrt(3) * HEX_SIZE, 2 * HEX_SIZE);
+        tileContainer.setPrefSize((Math.sqrt(3) * HEX_SIZE) - 2, (2 * HEX_SIZE) - 2);
 
         tileContainer.getStyleClass().add("hex-tile");
         tileContainer.getStyleClass().add(getTerrainCSSClass(tileData.getType()));
+        
+        Label terrainLabel = new Label(tileData.getType().name());
+        terrainLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: rgba(0,0,0,0.5); -fx-font-weight: bold;");
+        tileContainer.getChildren().add(terrainLabel);
+        StackPane.setAlignment(terrainLabel, Pos.TOP_CENTER);
+        terrainLabel.setTranslateY(12);
 
-        if (tileData.getType() != TerrainType.GURUN) {
+        if (tileData.getHasNimon()) {
+            Label nimonLabel = new Label("NIMON");
+            nimonLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; " +
+                    "-fx-background-color: #2c3e50; -fx-text-fill: white; " +
+                    "-fx-padding: 6 12; -fx-background-radius: 15; " +
+                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0, 0, 2);");
+
+            tileContainer.getChildren().add(nimonLabel);
+            StackPane.setAlignment(nimonLabel, Pos.CENTER);
+
+        } else if (tileData.getType() != TerrainType.GURUN) {
             StackPane token = new StackPane();
             token.getStyleClass().add("circle-token");
-            token.setMaxSize(30, 30);
+
             Label numberLabel = new Label(String.valueOf(tileData.getNumber()));
             if (tileData.getNumber() == 6 || tileData.getNumber() == 8) {
                 numberLabel.getStyleClass().add("red-token");
             } else {
-                numberLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+                numberLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #333333;");
             }
             token.getChildren().add(numberLabel);
+
             tileContainer.getChildren().add(token);
             StackPane.setAlignment(token, Pos.CENTER);
-        }
-
-        if (tileData.getHasNimon()) {
-            Label nimonLabel = new Label("\uD83D\uDC7E");
-            nimonLabel.setStyle("-fx-font-size: 22px;");
-            tileContainer.getChildren().add(nimonLabel);
-            StackPane.setAlignment(nimonLabel, Pos.CENTER);
         }
 
         return tileContainer;
@@ -148,35 +161,48 @@ public class BoardController {
 
     private void drawNodes(List<Node> nodes, Map<Node, Point2D> nodePositions) {
         for (int i = 0; i < nodes.size(); i++) {
-            Point2D point = nodePositions.get(nodes.get(i));
+            Node nodeData = nodes.get(i);
+            Point2D point = nodePositions.get(nodeData);
             if (point == null) {
                 continue;
             }
 
-            Circle node = new Circle(point.getX(), point.getY(), 5);
-            node.getStyleClass().add("node-point");
-            applyBuildingColor(node, nodes.get(i));
+            javafx.scene.shape.Shape nodeShape;
+
+            if (nodeData.hasBuilding() && nodeData.getBuilding() != null) {
+                Building building = nodeData.getBuilding();
+                String ownerColor = building.getOwner().getColor();
+                boolean isLaboratorium = building instanceof Laboratorium;
+
+                if (isLaboratorium) {
+                    double r = 12.0;
+                    double h = Math.sqrt(3) * r / 2;
+
+                    nodeShape = new javafx.scene.shape.Polygon(
+                            point.getX(), point.getY() - r,
+                            point.getX() + h, point.getY() - r / 2,
+                            point.getX() + h, point.getY() + r / 2,
+                            point.getX(), point.getY() + r,
+                            point.getX() - h, point.getY() + r / 2,
+                            point.getX() - h, point.getY() - r / 2
+                    );
+                } else {
+                    nodeShape = new javafx.scene.shape.Rectangle(point.getX() - 8, point.getY() - 8, 16, 16);
+                }
+                nodeShape.setStyle("-fx-fill: " + ownerColor + "; -fx-stroke: white; -fx-stroke-width: 2px;");
+
+            } else {
+                nodeShape = new Circle(point.getX(), point.getY(), 5);
+                nodeShape.getStyleClass().add("node-point");
+            }
 
             final int id = i;
-            node.setOnMouseClicked(event -> {
+            nodeShape.setOnMouseClicked(event -> {
                 if (mainController != null) mainController.handleNodeClicked(id);
             });
 
-            gameBoardPane.getChildren().add(node);
+            gameBoardPane.getChildren().add(nodeShape);
         }
-    }
-
-    private void applyBuildingColor(Circle nodeCircle, Node nodeData) {
-        if (!nodeData.hasBuilding()) {
-            return;
-        }
-
-        String ownerColor = nodeData.getBuilding().getOwner().getColor();
-        if (ownerColor == null || ownerColor.isBlank()) {
-            return;
-        }
-
-        nodeCircle.setStyle("-fx-fill: " + ownerColor + "; -fx-stroke: white; -fx-stroke-width: 2px;");
     }
 
     private void drawEdges(List<Edge> edges, Map<Node, Point2D> nodePositions) {
@@ -189,8 +215,15 @@ public class BoardController {
             }
 
             Line edge = new Line(start.getX(), start.getY(), end.getX(), end.getY());
-            edge.getStyleClass().add("edge-line");
             edge.setPickOnBounds(true);
+
+            if (edgeData.getPipe() != null) {
+                Player owner = edgeData.getPipe().getOwner();
+                String ownerColor = owner.getColor();
+                edge.setStyle("-fx-stroke: " + ownerColor + "; -fx-stroke-width: 6px; -fx-stroke-line-cap: round;");
+            } else {
+                edge.getStyleClass().add("edge-line");
+            }
 
             final int id = i;
             edge.setOnMouseClicked(event -> {

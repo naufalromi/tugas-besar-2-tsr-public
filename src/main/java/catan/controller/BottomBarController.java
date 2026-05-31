@@ -35,8 +35,7 @@ public class BottomBarController {
         resourceBar.setSpacing(15);
 
         String[] resources = {"KAYU", "BATA", "GANDUM", "BIJIH", "PISANG"};
-        String[] icons = {"🌲", "🧱", "🌾", "⛰️", "🍌"};
-        String[] colors = {"#d4e4bc", "#f1e3b5", "#f9f2d1", "#e2e2e2", "#fff9c4"};
+        String[] cssClasses = {"kayu", "bata", "gandum", "bijih", "pisang"};
         ResourceType[] types = {
                 ResourceType.KAYU,
                 ResourceType.BATUBATA,
@@ -47,24 +46,21 @@ public class BottomBarController {
 
         for (int i = 0; i < resources.length; i++) {
             int count = currentPlayer.getResourceCount(types[i]);
-            StackPane card = createResourceCard(resources[i], icons[i], count, colors[i]);
+            StackPane card = createResourceCard(resources[i], count, "card-" + cssClasses[i]);
             resourceBar.getChildren().add(card);
         }
     }
 
-    private StackPane createResourceCard(String name, String iconText, int count, String color) {
+    private StackPane createResourceCard(String name, int count, String customCssClass) {
         StackPane stack = new StackPane();
         VBox box = new VBox(5);
-        box.getStyleClass().add("resource-card");
-        box.setStyle("-fx-background-color: " + color + ";");
+
+        box.getStyleClass().addAll("resource-card", customCssClass);
 
         Label nameLabel = new Label(name);
-        nameLabel.setStyle("-fx-font-size: 10px; -fx-font-weight: bold;");
+        nameLabel.getStyleClass().add("resource-label");
 
-        Label icon = new Label(iconText);
-        icon.setStyle("-fx-font-size: 20px;");
-
-        box.getChildren().addAll(icon, nameLabel);
+        box.getChildren().add(nameLabel);
 
         Label badge = new Label(String.valueOf(count));
         badge.getStyleClass().add("resource-badge");
@@ -72,8 +68,6 @@ public class BottomBarController {
         stack.getChildren().addAll(box, badge);
         return stack;
     }
-
-    // --- BINDING TOMBOL KE MAIN CONTROLLER ---
 
     @FXML private void handleShowBuildingCosts() {
         if (mainController != null) mainController.showDialog("dialogs/BuildingCostDialog.fxml");
