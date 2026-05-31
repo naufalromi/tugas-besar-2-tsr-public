@@ -71,6 +71,7 @@ public class Board {
         // Pick first 9 sea tiles and assign harbor types
         for (int i = 0; i < 9; i++) {
             Tile sea = seaTiles.get(i);
+            seaTiles.get(i).setResourceType(harborTypes.get(i)); // Set harbor type on the tile for reference   
             ResourceType type = harborTypes.get(i);
             harbors.add(new Harbor(type, sea));
         }
