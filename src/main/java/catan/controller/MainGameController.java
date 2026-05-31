@@ -7,6 +7,7 @@ import catan.dialog.BuildConfirmController;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
 import catan.model.card.DeckFactory;
+import catan.model.card.MonopolyCard;
 import catan.model.graph.Edge;
 import catan.model.graph.GenerateStandardBoard;
 import catan.model.graph.Node;
@@ -29,6 +30,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
 
@@ -135,7 +137,7 @@ public class MainGameController {
             timeline.stop();
         }
         timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
-            if (isInitialSetupPhase()) {
+            if (isInitialSetupPhase() || isRoadBuildingPhase()) {
                 return;
             }
             secondsRemaining--;
@@ -162,14 +164,15 @@ public class MainGameController {
         }
 
         boolean shouldShowBottomBar = !isInitialSetupPhase()
-                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER;
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
+                && !isRoadBuildingPhase();
         bottomBar.setVisible(shouldShowBottomBar);
         bottomBar.setManaged(shouldShowBottomBar);
     }
 
     public void handleRollDice() {
         if (!canUseTurnActions()) {
-            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            logBlockedTurnAction();
             return;
         }
         if (gameState.getTurnPhase() != TurnPhase.WAITING_FOR_DICE) {
@@ -182,6 +185,10 @@ public class MainGameController {
     public void handleEndTurn() {
         if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
             log("Pindahkan Nimon terlebih dahulu.");
+            return;
+        }
+        if (isRoadBuildingPhase()) {
+            log("Selesaikan Road Building terlebih dahulu.");
             return;
         }
         if (isInitialSetupPhase()) {
@@ -258,6 +265,11 @@ public class MainGameController {
             return;
         }
 
+        if (isRoadBuildingPhase()) {
+            log("Mode Road Building: hanya bisa membangun Pipa.");
+            return;
+        }
+
         if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
             log("Bangunan hanya bisa dibuat setelah lempar dadu.");
             return;
@@ -317,6 +329,11 @@ public class MainGameController {
             return;
         }
 
+        if (isRoadBuildingPhase()) {
+            handleRoadBuildingEdgeClicked(edge, edgeId);
+            return;
+        }
+
         if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
             log("Pipa hanya bisa dibuat setelah lempar dadu.");
             return;
@@ -372,6 +389,20 @@ public class MainGameController {
             log(gameState.getCurrentPlayer().getName() + " membangun Pipa di Edge " + edgeId);
             updateAllUI();
             Platform.runLater(this::finishInitialSetupTurn);
+        });
+    }
+
+    private void handleRoadBuildingEdgeClicked(Edge edge, int edgeId) {
+        if (!buildService.canBuildOnEdge(edge)) {
+            log("Mode Road Building: Edge " + edgeId + " sudah memiliki Pipa.");
+            return;
+        }
+
+        showBuildConfirmation("Pipa", () -> {
+            buildService.buildPipe(edge);
+            log(gameState.getCurrentPlayer().getName() + " membangun Pipa gratis di Edge " + edgeId);
+            log("Road Building selesai. Kembali ke main phase.");
+            updateAllUI();
         });
     }
 
@@ -456,7 +487,7 @@ public class MainGameController {
 
     public DiceRoll fixedRoll(int firstDie, int secondDie) {
         if (!canUseTurnActions()) {
-            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            logBlockedTurnAction();
             return null;
         }
         DiceRoll roll = diceService.fixedRoll(firstDie, secondDie);
@@ -486,7 +517,7 @@ public class MainGameController {
     public boolean executeTrade(TradeOffer offer) {
         try {
             if (!canUseTurnActions()) {
-                log("Selesaikan pemindahan Nimon terlebih dahulu.");
+                logBlockedTurnAction();
                 return false;
             }
             tradeService.executeTrade(gameState, offer);
@@ -501,7 +532,7 @@ public class MainGameController {
 
     public ExperimentCard buyExperimentCard() {
         if (!canUseTurnActions()) {
-            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            logBlockedTurnAction();
             return null;
         }
         if (gameState.getDeck().remainingCards() <= 0) {
@@ -522,7 +553,7 @@ public class MainGameController {
 
     public void playExperimentCard(int cardIndex) {
         if (!canUseTurnActions()) {
-            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            logBlockedTurnAction();
             return;
         }
         if (cardIndex < 0 || cardIndex >= gameState.getCurrentPlayer().getCards().size()) {
@@ -530,9 +561,26 @@ public class MainGameController {
             return;
         }
 
+        ExperimentCard card = gameState.getCurrentPlayer().getCards().get(cardIndex);
+        if (card instanceof MonopolyCard monopolyCard) {
+            ChoiceDialog<ResourceType> dialog = new ChoiceDialog<>(
+                    ResourceType.KAYU,
+                    ResourceType.values()
+            );
+            dialog.setTitle("Monopoly");
+            dialog.setHeaderText("Pilih jenis resource");
+            dialog.setContentText("Resource:");
+
+            ResourceType selectedResourceType = dialog.showAndWait().get();
+            monopolyCard.selectResourceType(selectedResourceType);
+        }
+
         cardService.playCard(gameState, cardIndex);
         if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
             log("Silahkan pilih tile untuk didatangi robber.");
+        } else if (isRoadBuildingPhase()) {
+            closeDialog();
+            log("Road Building aktif. Pilih edge untuk membangun Pipa gratis.");
         }
         updateAllUI();
     }
@@ -580,8 +628,27 @@ public class MainGameController {
         return gameState != null && gameState.getTurnPhase() == TurnPhase.INITIAL_SETUP;
     }
 
+    private boolean isRoadBuildingPhase() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.ROAD_BUILDING;
+    }
+
     private boolean canUseTurnActions() {
-        return gameState != null && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER;
+        return gameState != null
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
+                && gameState.getTurnPhase() != TurnPhase.ROAD_BUILDING;
+    }
+
+    private void logBlockedTurnAction() {
+        if (gameState == null) {
+            return;
+        }
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return;
+        }
+        if (gameState.getTurnPhase() == TurnPhase.ROAD_BUILDING) {
+            log("Selesaikan Road Building terlebih dahulu.");
+        }
     }
 
     private void handleSevenRoll() {
