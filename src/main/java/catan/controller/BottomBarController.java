@@ -2,6 +2,8 @@ package catan.controller;
 
 import catan.api.Player;
 import catan.model.value.ResourceType;
+import catan.dialog.PluginController;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -70,8 +72,6 @@ public class BottomBarController {
         stack.getChildren().addAll(box, badge);
         return stack;
     }
-
-    // --- BINDING TOMBOL KE MAIN CONTROLLER ---
 
     @FXML private void handleShowBuildingCosts() {
         if (mainController != null) mainController.showDialog("dialogs/BuildingCostDialog.fxml");
