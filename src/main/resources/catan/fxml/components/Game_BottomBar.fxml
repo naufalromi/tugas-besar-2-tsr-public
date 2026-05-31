@@ -26,6 +26,9 @@
         <Button text="DEV CARDS"
                 styleClass="button-action"
                 onAction="#handleDevCards"/>
+        <Button text="LOAD PLUGIN"
+                styleClass="button-dev"
+                onAction="#handleLoadPlugin"/>
     </HBox>
 
     <VBox alignment="CENTER_RIGHT" spacing="2">

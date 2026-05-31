@@ -1,15 +1,26 @@
 package catan.controller;
 
 import catan.api.Player;
+import catan.dialog.PluginController;
 import catan.model.value.ResourceType;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.scene.Node;
+import catan.model.state.GameStateImpl;
 
 public class BottomBarController {
+    // For plugins
+    private GameStateImpl activeGameState; 
 
+    public void setGameState(GameStateImpl gameState) {
+        this.activeGameState = gameState;
+    }
+    
     @FXML private HBox resourceBar;
     @FXML private Label timerLabel;
 
@@ -92,5 +103,11 @@ public class BottomBarController {
 
     @FXML private void handleEndTurn() {
         if (mainController != null) mainController.handleEndTurn();
+    }
+    @FXML
+    private void handleLoadPlugin(ActionEvent event) {
+        Window currentWindow = ((Node) event.getSource()).getScene().getWindow();
+        PluginController pluginDialog = new PluginController(this.activeGameState);
+        pluginDialog.handleLoadPluginButton(currentWindow);
     }
 }
