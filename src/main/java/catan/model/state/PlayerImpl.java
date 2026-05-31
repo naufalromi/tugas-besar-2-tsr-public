@@ -3,6 +3,7 @@ package catan.model.state;
 import catan.api.Player;
 import catan.api.ExperimentCard;
 import catan.model.value.ResourceType;
+import catan.model.value.HarborTradeRule;
 import catan.model.asset.GameAsset;
 import catan.model.asset.Building;
 import catan.model.asset.Pipa;
@@ -19,6 +20,7 @@ public class PlayerImpl implements Player {
     private int pipesCount = 0;
     private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
     private final List<GameAsset> assets = new ArrayList<>();
+    private final List<HarborTradeRule> harborTradeRules = new ArrayList<>();
     private List<ExperimentCard> cards = new ArrayList<>();
 
     public PlayerImpl(String name, String color) {
@@ -80,7 +82,7 @@ public class PlayerImpl implements Player {
     public void addCards(ExperimentCard card) {
         this.cards.add(card);
     }
-
+    @Override
     public void addAsset(GameAsset asset) {
         if (asset == null) {
             throw new IllegalArgumentException("Asset cannot be null!");
@@ -88,6 +90,19 @@ public class PlayerImpl implements Player {
 
         assets.add(asset);
         syncLegacyState(asset);
+    }
+
+    @Override
+    public void addHarborTradeRule(HarborTradeRule rule) {
+        if (rule == null) {
+            throw new IllegalArgumentException("Harbor trade rule cannot be null!");
+        }
+        harborTradeRules.add(rule);
+    }
+
+    @Override
+    public List<HarborTradeRule> getHarborTradeRules() {
+        return Collections.unmodifiableList(harborTradeRules);
     }
 
     @Override

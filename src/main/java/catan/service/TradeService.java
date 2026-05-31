@@ -3,6 +3,7 @@ package catan.service;
 import catan.api.Bank;
 import catan.api.GameState;
 import catan.api.Player;
+import catan.model.value.HarborTradeRule;
 import catan.model.value.ResourceType;
 import catan.model.value.TradeOffer;
 import catan.model.value.TurnPhase;
@@ -23,7 +24,7 @@ public class TradeService {
             if (state == null || state.getBank() == null) {
                 throw new IllegalArgumentException("Bank trade requires game state with a bank.");
             }
-            executeBankTrade(state.getBank(), offer);
+            executeBankTrade(state, offer);
         } else {
             executePlayerTrade(state, offer);
         }
@@ -107,15 +108,36 @@ public class TradeService {
         return counts;
     }
 
-    private void executeBankTrade(Bank bank, TradeOffer offer) {
+    public List<Integer> getBankTradeRatios(GameState state, Player player, ResourceType offeredResource) {
+        List<Integer> ratios = new ArrayList<>();
+        ratios.add(BANK_TRADE_RATIO);
+        if (player == null || offeredResource == null) {
+            return ratios;
+        }
+        for (HarborTradeRule rule : player.getHarborTradeRules()) {
+            if (rule.appliableTo(offeredResource)) {
+                addRatioIfAbsent(ratios, rule.getRatio());
+            }
+        }
+        return ratios;
+    }
+
+    private void executeBankTrade(GameState state, TradeOffer offer) {
+        Bank bank = state.getBank();
         Player source = offer.getSourcePlayer();
         Map<ResourceType, Integer> offeredResources = offer.getOfferedResources();
         Map<ResourceType, Integer> requestedResources = offer.getRequestedResources();
 
+        if (offeredResources.size() != 1) {
+            throw new IllegalArgumentException("Bank trade must offer exactly one resource type.");
+        }
+
+        ResourceType offeredResource = offeredResources.keySet().iterator().next();
+        List<Integer> bankTradeRatios = getBankTradeRatios(state, source, offeredResource);
         int offeredTotal = totalAmount(offeredResources);
         int requestedTotal = totalAmount(requestedResources);
-        if (offeredTotal != requestedTotal * BANK_TRADE_RATIO) {
-            throw new IllegalArgumentException("Bank trade ratio must be 4:1.");
+        if (offeredTotal % requestedTotal != 0 || !bankTradeRatios.contains(offeredTotal / requestedTotal)) {
+            throw new IllegalArgumentException("Bank trade ratio must be one of " + formatRatios(bankTradeRatios) + ".");
         }
 
         validatePlayerHasResources(source, offeredResources, "Player does not have enough resources.");
@@ -280,5 +302,22 @@ public class TradeService {
         return resources.values().stream()
                 .mapToInt(Integer::intValue)
                 .sum();
+    }
+
+    private void addRatioIfAbsent(List<Integer> ratios, int ratio) {
+        if (!ratios.contains(ratio)) {
+            ratios.add(ratio);
+        }
+    }
+
+    private String formatRatios(List<Integer> ratios) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < ratios.size(); i++) {
+            if (i > 0) {
+                builder.append(", ");
+            }
+            builder.append(ratios.get(i)).append(":1");
+        }
+        return builder.toString();
     }
 }

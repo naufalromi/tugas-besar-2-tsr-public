@@ -46,6 +46,7 @@ public class TradeController implements DialogController {
     @Override
     public void setMainController(MainGameController mainController) {
         this.mainController = mainController;
+        refreshBankTradeRatioLabel();
         refreshPlayerTradeState();
     }
 
@@ -74,7 +75,9 @@ public class TradeController implements DialogController {
         playerGetResourceCombo.valueProperty().addListener((obs, oldValue, newValue) -> refreshInitialTargets());
         playerGetAmountSpinner.valueProperty().addListener((obs, oldValue, newValue) -> refreshInitialTargets());
         targetPlayerCombo.valueProperty().addListener((obs, oldValue, newValue) -> updateSelectedTargetResources());
+        giveResourceCombo.valueProperty().addListener((obs, oldValue, newValue) -> refreshBankTradeRatioLabel());
 
+        refreshBankTradeRatioLabel();
         refreshPlayerTradeState();
     }
 
@@ -131,9 +134,26 @@ public class TradeController implements DialogController {
             if (mainController.executeTrade(offer)) {
                 mainController.closeDialog();
             } else {
-                tradeRatioLabel.setText("Pertukaran gagal. Cek resource dan rasio 4:1.");
+                tradeRatioLabel.setText("Pertukaran gagal. Cek resource dan rasio "
+                        + formatRatios(mainController.getBankTradeRatios(giveRes)) + ".");
             }
         }
+    }
+
+    private void refreshBankTradeRatioLabel() {
+        if (tradeRatioLabel == null) {
+            return;
+        }
+
+        ResourceType offeredResource = giveResourceCombo == null ? null : giveResourceCombo.getValue();
+        if (mainController == null || offeredResource == null) {
+            tradeRatioLabel.setText("Rasio saat ini: 4:1 (Bank)");
+            return;
+        }
+
+        List<Integer> ratios = mainController.getBankTradeRatios(offeredResource);
+        String source = ratios.size() == 1 ? "Bank" : "Bank/Harbor";
+        tradeRatioLabel.setText("Rasio valid: " + formatRatios(ratios) + " (" + source + ")");
     }
 
     @FXML
@@ -365,6 +385,17 @@ public class TradeController implements DialogController {
             case BIJIH -> "BIJIH";
             case BANANA -> "PISANG";
         };
+    }
+
+    private String formatRatios(List<Integer> ratios) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < ratios.size(); i++) {
+            if (i > 0) {
+                builder.append(", ");
+            }
+            builder.append(ratios.get(i)).append(":1");
+        }
+        return builder.toString();
     }
 
 }

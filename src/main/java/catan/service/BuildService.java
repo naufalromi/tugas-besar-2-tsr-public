@@ -10,6 +10,8 @@ import catan.model.asset.Pipa;
 import catan.model.asset.PosPantau;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
+import catan.model.graph.Tile;
+import catan.model.value.HarborTradeRule;
 import catan.model.value.ResourceType;
 import catan.model.value.TurnPhase;
 
@@ -101,7 +103,12 @@ public class BuildService {
         }
         PosPantau building= new PosPantau(player, node);
         node.placeBuilding(building);
-        player.addVictoryPoint();
+        player.addAsset(building);
+        for (Tile tile : node.getAdjacentTiles()) {
+            if (tile.isHarbor()) {
+                player.addHarborTradeRule(new HarborTradeRule(tile.getHarborResource(), tile.getHarborRatio()));
+            }
+        }
         return building;
     }
     public Laboratorium upgradeToLaboratory(Node node){

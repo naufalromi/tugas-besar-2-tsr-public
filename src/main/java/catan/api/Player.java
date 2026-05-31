@@ -4,6 +4,7 @@ import java.util.List;
 
 import catan.model.asset.GameAsset;
 import catan.model.asset.Building;
+import catan.model.value.HarborTradeRule;
 import catan.model.value.ResourceType;
 
 public interface Player {
@@ -26,6 +27,9 @@ public interface Player {
     List<ExperimentCard> getCards();
     void addCards(ExperimentCard card);
     ExperimentCard TakeCard(int cardIndex);
+    void addAsset(GameAsset asset);
+    void addHarborTradeRule(HarborTradeRule rule);
+    List<HarborTradeRule> getHarborTradeRules();
     public List<GameAsset> getAssets();
     List<Building> getBuildings(); 
 }

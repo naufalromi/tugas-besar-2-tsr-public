@@ -1,6 +1,7 @@
 package catan.model.graph;
 
 import catan.model.asset.Building;
+import catan.model.value.ResourceType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,4 +51,30 @@ public class Node {
         }
         this.building = building;
     }
+    public Boolean isHarbor() {
+        for (Tile tile : adjacentTiles) {
+           if (tile.isHarbor()) {
+                return true;
+           }
+        }
+        return false;
+    }
+    public int getHarborRatio() {
+        for (Tile tile : adjacentTiles) {
+           if (tile.isHarbor()) {
+                return tile.getHarborRatio();
+           }
+        }
+        return 0;
+    }
+
+    public ResourceType getHarborResource() {
+        for (Tile tile : adjacentTiles) {
+           if (tile.isHarbor()) {
+                return tile.getHarborResource();
+           }
+        }
+        return null;
+    }
+
 }

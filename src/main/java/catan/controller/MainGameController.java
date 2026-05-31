@@ -510,6 +510,10 @@ public class MainGameController {
         return tradeService.canUsePlayerTrade(gameState);
     }
 
+    public List<Integer> getBankTradeRatios(ResourceType offeredResource) {
+        return tradeService.getBankTradeRatios(gameState, getCurrentPlayer(), offeredResource);
+    }
+
     public TradeOffer createBankTradeOffer(
             ResourceType offeredResource,
             int offeredAmount,
