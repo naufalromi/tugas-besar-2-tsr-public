@@ -34,6 +34,7 @@ public class SetupController {
     private Map<Integer, String> selectedColors = new HashMap<>();
     private PluginService pluginService = new PluginService();
     private MapGeneratorPlugin mapGenerator;
+    private Class<? extends catan.api.Bot> loadedBotClass = null;
 
     // private Board customBoard = null;
 
@@ -131,10 +132,15 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            System.out.println("Success to select file");
-            // TODO: Gunakan PluginLoader untuk load file JAR ini
-        } else {
-            errorLabel.setText("");
+            try {
+                loadedBotClass = pluginService.loadBotPlugin(selectedfile);
+                errorLabel.setTextFill(Color.GREEN);
+                errorLabel.setText("Bot plugin loaded successfully!");
+            } catch (Exception e) {
+                e.printStackTrace();
+                errorLabel.setTextFill(Color.RED);
+                errorLabel.setText("Error loading bot: " + e.getMessage());
+            }
         }
     }
 
@@ -169,7 +175,19 @@ public class SetupController {
         for (int i = 0; i < playerNameFields.size(); i++) {
             String name = playerNameFields.get(i).getText().trim();
             String color = selectedColors.get(i);
-            startingPlayers.add(new PlayerImpl(name, color));
+
+            if (loadedBotClass != null && i == playerNameFields.size() - 1) {
+                try {
+                    Player botPlayer = loadedBotClass.getDeclaredConstructor(String.class, String.class)
+                                                     .newInstance(name + " (BOT)", color);
+                    startingPlayers.add(botPlayer);
+                } catch (Exception e) {
+                    errorLabel.setText("Failed to initialize bot instance!");
+                    return;
+                }
+            } else {
+                startingPlayers.add(new PlayerImpl(name, color));
+            }
         }
 
         MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");

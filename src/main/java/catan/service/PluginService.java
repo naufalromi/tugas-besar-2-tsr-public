@@ -22,14 +22,14 @@ public class PluginService {
         try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
              JarFile jar = new JarFile(jarFile)) {
             Enumeration<JarEntry> entries = jar.entries();
-            
+
             while (entries.hasMoreElements()) {
                 JarEntry entry = entries.nextElement();
                 if (entry.getName().endsWith(".class")) {
                     // Convert file path "com/example/MyCard.class" to package name "com.example.MyCard"
                     String className = entry.getName().replace('/', '.').replace(".class", "");
                     Class<?> loadedClass = classLoader.loadClass(className);
-                    
+
                     // Validator if the class implements the interface like a good boy
                     if (ExperimentCard.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
                         for (int i = 0; i < amount; i++) {
@@ -42,7 +42,7 @@ public class PluginService {
                     }
                 }
             }
-            
+
             throw new Exception("The provided JAR file does not contain any class that correctly implements the plugin interfaces.");
         }
     }
@@ -55,24 +55,52 @@ public class PluginService {
 
         try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
              JarFile jar = new JarFile(jarFile)) {
-             
+
             Enumeration<JarEntry> entries = jar.entries();
-            
+
             while (entries.hasMoreElements()) {
                 JarEntry entry = entries.nextElement();
                 if (entry.getName().endsWith(".class")) {
                     String className = entry.getName().replace('/', '.').replace(".class", "");
                     Class<?> loadedClass = classLoader.loadClass(className);
-                    
+
                     if (MapGeneratorPlugin.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
                         MapGeneratorPlugin plugin = (MapGeneratorPlugin) loadedClass.getDeclaredConstructor().newInstance();
                         System.out.println("Successfully loaded map plugin: " + className);
-                        return plugin; 
+                        return plugin;
                     }
                 }
             }
-            
+
             throw new Exception("The provided JAR file does not contain any class that correctly implements MapGeneratorPlugin.");
+        }
+    }
+
+    /**
+     * Loads a .jar file, finds the BotPlayer implementation, and returns its Class.
+     */
+    public Class<? extends catan.api.Bot> loadBotPlugin(File jarFile) throws Exception {
+        URL[] urls = { jarFile.toURI().toURL() };
+
+        try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
+             JarFile jar = new JarFile(jarFile)) {
+
+            Enumeration<JarEntry> entries = jar.entries();
+
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                if (entry.getName().endsWith(".class")) {
+                    String className = entry.getName().replace('/', '.').replace(".class", "");
+                    Class<?> loadedClass = classLoader.loadClass(className);
+
+                    if (catan.api.Bot.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
+                        System.out.println("Successfully loaded bot plugin: " + className);
+                        return (Class<? extends catan.api.Bot>) loadedClass;
+                    }
+                }
+            }
+
+            throw new Exception("The provided JAR file does not contain a valid BotPlayer implementation.");
         }
     }
 }

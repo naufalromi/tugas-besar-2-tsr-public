@@ -1,4 +1,4 @@
-package catan.plugin_example.Map;
+package catan.plugin_example.map;
 
 import catan.api.MapGeneratorPlugin;
 import catan.model.graph.Board;

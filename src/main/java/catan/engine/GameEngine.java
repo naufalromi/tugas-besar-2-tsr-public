@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import catan.api.Action;
+import catan.api.Bot;
 import catan.api.ExperimentCard;
 import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
@@ -12,6 +14,9 @@ import catan.dialog.DialogController;
 import catan.engine.observer.GameStateObserver;
 import catan.engine.state.TurnStateContext;
 import catan.engine.state.TurnStateFactory;
+import catan.exceptions.MoneyNotInsufficient;
+import catan.model.action.EndInitialSetupAction;
+import catan.model.action.EndTurnAction;
 import catan.model.card.DeckFactory;
 import catan.model.card.MonopolyCard;
 import catan.model.graph.Edge;
@@ -30,8 +35,7 @@ import catan.service.ResourceProductionService;
 import catan.service.RobberService;
 import catan.service.TradeService;
 import catan.service.VictoryService;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import javafx.animation.PauseTransition;
 import javafx.scene.control.ChoiceDialog;
 import javafx.util.Duration;
 
@@ -55,6 +59,10 @@ public class GameEngine implements TurnStateContext {
     private boolean initialSetupWatchPostBuilt;
     private long gameStartTime;
     private int freeRoadsBuilt;
+    private boolean botTurnRunning;
+    private int botActionsThisTurn;
+
+    private static final int MAX_BOT_ACTIONS_PER_TURN = 64;
 
     public GameEngine(GameView view) {
         this.view = view;
@@ -74,12 +82,15 @@ public class GameEngine implements TurnStateContext {
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
         freeRoadsBuilt = 0;
+        botTurnRunning = false;
+        botActionsThisTurn = 0;
         gameStartTime = System.currentTimeMillis();
         setupGameState(startingPlayers);
         refreshGameView();
         view.updateTimerLabel(secondsRemaining);
         log("Game dimulai! Giliran " + gameState.getCurrentPlayer().getName());
         setupTimer();
+        executeBotTurn();
     }
 
     public void setGameState(GameStateImpl loadedGameState) {
@@ -103,10 +114,13 @@ public class GameEngine implements TurnStateContext {
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
         freeRoadsBuilt = 0;
+        botTurnRunning = false;
+        botActionsThisTurn = 0;
         refreshGameView();
         view.updateTimerLabel(secondsRemaining);
         log("Game dimuat! Giliran " + gameState.getCurrentPlayer().getName());
         setupTimer();
+        executeBotTurn();
     }
 
     private void setupGameState(List<Player> players) {
@@ -236,6 +250,114 @@ public class GameEngine implements TurnStateContext {
         turnStateFactory.create(this).handleTileClicked(tiles.get(tileId), tileId);
     }
 
+    public boolean buildWatchPost(int nodeId) {
+        if (gameState == null) {
+            return false;
+        }
+
+        List<Node> nodes = gameState.getBoard().getNodes();
+        if (nodeId < 0 || nodeId >= nodes.size()) {
+            log("Node " + nodeId + " belum terhubung ke model board.");
+            return false;
+        }
+
+        TurnPhase phase = gameState.getTurnPhase();
+        if (phase == TurnPhase.INITIAL_SETUP && initialSetupWatchPostBuilt) {
+            log("Initial setup: Pos Pantau sudah dibangun. Sekarang bangun 1 Pipa.");
+            return false;
+        }
+        if (phase != TurnPhase.INITIAL_SETUP && phase != TurnPhase.MAIN_PHASE) {
+            log("Bangunan hanya bisa dibuat setelah lempar dadu.");
+            return false;
+        }
+
+        Node node = nodes.get(nodeId);
+        if (node.hasBuilding()) {
+            log("Gagal membangun Pos Pantau: Node " + nodeId + " sudah memiliki bangunan.");
+            return false;
+        }
+        if (!buildService.canBuildOnNode(node)) {
+            log("Gagal membangun Pos Pantau: lokasi tidak valid.");
+            return false;
+        }
+
+        try {
+            buildService.buildWatchPost(node);
+        } catch (MoneyNotInsufficient exception) {
+            log("Gagal membangun Pos Pantau: resource tidak cukup.");
+            return false;
+        } catch (IllegalArgumentException exception) {
+            log("Gagal membangun Pos Pantau: " + exception.getMessage());
+            return false;
+        }
+
+        if (phase == TurnPhase.INITIAL_SETUP) {
+            initialSetupWatchPostBuilt = true;
+        }
+        log(gameState.getCurrentPlayer().getName() + " membangun Pos Pantau di Node " + nodeId);
+        refreshGameView();
+        return true;
+    }
+
+    public boolean buildPipe(int edgeId) {
+        if (gameState == null) {
+            return false;
+        }
+
+        List<Edge> edges = gameState.getBoard().getEdges();
+        if (edgeId < 0 || edgeId >= edges.size()) {
+            log("Edge " + edgeId + " belum terhubung ke model board.");
+            return false;
+        }
+
+        TurnPhase phase = gameState.getTurnPhase();
+        if (phase == TurnPhase.INITIAL_SETUP && !initialSetupWatchPostBuilt) {
+            log("Initial setup: bangun Pos Pantau terlebih dahulu.");
+            return false;
+        }
+        if (phase != TurnPhase.INITIAL_SETUP
+                && phase != TurnPhase.MAIN_PHASE
+                && phase != TurnPhase.ROAD_BUILDING) {
+            log("Pipa hanya bisa dibuat setelah lempar dadu.");
+            return false;
+        }
+
+        Edge edge = edges.get(edgeId);
+        if (!buildService.canBuildOnEdge(edge)) {
+            log((phase == TurnPhase.ROAD_BUILDING ? "Mode Road Building: " : "")
+                    + "Edge " + edgeId + " sudah memiliki Pipa.");
+            return false;
+        }
+
+        try {
+            buildService.buildPipe(edge);
+        } catch (MoneyNotInsufficient exception) {
+            log("Gagal membangun Pipa: resource tidak cukup.");
+            return false;
+        } catch (IllegalArgumentException exception) {
+            log("Gagal membangun Pipa: " + exception.getMessage());
+            return false;
+        }
+
+        if (phase == TurnPhase.ROAD_BUILDING) {
+            int built = incrementFreeRoadsBuilt();
+            log(gameState.getCurrentPlayer().getName()
+                    + " membangun Pipa gratis di Edge " + edgeId + " (" + built + "/2)");
+            if (built >= 2) {
+                gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+                resetFreeRoadsBuilt();
+                log("Road Building selesai. Kembali ke main phase.");
+            } else {
+                log("Silakan bangun Pipa gratis ke-2.");
+            }
+        } else {
+            log(gameState.getCurrentPlayer().getName() + " membangun Pipa di Edge " + edgeId);
+        }
+
+        refreshGameView();
+        return true;
+    }
+
     public void handleDeclareWin() {
         if (!victoryService.VPSufficientToWin(getCurrentPlayer())) {
             log("vp anda tidak cukup untuk menang");
@@ -341,6 +463,82 @@ public class GameEngine implements TurnStateContext {
 
     public void startTurn() {
         refreshGameView();
+        executeBotTurn();
+    }
+
+    public void executeBotTurn() {
+        if (gameState == null
+                || gameState.getTurnPhase() == TurnPhase.GAME_OVER
+                || !(gameState.getCurrentPlayer() instanceof Bot)
+                || botTurnRunning) {
+            return;
+        }
+
+        botTurnRunning = true;
+        botActionsThisTurn = 0;
+        scheduleNextBotAction();
+    }
+
+    private void scheduleNextBotAction() {
+        PauseTransition pause = new PauseTransition(Duration.seconds(1));
+        pause.setOnFinished(event -> executeBotAction());
+        pause.play();
+    }
+
+    private void executeBotAction() {
+        if (gameState == null
+                || gameState.getTurnPhase() == TurnPhase.GAME_OVER
+                || !(gameState.getCurrentPlayer() instanceof Bot bot)) {
+            botTurnRunning = false;
+            return;
+        }
+
+        Player actor = gameState.getCurrentPlayer();
+        Action action;
+        try {
+            action = bot.takeTurn(gameState);
+        } catch (RuntimeException exception) {
+            log("Bot " + actor.getName() + " gagal memilih aksi: " + exception.getMessage());
+            botTurnRunning = false;
+            return;
+        }
+
+        if (action == null) {
+            log("Bot " + actor.getName() + " tidak mengembalikan aksi.");
+            botTurnRunning = false;
+            return;
+        }
+
+        try {
+            action.execute(this);
+        } catch (RuntimeException exception) {
+            log("Bot " + actor.getName() + " gagal menjalankan "
+                    + action.getClass().getSimpleName() + ": " + exception.getMessage());
+            refreshGameView();
+            botTurnRunning = false;
+            return;
+        }
+
+        botActionsThisTurn++;
+        if (isBotTurnFinished(action, actor)) {
+            botTurnRunning = false;
+            return;
+        }
+
+        if (botActionsThisTurn >= MAX_BOT_ACTIONS_PER_TURN) {
+            log("Bot " + actor.getName() + " dihentikan karena terlalu banyak aksi dalam satu giliran.");
+            botTurnRunning = false;
+            return;
+        }
+
+        scheduleNextBotAction();
+    }
+
+    private boolean isBotTurnFinished(Action action, Player actor) {
+        return action instanceof EndTurnAction
+                || action instanceof EndInitialSetupAction
+                || gameState.getTurnPhase() == TurnPhase.GAME_OVER
+                || gameState.getCurrentPlayer() != actor;
     }
 
     public boolean executeTrade(TradeOffer offer) {
@@ -388,6 +586,14 @@ public class GameEngine implements TurnStateContext {
     }
 
     public void playExperimentCard(int cardIndex) {
+        playExperimentCard(cardIndex, null, true);
+    }
+
+    public void playExperimentCard(int cardIndex, ResourceType monopolyResource) {
+        playExperimentCard(cardIndex, monopolyResource, false);
+    }
+
+    private void playExperimentCard(int cardIndex, ResourceType monopolyResource, boolean promptForMonopoly) {
         if (!canUseTurnActions()) {
             logBlockedTurnAction();
             return;
@@ -399,11 +605,21 @@ public class GameEngine implements TurnStateContext {
 
         ExperimentCard card = gameState.getCurrentPlayer().getCards().get(cardIndex);
         if (card instanceof MonopolyCard monopolyCard) {
-            ChoiceDialog<ResourceType> dialog = new ChoiceDialog<>(ResourceType.KAYU, ResourceType.values());
-            dialog.setTitle("Monopoly");
-            dialog.setHeaderText("Pilih jenis resource");
-            dialog.setContentText("Resource:");
-            dialog.showAndWait().ifPresent(monopolyCard::selectResourceType);
+            if (monopolyResource != null) {
+                monopolyCard.selectResourceType(monopolyResource);
+            } else if (promptForMonopoly) {
+                ChoiceDialog<ResourceType> dialog = new ChoiceDialog<>(ResourceType.KAYU, ResourceType.values());
+                dialog.setTitle("Monopoly");
+                dialog.setHeaderText("Pilih jenis resource");
+                dialog.setContentText("Resource:");
+                if (dialog.showAndWait().isEmpty()) {
+                    return;
+                }
+                monopolyCard.selectResourceType(dialog.getSelectedItem());
+            } else {
+                log("Monopoly membutuhkan pilihan resource.");
+                return;
+            }
         }
 
         try {
@@ -413,6 +629,7 @@ public class GameEngine implements TurnStateContext {
             return;
         }
 
+        log(gameState.getCurrentPlayer().getName() + " memainkan " + card.getCardName());
         if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
             log("Silahkan pilih tile untuk didatangi robber.");
         } else if (isRoadBuildingPhase()) {
@@ -492,7 +709,7 @@ public class GameEngine implements TurnStateContext {
         log(isInitialSetupPhase()
                 ? "Giliran initial setup berpindah ke " + nextPlayer.getName()
                 : "Initial setup selesai. " + nextPlayer.getName() + " menunggu lempar dadu.");
-        view.showTurnTransition(nextPlayer);
+        showTurnTransitionForCurrentPlayer();
     }
 
     public void showBuildConfirmation(String assetName, Runnable onConfirm) {
@@ -503,7 +720,26 @@ public class GameEngine implements TurnStateContext {
     }
 
     public void showTurnTransitionForCurrentPlayer() {
-        view.showTurnTransition(gameState.getCurrentPlayer());
+        Player currentPlayer = gameState.getCurrentPlayer();
+        view.showTurnTransition(currentPlayer);
+        scheduleBotStartAfterTransition(currentPlayer);
+    }
+
+    private void scheduleBotStartAfterTransition(Player player) {
+        if (!(player instanceof Bot)) {
+            return;
+        }
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(1));
+        pause.setOnFinished(event -> {
+            if (gameState != null
+                    && gameState.getTurnPhase() != TurnPhase.GAME_OVER
+                    && gameState.getCurrentPlayer() == player) {
+                closeDialog();
+                startTurn();
+            }
+        });
+        pause.play();
     }
 
     public void resetTurnTimer() {
