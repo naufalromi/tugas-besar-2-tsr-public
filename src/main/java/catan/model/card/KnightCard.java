@@ -3,6 +3,7 @@ package catan.model.card;
 import catan.api.ExperimentCard;
 import catan.api.GameState;
 import catan.api.Player;
+import catan.model.value.TurnPhase;
 
 public class KnightCard implements ExperimentCard {
 
@@ -24,6 +25,7 @@ public class KnightCard implements ExperimentCard {
 
         System.out.println(player.getName() + " memainkan Kartu Penjaga (Knight)!");
 
+        state.setTurnPhase(TurnPhase.MOVING_ROBBER);
         // TODO: 1. (Di Service) Ubah turnPhase di GameState menjadi MOVING_ROBBER.
         // TODO: 2. (Di UI) Munculkan layar agar pemain bisa memilih Heksagon (Tile) baru untuk Nimon.
         // TODO: 3. (Di Service) Panggil Board.moveRobber(Tile destinasi). Pastikan bukan petak yang sama.
