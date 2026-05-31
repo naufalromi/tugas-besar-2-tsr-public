@@ -21,6 +21,7 @@ import javafx.scene.shape.Line;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class BoardController {
 
@@ -29,6 +30,8 @@ public class BoardController {
 
     private MainGameController mainController;
     private final double HEX_SIZE = 70.0;
+    private final Set<Node> visibleNodes = new java.util.HashSet<>();
+    private final Set<Edge> visibleEdges = new java.util.HashSet<>();
 
     public void setMainController(MainGameController mainController) {
         this.mainController = mainController;
@@ -48,6 +51,13 @@ public class BoardController {
 
         for (Tile tileData : tiles) {
             cacheNodePositions(tileData, offsetX, offsetY, nodePositions);
+        }
+
+        for (Tile tile : tiles) {
+            if (tile.getType() != TerrainType.LAUT) {
+                visibleNodes.addAll(tile.getCornerNodes());
+                visibleEdges.addAll(tile.getBorderEdges());
+            }
         }
 
         drawEdges(board.getEdges(), nodePositions);
@@ -70,26 +80,35 @@ public class BoardController {
         StackPane tileContainer = new StackPane();
         tileContainer.setPrefSize((Math.sqrt(3) * HEX_SIZE) - 2, (2 * HEX_SIZE) - 2);
 
-        tileContainer.getStyleClass().add("hex-tile");
-        tileContainer.getStyleClass().add(getTerrainCSSClass(tileData.getType()));
-        
-        Label terrainLabel = new Label(tileData.getType().name());
-        terrainLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: rgba(0,0,0,0.5); -fx-font-weight: bold;");
-        tileContainer.getChildren().add(terrainLabel);
-        StackPane.setAlignment(terrainLabel, Pos.TOP_CENTER);
-        terrainLabel.setTranslateY(12);
+        if (tileData.getType() != TerrainType.LAUT) {
+            tileContainer.getStyleClass().add("hex-tile");
+            tileContainer.getStyleClass().add(getTerrainCSSClass(tileData.getType()));
+
+            Label terrainLabel = new Label(tileData.getType().name());
+            terrainLabel.getStyleClass().add("terrain-label");
+            tileContainer.getChildren().add(terrainLabel);
+            StackPane.setAlignment(terrainLabel, Pos.TOP_CENTER);
+            terrainLabel.setTranslateY(12);
+        } else {
+            tileContainer.getStyleClass().add("invisible-sea-tile");
+        }
 
         if (tileData.getHasNimon()) {
             Label nimonLabel = new Label("NIMON");
-            nimonLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; " +
-                    "-fx-background-color: #2c3e50; -fx-text-fill: white; " +
-                    "-fx-padding: 6 12; -fx-background-radius: 15; " +
-                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0, 0, 2);");
+            nimonLabel.getStyleClass().add("nimon-label");
 
             tileContainer.getChildren().add(nimonLabel);
             StackPane.setAlignment(nimonLabel, Pos.CENTER);
+        } else if (tileData.isHarbor()) {
+            String resourceName = (tileData.getHarborResource() == null) ? "ANY" : tileData.getHarborResource().name();
+            String harborText = tileData.getHarborRatio() + ":1 " + resourceName;
 
-        } else if (tileData.getType() != TerrainType.GURUN) {
+            Label harborLabel = new Label(harborText);
+            harborLabel.getStyleClass().add("harbor-label");
+
+            tileContainer.getChildren().add(harborLabel);
+            StackPane.setAlignment(harborLabel, Pos.CENTER);
+        } else if (tileData.getType() != TerrainType.GURUN && tileData.getType() != TerrainType.LAUT) {
             StackPane token = new StackPane();
             token.getStyleClass().add("circle-token");
 
@@ -97,7 +116,7 @@ public class BoardController {
             if (tileData.getNumber() == 6 || tileData.getNumber() == 8) {
                 numberLabel.getStyleClass().add("red-token");
             } else {
-                numberLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #333333;");
+                numberLabel.getStyleClass().add("number-label");
             }
             token.getChildren().add(numberLabel);
 
@@ -162,6 +181,11 @@ public class BoardController {
     private void drawNodes(List<Node> nodes, Map<Node, Point2D> nodePositions) {
         for (int i = 0; i < nodes.size(); i++) {
             Node nodeData = nodes.get(i);
+
+            if (!visibleNodes.contains(nodeData)) {
+                continue;
+            }
+
             Point2D point = nodePositions.get(nodeData);
             if (point == null) {
                 continue;
@@ -189,7 +213,9 @@ public class BoardController {
                 } else {
                     nodeShape = new javafx.scene.shape.Rectangle(point.getX() - 8, point.getY() - 8, 16, 16);
                 }
-                nodeShape.setStyle("-fx-fill: " + ownerColor + "; -fx-stroke: white; -fx-stroke-width: 2px;");
+
+                nodeShape.getStyleClass().add("built-node");
+                nodeShape.setStyle("-fx-fill: " + ownerColor + ";");
 
             } else {
                 nodeShape = new Circle(point.getX(), point.getY(), 5);
@@ -208,6 +234,11 @@ public class BoardController {
     private void drawEdges(List<Edge> edges, Map<Node, Point2D> nodePositions) {
         for (int i = 0; i < edges.size(); i++) {
             Edge edgeData = edges.get(i);
+
+            if (!visibleEdges.contains(edgeData)) {
+                continue;
+            }
+
             Point2D start = nodePositions.get(edgeData.getStartNode());
             Point2D end = nodePositions.get(edgeData.getEndNode());
             if (start == null || end == null) {
@@ -220,7 +251,9 @@ public class BoardController {
             if (edgeData.getPipe() != null) {
                 Player owner = edgeData.getPipe().getOwner();
                 String ownerColor = owner.getColor();
-                edge.setStyle("-fx-stroke: " + ownerColor + "; -fx-stroke-width: 6px; -fx-stroke-line-cap: round;");
+
+                edge.getStyleClass().add("built-edge");
+                edge.setStyle("-fx-stroke: " + ownerColor + ";");
             } else {
                 edge.getStyleClass().add("edge-line");
             }

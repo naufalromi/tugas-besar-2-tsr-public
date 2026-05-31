@@ -17,6 +17,14 @@ public class GenerateStandardBoard implements MapGeneratorPlugin {
                     {4, 1}, {4, 2}, {4, 3}
     };
 
+    // Explicit coordinates for the sea ring surrounding the standard board
+    private static final int[][] SEA_COORDINATES = {
+            {-1, 0}, {-1, 1}, {-1, 2}, {-1, 3},
+            {0, 4}, {1, 4}, {2, 5}, {3, 4}, {4, 4},
+            {5, 3}, {5, 2}, {5, 1}, {5, 0},
+            {4, 0}, {3, -1}, {2, -1}, {1, -1}, {0, 0}
+    };
+
     @Override
     public Board generateBoard() {
         List<TerrainType> terrainPool = createStandardTerrainPool();
@@ -37,6 +45,13 @@ public class GenerateStandardBoard implements MapGeneratorPlugin {
             } else {
                 builder.addTile(col, row, type, numberPool.get(numberIdx++));
             }
+        }
+
+        // Add explicit sea tiles so the board is surrounded by LAUT terrain
+        for (int i = 0; i < SEA_COORDINATES.length; i++) {
+            int row = SEA_COORDINATES[i][0];
+            int col = SEA_COORDINATES[i][1];
+            builder.addTile(col, row, TerrainType.LAUT, 0);
         }
 
         return builder.build();

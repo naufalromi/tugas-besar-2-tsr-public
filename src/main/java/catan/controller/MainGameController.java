@@ -93,7 +93,7 @@ public class MainGameController {
         initialSetupWatchPostBuilt = false;
         setupGameState(players);
         
-        boolean isDebugMode = true;
+        boolean isDebugMode = false;
         if (isDebugMode) {
             debugSkipInitialSetup();
         }
@@ -136,6 +136,11 @@ public class MainGameController {
         cardService = new CardService(gameState.getDeck());
         for (Player player : players) {
             gameState.addPlayer(player);
+            player.addResource(ResourceType.KAYU, 10);
+            player.addResource(ResourceType.BATUBATA, 10);
+            player.addResource(ResourceType.GANDUM, 10);
+            player.addResource(ResourceType.BIJIH, 10);
+            player.addResource(ResourceType.BANANA, 10);
         }
 
         buildService = new BuildService(gameState);

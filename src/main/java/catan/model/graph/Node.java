@@ -50,4 +50,8 @@ public class Node {
         }
         this.building = building;
     }
+
+    public void removeBuilding() {
+        this.building = null;
+    }
 }
