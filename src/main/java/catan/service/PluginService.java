@@ -74,4 +74,32 @@ public class PluginService {
             throw new Exception("The provided JAR file does not contain any class that correctly implements MapGeneratorPlugin.");
         }
     }
+
+    /**
+     * Loads a .jar file, finds the BotPlayer implementation, and returns its Class.
+     */
+    public Class<? extends catan.api.Bot> loadBotPlugin(File jarFile) throws Exception {
+        URL[] urls = { jarFile.toURI().toURL() };
+        
+        try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
+             JarFile jar = new JarFile(jarFile)) {
+             
+            Enumeration<JarEntry> entries = jar.entries();
+            
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                if (entry.getName().endsWith(".class")) {
+                    String className = entry.getName().replace('/', '.').replace(".class", "");
+                    Class<?> loadedClass = classLoader.loadClass(className);
+                    
+                    if (catan.api.Bot.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
+                        System.out.println("Successfully loaded bot plugin: " + className);
+                        return (Class<? extends catan.api.Bot>) loadedClass; 
+                    }
+                }
+            }
+            
+            throw new Exception("The provided JAR file does not contain a valid BotPlayer implementation.");
+        }
+    }
 }

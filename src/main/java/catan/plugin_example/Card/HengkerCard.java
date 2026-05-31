@@ -1,4 +1,4 @@
-package catan.plugin_example.Card;
+package catan.plugin_example.card;
 
 import catan.api.ExperimentCard;
 import catan.api.GameState;

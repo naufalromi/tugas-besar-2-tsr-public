@@ -589,6 +589,7 @@ public class MainGameController {
 
     public void startTurn() {
         updateAllUI();
+        executeBotTurn();
     }
 
     public boolean executeTrade(TradeOffer offer) {
@@ -757,6 +758,24 @@ public class MainGameController {
 
     private void finishRobberSequence() {
         gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+    }
+
+    // for bot actions
+    public catan.service.BuildService getBuildService() {return this.buildService;}
+    public catan.service.CardService getCardService() { return this.cardService; }
+    public catan.service.RobberService getRobberService() { return this.robberService; }
+    public void executeBotTurn() {
+        if (gameState.getCurrentPlayer() instanceof catan.api.Bot bot) {
+            javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(1));
+            pause.setOnFinished(e -> {
+                catan.api.Action action = bot.takeTurn(gameState);
+                action.execute(this);
+                if (!(action instanceof catan.model.action.EndTurnAction)) {
+                    executeBotTurn();
+                }
+            });
+            pause.play();
+        }
     }
 
 }
