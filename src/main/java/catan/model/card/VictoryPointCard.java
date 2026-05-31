@@ -3,6 +3,7 @@ package catan.model.card;
 import catan.api.ExperimentCard;
 import catan.api.GameState;
 import catan.api.Player;
+import catan.model.value.TurnPhase;
 
 public class VictoryPointCard implements ExperimentCard {
     @Override
@@ -24,8 +25,8 @@ public class VictoryPointCard implements ExperimentCard {
 
         assert player.getVictoryPoint() == currentVp + 1 : "Fatal Error: Gagal menambahkan VP dari kartu!";
 
-        System.out.println(player.getName() + " mendapatkan +1 VP!");
-
+        //System.out.println(player.getName() + " mendapatkan +1 VP!");
+        state.setTurnPhase(TurnPhase.MAIN_PHASE); // Kartu VP tidak memiliki efek lanjutan, jadi langsung kembali ke fase MAIN_PHASE.
         // TODO: (Di Service) Pindahkan kartu ini ke Deck Buangan (Discard Pile) karena efeknya sudah selesai dieksekusi.
     }
 }

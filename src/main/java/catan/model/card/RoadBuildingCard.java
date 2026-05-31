@@ -3,6 +3,7 @@ package catan.model.card;
 import catan.api.ExperimentCard;
 import catan.api.GameState;
 import catan.api.Player;
+import catan.model.value.TurnPhase;
 
 public class RoadBuildingCard implements ExperimentCard {
 
@@ -22,7 +23,8 @@ public class RoadBuildingCard implements ExperimentCard {
             throw new IllegalArgumentException("GameState dan Player tidak boleh null!");
         }
 
-        System.out.println(player.getName() + " memainkan Konstruksi Cepat! Mendapat 2 Pipa gratis.");
+        state.setTurnPhase(TurnPhase.ROAD_BUILDING);
+        //System.out.println(player.getName() + " memainkan Konstruksi Cepat! Mendapat 2 Pipa gratis.");
 
         // TODO: 1. (Di Service) Berikan tanda/token khusus di profil 'player' bahwa dia memiliki sisa 2 pembangunan pipa gratis pada giliran ini.
         // TODO: 2. (Di UI) Buka mode pembangunan pipa di papan permainan tanpa meminta resource dari dompet pemain.

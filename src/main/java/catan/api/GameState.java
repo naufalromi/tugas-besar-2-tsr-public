@@ -13,5 +13,5 @@ public interface GameState {
     Board getBoard();
     Player getLongestRoadHolder();
     Player getLargestArmyHolder();
-
+    void setTurnPhase(TurnPhase turnPhase);
 }
