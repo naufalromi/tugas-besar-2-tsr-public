@@ -1,5 +1,6 @@
 package catan.model.graph;
 
+import catan.api.MapGeneratorPlugin;
 import catan.model.value.TerrainType;
 
 import java.util.ArrayList;
@@ -7,15 +8,16 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class GenerateStandardBoard {
+public class GenerateStandardBoard implements MapGeneratorPlugin {
     private static final int[][] STANDARD_COORDINATES = {
-            {0, 1}, {0, 2}, {0, 3},
-            {1, 0}, {1, 1}, {1, 2}, {1, 3},
+                    {0, 1}, {0, 2}, {0, 3},
+                {1, 0}, {1, 1}, {1, 2}, {1, 3},
             {2, 0}, {2, 1}, {2, 2}, {2, 3}, {2, 4},
-            {3, 0}, {3, 1}, {3, 2}, {3, 3},
-            {4, 1}, {4, 2}, {4, 3}
+                {3, 0}, {3, 1}, {3, 2}, {3, 3},
+                    {4, 1}, {4, 2}, {4, 3}
     };
 
+    @Override
     public Board generateBoard() {
         List<TerrainType> terrainPool = createStandardTerrainPool();
         List<Integer> numberPool = createStandardNumberPool();
