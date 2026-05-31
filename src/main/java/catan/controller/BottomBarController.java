@@ -3,6 +3,10 @@ package catan.controller;
 import catan.api.Player;
 import catan.dialog.PluginController;
 import catan.model.value.ResourceType;
+import catan.model.state.GameStateImpl;
+import catan.engine.GameEngine;
+import catan.engine.observer.GameStateObserver;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -12,15 +16,15 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-public class BottomBarController {
+public class BottomBarController implements GameStateObserver {
 
     @FXML private HBox resourceBar;
     @FXML private Label timerLabel;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     public void updateTimerLabel(int secondsRemaining) {
@@ -30,6 +34,10 @@ public class BottomBarController {
     }
 
     public void updateResourceBar(Player currentPlayer) {
+        if (currentPlayer == null) {
+            return;
+        }
+
         resourceBar.getChildren().clear();
         resourceBar.setSpacing(15);
 
@@ -68,28 +76,35 @@ public class BottomBarController {
         return stack;
     }
 
+    @Override
+    public void onGameStateChanged(GameStateImpl gameState) {
+        if (gameState != null) {
+            updateResourceBar(gameState.getCurrentPlayer());
+        }
+    }
+
     @FXML private void handleShowBuildingCosts() {
-        if (mainController != null) mainController.showDialog("dialogs/BuildingCostDialog.fxml");
+        if (gameEngine != null) gameEngine.showDialog("dialogs/BuildingCostDialog.fxml");
     }
 
     @FXML private void handleTradeMenu() {
-        if (mainController != null) mainController.showDialog("dialogs/TradeDialog.fxml");
+        if (gameEngine != null) gameEngine.showDialog("dialogs/TradeDialog.fxml");
     }
 
     @FXML private void handleDevCards() {
-        if (mainController != null) mainController.showDialog("dialogs/DevCardDialog.fxml");
+        if (gameEngine != null) gameEngine.showDialog("dialogs/DevCardDialog.fxml");
     }
 
     @FXML private void handleSetDice() {
-        if (mainController != null) mainController.showDialog("dialogs/SetDiceDialog.fxml");
+        if (gameEngine != null) gameEngine.showDialog("dialogs/SetDiceDialog.fxml");
     }
 
     @FXML private void handleRollDice() {
-        if (mainController != null) mainController.handleRollDice();
+        if (gameEngine != null) gameEngine.handleRollDice();
     }
 
     @FXML private void handleEndTurn() {
-        if (mainController != null) mainController.handleEndTurn();
+        if (gameEngine != null) gameEngine.handleEndTurn();
     }
 
     @FXML private void handleSave() {
@@ -98,17 +113,17 @@ public class BottomBarController {
 
     @FXML
     private void handleLoadPlugin(ActionEvent event) {
-        if (mainController == null || mainController.getGameState() == null) {
+        if (gameEngine == null || gameEngine.getGameState() == null) {
             System.err.println("Cannot load plugin: MainController or GameState is missing.");
             return;
         }
 
         Window currentWindow = ((Node) event.getSource()).getScene().getWindow();
-        PluginController pluginDialog = new PluginController(mainController.getGameState());
+        PluginController pluginDialog = new PluginController(gameEngine.getGameState());
         pluginDialog.handleLoadPluginButton(currentWindow);
     }
     /*************
      * DEBUG METHOD
      * *************/
-//    @FXML private void handleDebugWin() { if (mainController != null) mainController.debugTriggerWin(); }
+//    @FXML private void handleDebugWin() { if (gameEngine != null) gameEngine.handleDeclareWin(); }
 }

@@ -26,8 +26,9 @@ public interface Player {
     void addPipe();
     List<ExperimentCard> getCards();
     void addCards(ExperimentCard card);
-    ExperimentCard TakeCard(int cardIndex);
+    ExperimentCard takeCard(int cardIndex);
     void addAsset(GameAsset asset);
+    void removeAsset(GameAsset asset);
     void addHarborTradeRule(HarborTradeRule rule);
     List<HarborTradeRule> getHarborTradeRules();
     public List<GameAsset> getAssets();

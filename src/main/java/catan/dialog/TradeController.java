@@ -1,7 +1,7 @@
 package catan.dialog;
 
 import catan.api.Player;
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import catan.model.value.ResourceType;
 import catan.model.value.TradeOffer;
 import javafx.collections.FXCollections;
@@ -40,12 +40,12 @@ public class TradeController implements DialogController {
     @FXML private Button rejectOfferButton;
     @FXML private Button counterOfferButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
     private TradeOffer pendingOffer;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
         refreshBankTradeRatioLabel();
         refreshPlayerTradeState();
     }
@@ -111,8 +111,8 @@ public class TradeController implements DialogController {
 
     @FXML
     private void handleCancel(ActionEvent event) {
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 
@@ -129,13 +129,13 @@ public class TradeController implements DialogController {
             return;
         }
 
-        if (mainController != null) {
-            TradeOffer offer = mainController.createBankTradeOffer(giveRes, giveAmount, getRes, getAmount);
-            if (mainController.executeTrade(offer)) {
-                mainController.closeDialog();
+        if (gameEngine != null) {
+            TradeOffer offer = gameEngine.createBankTradeOffer(giveRes, giveAmount, getRes, getAmount);
+            if (gameEngine.executeTrade(offer)) {
+                gameEngine.closeDialog();
             } else {
                 tradeRatioLabel.setText("Pertukaran gagal. Cek resource dan rasio "
-                        + formatRatios(mainController.getBankTradeRatios(giveRes)) + ".");
+                        + formatRatios(gameEngine.getBankTradeRatios(giveRes)) + ".");
             }
         }
     }
@@ -146,12 +146,12 @@ public class TradeController implements DialogController {
         }
 
         ResourceType offeredResource = giveResourceCombo == null ? null : giveResourceCombo.getValue();
-        if (mainController == null || offeredResource == null) {
+        if (gameEngine == null || offeredResource == null) {
             tradeRatioLabel.setText("Rasio saat ini: 4:1 (Bank)");
             return;
         }
 
-        List<Integer> ratios = mainController.getBankTradeRatios(offeredResource);
+        List<Integer> ratios = gameEngine.getBankTradeRatios(offeredResource);
         String source = ratios.size() == 1 ? "Bank" : "Bank/Harbor";
         tradeRatioLabel.setText("Rasio valid: " + formatRatios(ratios) + " (" + source + ")");
     }
@@ -162,7 +162,7 @@ public class TradeController implements DialogController {
             return;
         }
 
-        Player source = mainController.getCurrentPlayer();
+        Player source = gameEngine.getCurrentPlayer();
         Player target = targetPlayerCombo.getValue();
         TradeOffer offer = createPlayerOffer(source, target);
         if (offer == null) {
@@ -176,14 +176,14 @@ public class TradeController implements DialogController {
 
     @FXML
     private void handleAcceptOffer(ActionEvent event) {
-        if (pendingOffer == null || mainController == null) {
+        if (pendingOffer == null || gameEngine == null) {
             return;
         }
 
-        if (mainController.executeTrade(pendingOffer)) {
-            mainController.log(pendingOffer.getTargetPlayer().getName()
+        if (gameEngine.executeTrade(pendingOffer)) {
+            gameEngine.log(pendingOffer.getTargetPlayer().getName()
                     + " menerima barter dari " + pendingOffer.getSourcePlayer().getName() + ".");
-            mainController.closeDialog();
+            gameEngine.closeDialog();
         } else {
             playerTradeStatusLabel.setText("Pertukaran gagal. Cek resource terbaru setiap pemain.");
         }
@@ -191,10 +191,10 @@ public class TradeController implements DialogController {
 
     @FXML
     private void handleRejectOffer(ActionEvent event) {
-        if (pendingOffer != null && mainController != null) {
-            mainController.log(pendingOffer.getTargetPlayer().getName()
+        if (pendingOffer != null && gameEngine != null) {
+            gameEngine.log(pendingOffer.getTargetPlayer().getName()
                     + " menolak barter dari " + pendingOffer.getSourcePlayer().getName() + ".");
-            mainController.closeDialog();
+            gameEngine.closeDialog();
         }
     }
 
@@ -232,7 +232,7 @@ public class TradeController implements DialogController {
         }
 
         try {
-            return mainController.createPlayerTradeOffer(source, target, giveRes, giveAmount, getRes, getAmount);
+            return gameEngine.createPlayerTradeOffer(source, target, giveRes, giveAmount, getRes, getAmount);
         } catch (IllegalArgumentException exception) {
             playerTradeStatusLabel.setText(exception.getMessage());
             return null;
@@ -244,7 +244,7 @@ public class TradeController implements DialogController {
             return;
         }
 
-        boolean canUsePlayerTrade = mainController != null && mainController.canUsePlayerTrade();
+        boolean canUsePlayerTrade = gameEngine != null && gameEngine.canUsePlayerTrade();
         setPlayerTradeControlsDisabled(!canUsePlayerTrade);
         if (!canUsePlayerTrade) {
             activePlayerLabel.setText("Trade antar pemain belum tersedia.");
@@ -256,7 +256,7 @@ public class TradeController implements DialogController {
             return;
         }
 
-        Player activePlayer = mainController.getCurrentPlayer();
+        Player activePlayer = gameEngine.getCurrentPlayer();
         activePlayerLabel.setText("Pemain aktif: " + activePlayer.getName());
 
         boolean hasPendingOffer = pendingOffer != null;
@@ -300,7 +300,7 @@ public class TradeController implements DialogController {
     }
 
     private void refreshInitialTargets() {
-        if (mainController == null || targetPlayerCombo == null || pendingOffer != null) {
+        if (gameEngine == null || targetPlayerCombo == null || pendingOffer != null) {
             return;
         }
 
@@ -312,7 +312,7 @@ public class TradeController implements DialogController {
             return;
         }
 
-        List<Player> targets = mainController.getPlayerTradeTargets(requestedType, requestedAmount);
+        List<Player> targets = gameEngine.getPlayerTradeTargets(requestedType, requestedAmount);
         targetPlayerCombo.setItems(FXCollections.observableArrayList(targets));
         if (!targets.isEmpty()) {
             targetPlayerCombo.getSelectionModel().selectFirst();
@@ -335,7 +335,7 @@ public class TradeController implements DialogController {
     }
 
     private boolean canUsePlayerTrade() {
-        if (mainController == null || !mainController.canUsePlayerTrade()) {
+        if (gameEngine == null || !gameEngine.canUsePlayerTrade()) {
             playerTradeStatusLabel.setText("Trade antar pemain hanya bisa dilakukan setelah lempar dadu.");
             return false;
         }
@@ -361,7 +361,7 @@ public class TradeController implements DialogController {
     }
 
     private String describePlayerResources(Player player) {
-        Map<ResourceType, Integer> counts = mainController.getPlayerResourceCounts(player);
+        Map<ResourceType, Integer> counts = gameEngine.getPlayerResourceCounts(player);
         StringBuilder builder = new StringBuilder("Resource ");
         builder.append(player.getName()).append(": ");
 

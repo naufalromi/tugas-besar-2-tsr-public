@@ -2,7 +2,7 @@ package catan.dialog;
 
 import catan.api.ExperimentCard;
 import catan.api.Player;
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import catan.model.value.ResourceType;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -15,11 +15,11 @@ public class BuyDevCardController implements DialogController {
     @FXML private Label statusLabel;
     @FXML private Button confirmButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
         checkPlayerResources();
     }
 
@@ -30,12 +30,12 @@ public class BuyDevCardController implements DialogController {
     }
 
     private void checkPlayerResources() {
-        if (mainController == null) {
+        if (gameEngine == null) {
             return;
         }
 
-        Player activePlayer = mainController.getCurrentPlayer();
-        Map<ResourceType, Integer> resources = mainController.getPlayerResourceCounts(activePlayer);
+        Player activePlayer = gameEngine.getCurrentPlayer();
+        Map<ResourceType, Integer> resources = gameEngine.getPlayerResourceCounts(activePlayer);
 
         int oreCount = resources.getOrDefault(ResourceType.BIJIH, 0);
         int grainCount = resources.getOrDefault(ResourceType.GANDUM, 0);
@@ -54,12 +54,12 @@ public class BuyDevCardController implements DialogController {
 
     @FXML
     private void handleConfirmBuy(ActionEvent event) {
-        if (mainController == null) {
+        if (gameEngine == null) {
             return;
         }
-        ExperimentCard card = mainController.buyExperimentCard();
+        ExperimentCard card = gameEngine.buyExperimentCard();
         if (card != null) {
-            mainController.closeDialog();
+            gameEngine.closeDialog();
         } else {
             statusLabel.setText("System error. Can't buy development card.");
             statusLabel.setStyle("-fx-text-fill: #e74c3c;");
@@ -68,8 +68,8 @@ public class BuyDevCardController implements DialogController {
 
     @FXML
     private void handleCancel(ActionEvent event) {
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 }

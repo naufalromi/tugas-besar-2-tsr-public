@@ -5,10 +5,12 @@ import catan.api.ExperimentCard;
 import catan.api.GameState;
 import catan.api.Player;
 import catan.model.card.Deck;
+import catan.model.value.ResourceType;
 
 public class CardService {
     private final Deck deck;
     private final GameState state;
+    private  BankService bankService;
     public CardService(Deck deck, GameState state) {
         if (deck == null) {
             throw new IllegalArgumentException("Deck cannot be null!");
@@ -16,6 +18,7 @@ public class CardService {
 
         this.deck = deck;
         this.state=state;
+        this.bankService=new BankService(state.getBank());
     }
 
     public ExperimentCard drawCard(Player player) {
@@ -25,6 +28,9 @@ public class CardService {
 
         ExperimentCard card = deck.draw();
         player.addCards(card);
+        bankService.discardResource(player, ResourceType.GANDUM, 1);
+        bankService.discardResource(player, ResourceType.BIJIH, 1);
+        bankService.discardResource(player, ResourceType.BANANA, 1);
         return card;
     }
 
@@ -46,7 +52,7 @@ public class CardService {
 
         ExperimentCard card = player.getCards().get(cardIndex);
         card.applyEffect(state, player);
-        player.TakeCard(cardIndex);
+        player.takeCard(cardIndex);
         deck.addToDeck(card);
         deck.shuffle();
     }

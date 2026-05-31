@@ -1,6 +1,6 @@
 package catan.dialog;
 
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -12,11 +12,11 @@ public class TurnTransitionController implements DialogController {
     @FXML private Circle playerColorIndicator;
     @FXML private Label nextPlayerNameLabel;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     public void setupNextPlayer(String playerName, String hexColor) {
@@ -26,9 +26,9 @@ public class TurnTransitionController implements DialogController {
 
     @FXML
     private void handleStartTurn(ActionEvent event) {
-        if (mainController != null) {
-            mainController.startTurn();
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.startTurn();
+            gameEngine.closeDialog();
         }
     }
 }

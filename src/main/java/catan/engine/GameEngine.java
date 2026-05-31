@@ -1,0 +1,542 @@
+package catan.engine;
+
+import catan.api.ExperimentCard;
+import catan.api.MapGeneratorPlugin;
+import catan.api.Player;
+import catan.engine.state.TurnStateContext;
+import catan.engine.state.TurnStateFactory;
+import catan.dialog.BuildConfirmController;
+import catan.dialog.DialogController;
+import catan.model.card.DeckFactory;
+import catan.model.card.MonopolyCard;
+import catan.model.graph.Edge;
+import catan.model.graph.GenerateStandardBoard;
+import catan.model.graph.Node;
+import catan.model.state.GameStateImpl;
+import catan.model.state.PlayerImpl;
+import catan.model.value.DiceRoll;
+import catan.model.value.ResourceType;
+import catan.model.value.TradeOffer;
+import catan.model.value.TurnPhase;
+import catan.engine.observer.GameStateObserver;
+import catan.service.BuildService;
+import catan.service.CardService;
+import catan.service.DiceService;
+import catan.service.ResourceProductionService;
+import catan.service.RobberService;
+import catan.service.TradeService;
+import catan.service.VictoryService;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.scene.control.ChoiceDialog;
+import javafx.util.Duration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public class GameEngine implements TurnStateContext {
+    private final GameView view;
+    private final DiceService diceService = new DiceService();
+    private MapGeneratorPlugin mapGenerator = new GenerateStandardBoard();
+    private final RobberService robberService = new RobberService();
+    private final TradeService tradeService = new TradeService();
+    private final TurnStateFactory turnStateFactory = new TurnStateFactory();
+    private final List<GameStateObserver> observers = new ArrayList<>();
+
+    private GameStateImpl gameState;
+    private CardService cardService;
+    private VictoryService victoryService;
+    private BuildService buildService;
+    private ResourceProductionService resourceProductionService;
+    private int secondsRemaining = 90;
+    private Timeline timeline;
+    private boolean initialSetupWatchPostBuilt;
+    private long gameStartTime;
+    private int freeRoadsBuilt;
+
+    public GameEngine(GameView view) {
+        this.view = view;
+    }
+
+    public void addObserver(GameStateObserver observer) {
+        if (observer != null) {
+            observers.add(observer);
+        }
+    }
+
+    public void initializeGame(List<Player> players, MapGeneratorPlugin mapGeneratorOverride) {
+        List<Player> startingPlayers = players == null || players.isEmpty()
+                ? createDefaultPlayers()
+                : players;
+        mapGenerator = (mapGeneratorOverride != null) ? mapGeneratorOverride : new GenerateStandardBoard();
+        secondsRemaining = 90;
+        initialSetupWatchPostBuilt = false;
+        freeRoadsBuilt = 0;
+        gameStartTime = System.currentTimeMillis();
+        setupGameState(startingPlayers);
+        refreshGameView();
+        view.updateTimerLabel(secondsRemaining);
+        log("Game dimulai! Giliran " + gameState.getCurrentPlayer().getName());
+        setupTimer();
+    }
+
+    public void setGameState(GameStateImpl loadedGameState) {
+        if (loadedGameState == null) {
+            throw new IllegalArgumentException("Loaded GameState can't be null");
+        }
+        if (loadedGameState.getAllPlayers().isEmpty()) {
+            throw new IllegalArgumentException("Loaded GameState must have at least one player");
+        }
+
+        gameState = loadedGameState;
+        cardService = new CardService(gameState.getDeck(), gameState);
+        buildService = new BuildService(gameState);
+        victoryService = new VictoryService(cardService);
+        resourceProductionService = new ResourceProductionService(
+                gameState.getBoard(),
+                gameState.getBank(),
+                gameState.getAllPlayers()
+        );
+
+        secondsRemaining = 90;
+        initialSetupWatchPostBuilt = false;
+        freeRoadsBuilt = 0;
+        refreshGameView();
+        view.updateTimerLabel(secondsRemaining);
+        log("Game dimuat! Giliran " + gameState.getCurrentPlayer().getName());
+        setupTimer();
+    }
+
+    private void setupGameState(List<Player> players) {
+        gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
+        cardService = new CardService(gameState.getDeck(), gameState);
+        victoryService = new VictoryService(cardService);
+        for (Player player : players) {
+            gameState.addPlayer(player);
+        }
+        buildService = new BuildService(gameState);
+        resourceProductionService = new ResourceProductionService(
+                gameState.getBoard(),
+                gameState.getBank(),
+                gameState.getAllPlayers()
+        );
+    }
+
+    private List<Player> createDefaultPlayers() {
+        return List.of(
+                new PlayerImpl("Player 1", "#e74c3c"),
+                new PlayerImpl("Player 2", "#3498db"),
+                new PlayerImpl("Player 3", "#2ecc71")
+        );
+    }
+
+    private void setupTimer() {
+        if (timeline != null) {
+            timeline.stop();
+        }
+        timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            if (isInitialSetupPhase() || isRoadBuildingPhase()) {
+                return;
+            }
+            secondsRemaining--;
+            view.updateTimerLabel(secondsRemaining);
+            if (secondsRemaining <= 0) {
+                handleEndTurn();
+            }
+        }));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
+    public void refreshGameView() {
+        for (GameStateObserver observer : observers) {
+            observer.onGameStateChanged(gameState);
+        }
+        view.setBottomBarVisible(gameState != null
+                && !isInitialSetupPhase()
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
+                && !isRoadBuildingPhase());
+    }
+
+    public void handleRollDice() {
+        turnStateFactory.create(this).handleRollDice();
+    }
+
+    public void handleEndTurn() {
+        turnStateFactory.create(this).handleEndTurn();
+    }
+
+    public void handleNodeClicked(int nodeId) {
+        List<Node> nodes = gameState.getBoard().getNodes();
+        if (nodeId < 0 || nodeId >= nodes.size()) {
+            log("Node " + nodeId + " belum terhubung ke model board.");
+            return;
+        }
+        turnStateFactory.create(this).handleNodeClicked(nodes.get(nodeId), nodeId);
+    }
+
+    public void handleEdgeClicked(int edgeId) {
+        List<Edge> edges = gameState.getBoard().getEdges();
+        if (edgeId < 0 || edgeId >= edges.size()) {
+            log("Edge " + edgeId + " belum terhubung ke model board.");
+            return;
+        }
+        turnStateFactory.create(this).handleEdgeClicked(edges.get(edgeId), edgeId);
+    }
+
+    public void handleTileClicked(int tileId) {
+        List<catan.model.graph.Tile> tiles = gameState.getBoard().getTiles();
+        if (tileId < 0 || tileId >= tiles.size()) {
+            log("Tile " + tileId + " belum terhubung ke model board.");
+            return;
+        }
+        turnStateFactory.create(this).handleTileClicked(tiles.get(tileId), tileId);
+    }
+
+    public void handleDeclareWin() {
+        if (!victoryService.VPSufficientToWin(getCurrentPlayer())) {
+            log("vp anda tidak cukup untuk menang");
+            return;
+        }
+        if (timeline != null) {
+            timeline.stop();
+        }
+        gameState.setTurnPhase(TurnPhase.GAME_OVER);
+        refreshGameView();
+
+        Player winner = victoryService.findWinner(gameState);
+        if (winner == null || winner.getVictoryPoint() == 0) {
+            winner = gameState.getCurrentPlayer();
+        }
+        view.showResult(gameState, winner, formatPlayTime(System.currentTimeMillis() - gameStartTime));
+    }
+
+    private String formatPlayTime(long elapsedMillis) {
+        long hours = (elapsedMillis / (1000 * 60 * 60)) % 24;
+        long minutes = (elapsedMillis / (1000 * 60)) % 60;
+        long seconds = (elapsedMillis / 1000) % 60;
+        return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+    }
+
+    public Player getCurrentPlayer() {
+        return gameState.getCurrentPlayer();
+    }
+
+    public List<Player> getPlayerTradeTargets(ResourceType requestedResource, int requestedAmount) {
+        return tradeService.getPlayerTradeTargets(gameState, requestedResource, requestedAmount);
+    }
+
+    public boolean canUsePlayerTrade() {
+        return tradeService.canUsePlayerTrade(gameState);
+    }
+
+    public List<Integer> getBankTradeRatios(ResourceType offeredResource) {
+        return tradeService.getBankTradeRatios(gameState, getCurrentPlayer(), offeredResource);
+    }
+
+    public TradeOffer createBankTradeOffer(ResourceType offeredResource, int offeredAmount,
+                                           ResourceType requestedResource, int requestedAmount) {
+        return tradeService.createBankTradeOffer(
+                getCurrentPlayer(),
+                offeredResource,
+                offeredAmount,
+                requestedResource,
+                requestedAmount
+        );
+    }
+
+    public TradeOffer createPlayerTradeOffer(Player source, Player target, ResourceType offeredResource,
+                                             int offeredAmount, ResourceType requestedResource, int requestedAmount) {
+        return tradeService.createPlayerTradeOffer(
+                gameState,
+                source,
+                target,
+                offeredResource,
+                offeredAmount,
+                requestedResource,
+                requestedAmount
+        );
+    }
+
+    public Map<ResourceType, Integer> getPlayerResourceCounts(Player player) {
+        return tradeService.getPlayerResourceCounts(player);
+    }
+
+    public DiceRoll rollDice() {
+        DiceRoll roll = diceService.roll();
+        log("Hasil dadu: " + describeRoll(roll));
+        return roll;
+    }
+
+    public DiceRoll fixedRoll(int firstDie, int secondDie) {
+        if (!canUseTurnActions()) {
+            logBlockedTurnAction();
+            return null;
+        }
+
+        try {
+            DiceRoll roll = diceService.fixedRoll(firstDie, secondDie);
+            log("Dadu manual: " + describeRoll(roll));
+            return roll;
+        } catch (IllegalArgumentException exception) {
+            log("Dadu manual gagal: " + exception.getMessage());
+            return null;
+        }
+    }
+
+    public void applyDiceRoll(DiceRoll roll) {
+        if (roll == null) {
+            return;
+        }
+        if (roll.triggersRobber()) {
+            handleSevenRoll();
+            return;
+        }
+
+        resourceProductionService.distributeResources(roll);
+        gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+        refreshGameView();
+    }
+
+    public void startTurn() {
+        refreshGameView();
+    }
+
+    public boolean executeTrade(TradeOffer offer) {
+        if (!canUseTurnActions()) {
+            logBlockedTurnAction();
+            return false;
+        }
+
+        try {
+            tradeService.executeTrade(gameState, offer);
+            log(gameState.getCurrentPlayer().getName() + " melakukan pertukaran.");
+            refreshGameView();
+            return true;
+        } catch (IllegalArgumentException exception) {
+            log("Pertukaran gagal: " + exception.getMessage());
+            return false;
+        }
+    }
+
+    public ExperimentCard buyExperimentCard() {
+        if (!canUseTurnActions()) {
+            logBlockedTurnAction();
+            return null;
+        }
+
+        if (gameState.getDeck().remainingCards() <= 0) {
+            log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
+            return null;
+        }
+
+        try {
+            ExperimentCard card = cardService.drawCard(gameState.getCurrentPlayer());
+            if (card == null) {
+                log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
+                return null;
+            }
+
+            log(gameState.getCurrentPlayer().getName() + " membeli " + card.getCardName());
+            refreshGameView();
+            return card;
+        } catch (IllegalArgumentException exception) {
+            log(exception.getMessage());
+            return null;
+        }
+    }
+
+    public void playExperimentCard(int cardIndex) {
+        if (!canUseTurnActions()) {
+            logBlockedTurnAction();
+            return;
+        }
+        if (cardIndex < 0 || cardIndex >= gameState.getCurrentPlayer().getCards().size()) {
+            log("Kartu tidak valid.");
+            return;
+        }
+
+        ExperimentCard card = gameState.getCurrentPlayer().getCards().get(cardIndex);
+        if (card instanceof MonopolyCard monopolyCard) {
+            ChoiceDialog<ResourceType> dialog = new ChoiceDialog<>(ResourceType.KAYU, ResourceType.values());
+            dialog.setTitle("Monopoly");
+            dialog.setHeaderText("Pilih jenis resource");
+            dialog.setContentText("Resource:");
+            dialog.showAndWait().ifPresent(monopolyCard::selectResourceType);
+        }
+
+        try {
+            cardService.playCard(cardIndex);
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            log(exception.getMessage());
+            return;
+        }
+
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Silahkan pilih tile untuk didatangi robber.");
+        } else if (isRoadBuildingPhase()) {
+            closeDialog();
+            resetFreeRoadsBuilt();
+            log("Road Building aktif. Pilih dua edge untuk membangun Pipa gratis.");
+        }
+        refreshGameView();
+    }
+
+    public List<Player> getStealablePlayers() {
+        if (gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER) {
+            return List.of();
+        }
+        return robberService.getStealablePlayers(gameState);
+    }
+
+    public void stealFromPlayer(Player source) {
+        if (gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER) {
+            log("Tidak ada hak mencuri resource saat ini.");
+            return;
+        }
+        robberService.stealResource(gameState, source, gameState.getCurrentPlayer());
+        finishRobberSequence();
+        log(gameState.getCurrentPlayer().getName() + " mencuri 1 resource acak dari " + source.getName());
+        refreshGameView();
+    }
+
+    public void skipRobberSteal() {
+        finishRobberSequence();
+        log("Fase mencuri dilewati.");
+        refreshGameView();
+    }
+
+    public boolean isMovingRobber() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER;
+    }
+
+    public DialogController showDialog(String fxmlPath) {
+        return view.showDialog(fxmlPath);
+    }
+
+    public void closeDialog() {
+        view.closeDialog();
+    }
+
+    public void log(String message) {
+        view.log(message);
+    }
+
+    public GameStateImpl getGameState() {
+        return gameState;
+    }
+
+    public BuildService getBuildService() {
+        return buildService;
+    }
+
+    public RobberService getRobberService() {
+        return robberService;
+    }
+
+    public boolean isInitialSetupWatchPostBuilt() {
+        return initialSetupWatchPostBuilt;
+    }
+
+    public void setInitialSetupWatchPostBuilt(boolean built) {
+        initialSetupWatchPostBuilt = built;
+    }
+
+    public void finishInitialSetupTurn() {
+        secondsRemaining = 90;
+        gameState.advanceToNextPlayer();
+        initialSetupWatchPostBuilt = false;
+        Player nextPlayer = gameState.getCurrentPlayer();
+        refreshGameView();
+        log(isInitialSetupPhase()
+                ? "Giliran initial setup berpindah ke " + nextPlayer.getName()
+                : "Initial setup selesai. " + nextPlayer.getName() + " menunggu lempar dadu.");
+        view.showTurnTransition(nextPlayer);
+    }
+
+    public void showBuildConfirmation(String assetName, Runnable onConfirm) {
+        DialogController controller = view.showDialog("dialogs/BuildConfirmDialog.fxml");
+        if (controller instanceof BuildConfirmController confirmController) {
+            confirmController.setup(assetName, onConfirm);
+        }
+    }
+
+    public void showTurnTransitionForCurrentPlayer() {
+        view.showTurnTransition(gameState.getCurrentPlayer());
+    }
+
+    public void resetTurnTimer() {
+        secondsRemaining = 90;
+    }
+
+    @Override
+    public int incrementFreeRoadsBuilt() {
+        freeRoadsBuilt++;
+        return freeRoadsBuilt;
+    }
+
+    @Override
+    public void resetFreeRoadsBuilt() {
+        freeRoadsBuilt = 0;
+    }
+
+    private boolean isInitialSetupPhase() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.INITIAL_SETUP;
+    }
+
+    private boolean isRoadBuildingPhase() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.ROAD_BUILDING;
+    }
+
+    private boolean canUseTurnActions() {
+        return gameState != null
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
+                && gameState.getTurnPhase() != TurnPhase.ROAD_BUILDING;
+    }
+
+    private void logBlockedTurnAction() {
+        if (gameState == null) {
+            return;
+        }
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return;
+        }
+        if (gameState.getTurnPhase() == TurnPhase.ROAD_BUILDING) {
+            log("Selesaikan Road Building terlebih dahulu.");
+        }
+    }
+
+    private void handleSevenRoll() {
+        List<Player> playersRequiredToDiscard = robberService.getPlayersRequiredToDiscard(gameState);
+        if (playersRequiredToDiscard.isEmpty()) {
+            log("Robber beraksi, tidak ada resource pemain yang perlu dibuang.");
+        } else {
+            String playerNames = String.join(", ", playersRequiredToDiscard.stream()
+                    .map(Player::getName)
+                    .toList());
+            log("Robber beraksi, resource " + playerNames + " akan dibuang secara acak.");
+        }
+
+        for (Player player : playersRequiredToDiscard) {
+            int before = player.getAllResourceCount();
+            robberService.discardForSeven(gameState, player);
+            log(player.getName() + " membuang " + (before - player.getAllResourceCount())
+                    + " resource secara acak.");
+        }
+
+        gameState.setTurnPhase(TurnPhase.MOVING_ROBBER);
+        refreshGameView();
+        log("Silahkan pilih tile untuk didatangi robber.");
+    }
+
+    private void finishRobberSequence() {
+        gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+    }
+
+    private String describeRoll(DiceRoll roll) {
+        return roll.getFirstDie() + " + " + roll.getSecondDie()
+                + " = " + (roll.getFirstDie() + roll.getSecondDie());
+    }
+}

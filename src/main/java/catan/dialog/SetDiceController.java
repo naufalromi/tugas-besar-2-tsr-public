@@ -1,6 +1,6 @@
 package catan.dialog;
 
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import catan.model.value.DiceRoll;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -12,11 +12,11 @@ public class SetDiceController implements DialogController {
     @FXML private Spinner<Integer> dice1Spinner;
     @FXML private Spinner<Integer> dice2Spinner;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     @FXML
@@ -27,8 +27,8 @@ public class SetDiceController implements DialogController {
 
     @FXML
     private void handleCancel(ActionEvent event) {
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 
@@ -37,10 +37,10 @@ public class SetDiceController implements DialogController {
         int d1 = dice1Spinner.getValue();
         int d2 = dice2Spinner.getValue();
 
-        if (mainController != null) {
-            DiceRoll roll = mainController.fixedRoll(d1, d2);
-            mainController.applyDiceRoll(roll);
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            DiceRoll roll = gameEngine.fixedRoll(d1, d2);
+            gameEngine.applyDiceRoll(roll);
+            gameEngine.closeDialog();
         }
     }
 }

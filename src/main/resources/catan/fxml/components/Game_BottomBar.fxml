@@ -3,38 +3,27 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 
-<HBox xmlns:fx="http://javafx.com/fxml"
+<VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="catan.controller.BottomBarController"
-      spacing="30"
-      alignment="CENTER_RIGHT"
+      spacing="15"
       styleClass="bottom-bar">
 
-    <HBox fx:id="resourceBar"
-          spacing="15"
-          alignment="CENTER_LEFT"
-          HBox.hgrow="ALWAYS" />
+    <HBox spacing="20" alignment="CENTER_LEFT">
+        <HBox fx:id="resourceBar"
+              spacing="15"
+              alignment="CENTER_LEFT"
+              HBox.hgrow="ALWAYS" />
 
-    <HBox spacing="10" alignment="CENTER">
-        <Button text="BUILDING COSTS"
-                styleClass="button-info"
-                onAction="#handleShowBuildingCosts"/>
-
-        <Button text="TRADE"
-                styleClass="button-action"
-                onAction="#handleTradeMenu"/>
-
-        <Button text="DEV CARDS"
-                styleClass="button-action"
-                onAction="#handleDevCards"/>
-        <Button text="LOAD PLUGIN"
-                styleClass="button-dev"
-                onAction="#handleLoadPlugin"/>
+        <VBox alignment="CENTER_RIGHT" spacing="2">
+            <Label fx:id="timerLabel"
+                   text="01:30"
+                   styleClass="timer-panel"/>
+            <Label text="TIME REMAINING"
+                   styleClass="timer-caption"/>
+        </VBox>
     </HBox>
 
-    <VBox alignment="CENTER_RIGHT" spacing="2">
-        <Label fx:id="timerLabel"
-               text="01:30"
-               styleClass="timer-panel"/>
+    <Separator/> <HBox spacing="10" alignment="CENTER">
 
         <Label text="TIME REMAINING"
                styleClass="timer-caption"/>
@@ -59,6 +48,21 @@
         <Button text="END TURN"
                 styleClass="button-end-turn"
                 onAction="#handleEndTurn"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="BUILDING COSTS" styleClass="button-info" onAction="#handleShowBuildingCosts"/>
+        <Button text="LOAD PLUGIN" styleClass="button-dev" onAction="#handleLoadPlugin"/>
+        <Button text="SET DICE" styleClass="button-dev" onAction="#handleSetDice"/>
+    </HBox>
+
+    <Region HBox.hgrow="ALWAYS" />
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="TRADE" styleClass="button-action" onAction="#handleTradeMenu"/>
+        <Button text="DEV CARDS" styleClass="button-action" onAction="#handleDevCards"/>
+        <Button text="ROLL DICE" onAction="#handleRollDice"/>
+        <Button text="END TURN" styleClass="button-end-turn" onAction="#handleEndTurn"/>
     </HBox>
 
 </HBox>
+
+</VBox>

@@ -1,6 +1,6 @@
 package catan.dialog;
 
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import catan.model.value.DiceRoll;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -14,21 +14,21 @@ public class RollDiceController implements DialogController {
     @FXML private Button rollButton;
     @FXML private Button continueButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
     private DiceRoll currentRoll;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     @FXML
     private void handleRoll(ActionEvent event) {
-        if (mainController == null) {
+        if (gameEngine == null) {
             return;
         }
 
-        currentRoll = mainController.rollDice();
+        currentRoll = gameEngine.rollDice();
         dice1Label.setText(String.valueOf(currentRoll.getFirstDie()));
         dice2Label.setText(String.valueOf(currentRoll.getSecondDie()));
 
@@ -38,9 +38,9 @@ public class RollDiceController implements DialogController {
 
     @FXML
     private void handleContinue(ActionEvent event) {
-        if (mainController != null) {
-            mainController.applyDiceRoll(currentRoll);
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.applyDiceRoll(currentRoll);
+            gameEngine.closeDialog();
         }
     }
 }

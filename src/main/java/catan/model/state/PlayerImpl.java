@@ -65,7 +65,10 @@ public class PlayerImpl implements Player {
             throw new IllegalArgumentException("Removal amount cannot be negative!");
         }
         int current = resources.get(type);
-        resources.put(type, Math.max(0, current - amount));
+        if (current < amount) {
+            throw new IllegalStateException("Not enough " + type + " to remove. Has " + current + ", needs " + amount);
+        }
+        resources.put(type, current - amount);
         assert resources.get(type) >= 0 : "Internal Error: Resource count for " + name + " leaked to negative!";
     }
 
@@ -77,10 +80,17 @@ public class PlayerImpl implements Player {
     public void addVictoryPoint() { this.victoryPoint++; }
 
     public List<ExperimentCard> getCards() {
-        return cards;
+        return Collections.unmodifiableList(cards);
     }
     public void addCards(ExperimentCard card) {
-        this.cards.add(card);
+        if (card != null) {
+            this.cards.add(card);
+        } else {
+            throw new IllegalArgumentException("Card can't be null");
+        }
+    }
+    public ExperimentCard takeCard(int cardIndex){
+        return cards.remove(cardIndex);
     }
     @Override
     public void addAsset(GameAsset asset) {
@@ -89,7 +99,16 @@ public class PlayerImpl implements Player {
         }
 
         assets.add(asset);
-        syncLegacyState(asset);
+        syncStateOnAdd(asset);
+    }
+    @Override
+    public void removeAsset(GameAsset asset) {
+        if (asset == null) {
+            throw new IllegalArgumentException("Asset cannot be null!");
+        }
+        if (assets.remove(asset)) {
+            syncStateOnRemove(asset);
+        }
     }
 
     @Override
@@ -109,27 +128,29 @@ public class PlayerImpl implements Player {
     public List<GameAsset> getAssets() {
         return Collections.unmodifiableList(assets);
     }
-
-    private void syncLegacyState(GameAsset asset) {
-        if (asset instanceof Pipa) {
-            pipesCount++;
-            return;
-        }
-        if (asset instanceof Building b) {
-            victoryPoint += b.getVictoryPointValue();
-        }
-    }
-    public ExperimentCard TakeCard(int cardIndex){
-        return cards.remove(cardIndex);
-    }
     @Override
     public List<Building> getBuildings() {
-       List<Building> res = new ArrayList<>();
+        List<Building> res = new ArrayList<>();
         for (GameAsset asset : assets) {
             if (asset instanceof Building b) {
                 res.add(b);
             }
         }
         return Collections.unmodifiableList(res);
+    }
+    private void syncStateOnAdd(GameAsset asset) {
+        if (asset instanceof Pipa) {
+            pipesCount++;
+        } else if (asset instanceof Building b) {
+            victoryPoint += b.getVictoryPointValue();
+        }
+    }
+
+    private void syncStateOnRemove(GameAsset asset) {
+        if (asset instanceof Pipa) {
+            pipesCount--;
+        } else if (asset instanceof Building b) {
+            victoryPoint -= b.getVictoryPointValue();
+        }
     }
 }

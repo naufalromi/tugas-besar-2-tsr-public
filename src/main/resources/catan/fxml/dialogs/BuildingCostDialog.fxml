@@ -10,61 +10,64 @@
 
     <VBox alignment="CENTER"
           spacing="20"
-          prefWidth="650"
-          prefHeight="420"
-          maxWidth="700"
+          maxWidth="-Infinity"
+          maxHeight="-Infinity"
           style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #5d5440; -fx-border-width: 2;">
 
         <padding>
-            <Insets top="28" right="40" bottom="28" left="40"/>
+            <Insets top="25" right="35" bottom="25" left="35"/>
         </padding>
 
         <Label text="BUILD COSTS"
-               style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
 
         <Separator/>
 
-        <GridPane hgap="30"
-                  vgap="18"
+        <GridPane hgap="25"
+                  vgap="15"
                   alignment="CENTER_LEFT">
 
-            <Label text="PIPA"
+            <Label text="PIPE"
                    style="-fx-font-weight: bold;"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="0"
                    GridPane.columnIndex="0"/>
 
-            <Label text="1 Kayu, 1 Bata"
-                   wrapText="true"
+            <Label text="1 Wood, 1 Brick"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="0"
                    GridPane.columnIndex="1"/>
 
-            <Label text="POS PANTAU"
+            <Label text="OUTPOST"
                    style="-fx-font-weight: bold;"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="1"
                    GridPane.columnIndex="0"/>
 
-            <Label text="1 Kayu, 1 Bata, 1 Gandum, 1 Pisang"
-                   wrapText="true"
+            <Label text="1 Wood, 1 Brick, 1 Wheat, 1 Banana"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="1"
                    GridPane.columnIndex="1"/>
 
-            <Label text="LABORATORIUM"
+            <Label text="LABORATORY"
                    style="-fx-font-weight: bold;"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="2"
                    GridPane.columnIndex="0"/>
 
-            <Label text="2 Gandum, 3 Bijih"
-                   wrapText="true"
+            <Label text="2 Wheat, 3 Ore"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="2"
                    GridPane.columnIndex="1"/>
 
-            <Label text="KARTU"
+            <Label text="DEV CARD"
                    style="-fx-font-weight: bold;"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="3"
                    GridPane.columnIndex="0"/>
 
-            <Label text="1 Gandum, 1 Pisang, 1 Bijih"
-                   wrapText="true"
+            <Label text="1 Wheat, 1 Banana, 1 Ore"
+                   minWidth="-Infinity"
                    GridPane.rowIndex="3"
                    GridPane.columnIndex="1"/>
         </GridPane>
@@ -73,7 +76,7 @@
 
         <Button text="CLOSE"
                 onAction="#handleClose"
-                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 24; -fx-background-radius: 5;"/>
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 24; -fx-background-radius: 5;"/>
     </VBox>
 
 </StackPane>
