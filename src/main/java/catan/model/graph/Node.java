@@ -1,6 +1,7 @@
 package catan.model.graph;
 
 import catan.model.asset.Building;
+import catan.model.value.TerrainType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,6 +31,11 @@ public class Node {
     public boolean isAdjacentTo(Node other) {
         return adjacentEdges.stream()
                 .anyMatch(edge -> edge.touches(other));
+    }
+
+    public boolean isCoastal() {
+        return adjacentTiles.stream()
+                .anyMatch(tile -> tile.getType() == TerrainType.LAUT);
     }
 
     public void attachTile(Tile tile) {
