@@ -157,10 +157,19 @@ public class GameStateImpl implements GameState {
 
     private void advanceInitialSetupTurn() {
         initialSetupTurnsCompleted++;
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+        int totalPlayers = players.size();
 
-        if (initialSetupTurnsCompleted >= players.size() * 2) {
+        if (initialSetupTurnsCompleted < totalPlayers) {
+            currentPlayerIndex++;
+        } else if (initialSetupTurnsCompleted == totalPlayers) {
+            // Titik Balik, pemain terakhir mendapat giliran 2x berturut-turut.
+        } else if (initialSetupTurnsCompleted < totalPlayers * 2) {
+            currentPlayerIndex--;
+        }
+
+        if (initialSetupTurnsCompleted >= totalPlayers * 2) {
             this.turnPhase = TurnPhase.WAITING_FOR_DICE;
+            this.currentPlayerIndex = 0;
         } else {
             this.turnPhase = TurnPhase.INITIAL_SETUP;
         }
