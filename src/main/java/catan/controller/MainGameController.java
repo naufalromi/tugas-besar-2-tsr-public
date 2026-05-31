@@ -25,6 +25,7 @@ import catan.service.ResourceProductionService;
 import catan.service.RobberService;
 import catan.service.TradeService;
 import catan.service.VictoryService;
+import catan.util.SceneManager;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -233,35 +234,33 @@ public class MainGameController {
         showTurnTransition(nextPlayer);
     }
 
-    /*************
-    * DEBUG METHOD
-    * *************/
-//    public void debugTriggerWin() {
-//        if (timeline != null) {
-//            timeline.stop();
-//        }
-//
-//        gameState.setTurnPhase(TurnPhase.GAME_OVER);
-//        updateAllUI();
-//
-//        catan.service.VictoryService victoryService = new catan.service.VictoryService(gameState.getAllPlayers());
-//        Player winner = victoryService.findWinner();
-//
-//        if (winner == null || winner.getVictoryPoint() == 0) {
-//            winner = gameState.getCurrentPlayer();
-//        }
-//
-//        long elapsedMillis = System.currentTimeMillis() - gameStartTime;
-//        long hours = (elapsedMillis / (1000 * 60 * 60)) % 24;
-//        long minutes = (elapsedMillis / (1000 * 60)) % 60;
-//        long seconds = (elapsedMillis / 1000) % 60;
-//        String playTimeString = String.format("%02d:%02d:%02d", hours, minutes, seconds);
-//
-//        DialogController controller = showDialog("Result.fxml");
-//        if (controller instanceof ResultController resultController) {
-//            resultController.setupResult(gameState, winner, playTimeString);
-//        }
-//    }
+   public void HandleDeclareWin() {
+        if(!victoryService.VPSufficientToWin(getCurrentPlayer())){
+            log("vp anda tidak cukup untuk menang");
+        }
+       if (timeline != null) {
+           timeline.stop();
+       }
+       gameState.setTurnPhase(TurnPhase.GAME_OVER);
+       updateAllUI();
+
+       Player winner = victoryService.findWinner(gameState);
+
+       if (winner == null || winner.getVictoryPoint() == 0) {
+           winner = gameState.getCurrentPlayer();
+       }
+
+       long elapsedMillis = System.currentTimeMillis() - gameStartTime;
+       long hours = (elapsedMillis / (1000 * 60 * 60)) % 24;
+       long minutes = (elapsedMillis / (1000 * 60)) % 60;
+       long seconds = (elapsedMillis / 1000) % 60;
+       String playTimeString = String.format("%02d:%02d:%02d", hours, minutes, seconds);
+
+       DialogController controller = showDialog("Result.fxml");
+       if (controller instanceof ResultController resultController) {
+           resultController.setupResult(gameState, winner, playTimeString);
+       }
+   }
 
     private void showTurnTransition(Player nextPlayer) {
         DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");
@@ -750,10 +749,5 @@ public class MainGameController {
     private void finishRobberSequence() {
         gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
     }
-    public void handleDeclare(){
-        if(!victoryService.VPSufficientToWin(getCurrentPlayer())){
-            log("vp anda tidak cukup untuk menang");
-        }
-        Player player=victoryService.findWinner(gameState);
-    }
+
 }
