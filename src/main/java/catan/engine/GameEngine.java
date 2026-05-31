@@ -50,7 +50,8 @@ public class GameEngine implements TurnStateContext {
     private BuildService buildService;
     private ResourceProductionService resourceProductionService;
     private int secondsRemaining = 90;
-    private Timeline timeline;
+    private Thread timerThread;
+    private volatile boolean isTimerRunning = false;
     private boolean initialSetupWatchPostBuilt;
     private long gameStartTime;
     private int freeRoadsBuilt;
@@ -131,22 +132,49 @@ public class GameEngine implements TurnStateContext {
         );
     }
 
-    private void setupTimer() {
-        if (timeline != null) {
-            timeline.stop();
+    private void stopTimer() {
+        isTimerRunning = false;
+        if (timerThread != null && timerThread.isAlive()) {
+            timerThread.interrupt();
         }
-        timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-            if (isInitialSetupPhase() || isRoadBuildingPhase()) {
-                return;
+    }
+
+    private void setupTimer() {
+        stopTimer();
+        isTimerRunning = true;
+
+        timerThread = new Thread(() -> {
+            while (isTimerRunning) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    break;
+                }
+
+                if (gameState == null) {
+                    continue;
+                }
+
+                TurnPhase currentPhase = gameState.getTurnPhase();
+                if (currentPhase == TurnPhase.INITIAL_SETUP ||
+                        currentPhase == TurnPhase.WAITING_FOR_DICE ||
+                        currentPhase == TurnPhase.MOVING_ROBBER ||
+                        currentPhase == TurnPhase.ROAD_BUILDING ||
+                        currentPhase == TurnPhase.GAME_OVER) {
+                    continue;
+                }
+                secondsRemaining--;
+                javafx.application.Platform.runLater(() -> {
+                    view.updateTimerLabel(secondsRemaining);
+                    if (secondsRemaining <= 0) {
+                        handleEndTurn();
+                    }
+                });
             }
-            secondsRemaining--;
-            view.updateTimerLabel(secondsRemaining);
-            if (secondsRemaining <= 0) {
-                handleEndTurn();
-            }
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
+        });
+
+        timerThread.setDaemon(true);
+        timerThread.start();
     }
 
     public void refreshGameView() {
@@ -177,6 +205,8 @@ public class GameEngine implements TurnStateContext {
 
     public void handleEndTurn() {
         turnStateFactory.create(this).handleEndTurn();
+        resetTurnTimer();
+        view.updateTimerLabel(secondsRemaining);
     }
 
     public void handleNodeClicked(int nodeId) {
@@ -211,9 +241,7 @@ public class GameEngine implements TurnStateContext {
             log("vp anda tidak cukup untuk menang");
             return;
         }
-        if (timeline != null) {
-            timeline.stop();
-        }
+        stopTimer();
         gameState.setTurnPhase(TurnPhase.GAME_OVER);
         refreshGameView();
 
