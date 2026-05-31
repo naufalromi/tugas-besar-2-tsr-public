@@ -1,11 +1,14 @@
 package catan.controller;
 
 import catan.api.ExperimentCard;
+import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
 import catan.dialog.BuildConfirmController;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
+import catan.model.card.DeckFactory;
 import catan.model.graph.Edge;
+import catan.model.graph.GenerateStandardBoard;
 import catan.model.graph.Node;
 import catan.model.state.GameStateImpl;
 import catan.model.state.PlayerImpl;
@@ -43,7 +46,8 @@ public class MainGameController {
 
     private GameStateImpl gameState;
     private final DiceService diceService = new DiceService();
-    private final CardService cardService = new CardService();
+    private final MapGeneratorPlugin mapGenerator = new GenerateStandardBoard();
+    private CardService cardService;
     private final RobberService robberService = new RobberService();
     private final TradeService tradeService = new TradeService();
     private BuildService buildService;
@@ -85,6 +89,7 @@ public class MainGameController {
         }
 
         gameState = loadedGameState;
+        cardService = new CardService(gameState.getDeck());
         buildService = new BuildService(gameState);
         resourceProductionService = new ResourceProductionService(
                 gameState.getBoard(),
@@ -101,7 +106,8 @@ public class MainGameController {
     }
 
     private void setupGameState(List<Player> players) {
-        gameState = new GameStateImpl();
+        gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
+        cardService = new CardService(gameState.getDeck());
 
         for (Player player : players) {
             gameState.addPlayer(player);
@@ -442,7 +448,7 @@ public class MainGameController {
             return null;
         }
 
-        ExperimentCard card = cardService.drawCard(gameState.getDeck(), gameState.getCurrentPlayer());
+        ExperimentCard card = cardService.drawCard(gameState.getCurrentPlayer());
         if (card == null) {
             log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
             return null;
