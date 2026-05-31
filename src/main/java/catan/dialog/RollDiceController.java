@@ -29,6 +29,10 @@ public class RollDiceController implements DialogController {
         }
 
         currentRoll = gameEngine.rollDice();
+        if (currentRoll == null) {
+            return;
+        }
+
         dice1Label.setText(String.valueOf(currentRoll.getFirstDie()));
         dice2Label.setText(String.valueOf(currentRoll.getSecondDie()));
 

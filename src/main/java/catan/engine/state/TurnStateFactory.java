@@ -12,7 +12,7 @@ public class TurnStateFactory {
             case MOVING_ROBBER -> new MovingRobberTurnState(context);
             case ROAD_BUILDING -> new RoadBuildingTurnState(context);
             case DISCARDING_CARDS -> new BlockedTurnState(context, "Selesaikan buang kartu terlebih dahulu.");
-            case GAME_OVER -> new BlockedTurnState(context, "Game sudah selesai.");
+            case GAME_OVER -> new BlockedTurnState(context, "Game sudah selesai.", true);
         };
     }
 }

@@ -4,7 +4,6 @@ import catan.api.Player;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
 import catan.model.graph.Tile;
-import catan.model.value.TurnPhase;
 
 abstract class AbstractTurnState implements TurnState {
     protected final TurnStateContext context;
@@ -24,6 +23,57 @@ abstract class AbstractTurnState implements TurnState {
     }
 
     @Override
+    public boolean buildWatchPost(Node node, int nodeId) {
+        handleNodeClicked(node, nodeId);
+        return false;
+    }
+
+    @Override
+    public boolean buildPipe(Edge edge, int edgeId) {
+        handleEdgeClicked(edge, edgeId);
+        return false;
+    }
+
+    @Override
+    public boolean shouldRunTurnTimer() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldShowBottomBar() {
+        return true;
+    }
+
+    @Override
+    public boolean canUseTurnActions() {
+        return true;
+    }
+
+    @Override
+    public String getBlockedTurnActionMessage() {
+        return "";
+    }
+
+    @Override
+    public boolean isInitialSetup() {
+        return false;
+    }
+
+    @Override
+    public boolean isMovingRobber() {
+        return false;
+    }
+
+    @Override
+    public boolean isGameOver() {
+        return false;
+    }
+
+    @Override
+    public void afterExperimentCardPlayed() {
+    }
+
+    @Override
     public void handleTileClicked(Tile tile, int tileId) {
     }
 
@@ -33,21 +83,12 @@ abstract class AbstractTurnState implements TurnState {
     }
 
     @Override
-    public void handleEndTurn() {
-        TurnPhase phase = context.getGameState().getTurnPhase();
-        if (phase == TurnPhase.MOVING_ROBBER) {
-            context.log("Pindahkan Nimon terlebih dahulu.");
-            return;
-        }
-        if (phase == TurnPhase.ROAD_BUILDING) {
-            context.log("Selesaikan Road Building terlebih dahulu.");
-            return;
-        }
-        if (phase == TurnPhase.INITIAL_SETUP) {
-            context.log("Initial setup: bangun 1 Pos Pantau lalu 1 Pipa untuk mengakhiri giliran.");
-            return;
-        }
+    public boolean canRollDice() {
+        return false;
+    }
 
+    @Override
+    public void handleEndTurn() {
         context.getGameState().advanceToNextPlayer();
         context.resetTurnTimer();
         context.refreshGameView();

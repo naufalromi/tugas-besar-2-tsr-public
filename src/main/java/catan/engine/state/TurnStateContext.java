@@ -16,6 +16,7 @@ public interface TurnStateContext {
     void log(String message);
     void showBuildConfirmation(String assetName, Runnable onConfirm);
     DialogController showDialog(String fxmlPath);
+    void closeDialog();
     void showTurnTransitionForCurrentPlayer();
     void resetTurnTimer();
     int incrementFreeRoadsBuilt();

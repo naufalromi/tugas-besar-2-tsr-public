@@ -42,4 +42,34 @@ public class MovingRobberTurnState extends AbstractTurnState {
     public void handleEndTurn() {
         context.log("Pindahkan Nimon terlebih dahulu.");
     }
+
+    @Override
+    public boolean shouldRunTurnTimer() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldShowBottomBar() {
+        return false;
+    }
+
+    @Override
+    public boolean canUseTurnActions() {
+        return false;
+    }
+
+    @Override
+    public String getBlockedTurnActionMessage() {
+        return "Selesaikan pemindahan Nimon terlebih dahulu.";
+    }
+
+    @Override
+    public boolean isMovingRobber() {
+        return true;
+    }
+
+    @Override
+    public void afterExperimentCardPlayed() {
+        context.log("Silahkan pilih tile untuk didatangi robber.");
+    }
 }

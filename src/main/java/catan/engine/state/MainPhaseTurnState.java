@@ -34,21 +34,7 @@ public class MainPhaseTurnState extends AbstractTurnState {
             return;
         }
 
-        context.showBuildConfirmation("Pos Pantau", () -> {
-            try {
-                context.getBuildService().buildWatchPost(node);
-            } catch (MoneyNotInsufficient exception) {
-                context.log("Gagal membangun Pos Pantau: resource tidak cukup.");
-                return;
-            } catch (IllegalArgumentException exception) {
-                context.log("Gagal membangun Pos Pantau: " + exception.getMessage());
-                return;
-            }
-
-            context.log(context.getGameState().getCurrentPlayer().getName()
-                    + " membangun Pos Pantau di Node " + nodeId);
-            context.refreshGameView();
-        });
+        context.showBuildConfirmation("Pos Pantau", () -> buildWatchPost(node, nodeId));
     }
 
     @Override
@@ -57,20 +43,55 @@ public class MainPhaseTurnState extends AbstractTurnState {
             return;
         }
 
-        context.showBuildConfirmation("Pipa", () -> {
-            try {
-                context.getBuildService().buildPipe(edge);
-            } catch (MoneyNotInsufficient exception) {
-                context.log("Gagal membangun Pipa: resource tidak cukup.");
-                return;
-            } catch (IllegalArgumentException exception) {
-                context.log("Gagal membangun Pipa: " + exception.getMessage());
-                return;
-            }
+        context.showBuildConfirmation("Pipa", () -> buildPipe(edge, edgeId));
+    }
 
-            context.log(context.getGameState().getCurrentPlayer().getName()
-                    + " membangun Pipa di Edge " + edgeId);
-            context.refreshGameView();
-        });
+    @Override
+    public boolean buildWatchPost(Node node, int nodeId) {
+        if (node.hasBuilding()) {
+            context.log("Gagal membangun Pos Pantau: Node " + nodeId + " sudah memiliki bangunan.");
+            return false;
+        }
+        if (!context.getBuildService().canBuildOnNode(node)) {
+            context.log("Gagal membangun Pos Pantau: lokasi tidak valid.");
+            return false;
+        }
+
+        try {
+            context.getBuildService().buildWatchPost(node);
+        } catch (MoneyNotInsufficient exception) {
+            context.log("Gagal membangun Pos Pantau: resource tidak cukup.");
+            return false;
+        } catch (IllegalArgumentException exception) {
+            context.log("Gagal membangun Pos Pantau: " + exception.getMessage());
+            return false;
+        }
+
+        context.log(context.getGameState().getCurrentPlayer().getName()
+                + " membangun Pos Pantau di Node " + nodeId);
+        context.refreshGameView();
+        return true;
+    }
+
+    @Override
+    public boolean buildPipe(Edge edge, int edgeId) {
+        if (!context.getBuildService().canBuildOnEdge(edge)) {
+            return false;
+        }
+
+        try {
+            context.getBuildService().buildPipe(edge);
+        } catch (MoneyNotInsufficient exception) {
+            context.log("Gagal membangun Pipa: resource tidak cukup.");
+            return false;
+        } catch (IllegalArgumentException exception) {
+            context.log("Gagal membangun Pipa: " + exception.getMessage());
+            return false;
+        }
+
+        context.log(context.getGameState().getCurrentPlayer().getName()
+                + " membangun Pipa di Edge " + edgeId);
+        context.refreshGameView();
+        return true;
     }
 }

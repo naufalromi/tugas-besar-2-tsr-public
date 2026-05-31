@@ -9,4 +9,14 @@ public class WaitingForDiceTurnState extends AbstractTurnState {
     public void handleRollDice() {
         context.showDialog("dialogs/RollDiceDialog.fxml");
     }
+
+    @Override
+    public boolean canRollDice() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRunTurnTimer() {
+        return false;
+    }
 }
