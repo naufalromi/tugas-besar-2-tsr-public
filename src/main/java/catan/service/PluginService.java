@@ -17,7 +17,7 @@ public class PluginService {
     /**
      * Loads a .jar file, finds the ExperimentCard implementation, and puts it into the game deck
      */
-    public void loadAndInjectCardPlugin(File jarFile, GameStateImpl currentGameState) throws Exception {
+    public void loadAndInjectCardPlugin(File jarFile, GameStateImpl currentGameState, int amount) throws Exception {
         URL[] urls = { jarFile.toURI().toURL() };
         try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
              JarFile jar = new JarFile(jarFile)) {
@@ -32,12 +32,13 @@ public class PluginService {
                     
                     // Validator if the class implements the interface like a good boy
                     if (ExperimentCard.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
-                        ExperimentCard newCard = (ExperimentCard) loadedClass.getDeclaredConstructor().newInstance();
-                        currentGameState.getDeck().addToDeck(newCard);
+                        for (int i = 0; i < amount; i++) {
+                            ExperimentCard newCard = (ExperimentCard) loadedClass.getDeclaredConstructor().newInstance();
+                            currentGameState.getDeck().addToDeck(newCard);
+                        }
                         currentGameState.getDeck().shuffle();
-                        
-                        System.out.println("Successfully loaded: " + newCard.getCardName());
-                        return; 
+                        System.out.println("Successfully loaded " + amount + " instances of: " + loadedClass.getSimpleName());
+                        return;
                     }
                 }
             }
@@ -51,7 +52,7 @@ public class PluginService {
      */
     public MapGeneratorPlugin loadMapPlugin(File jarFile) throws Exception {
         URL[] urls = { jarFile.toURI().toURL() };
-        
+
         try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
              JarFile jar = new JarFile(jarFile)) {
              

@@ -142,8 +142,14 @@ public class BottomBarController implements GameStateObserver {
         }
 
         Window currentWindow = ((Node) event.getSource()).getScene().getWindow();
-        PluginController pluginDialog = new PluginController(gameEngine.getGameState());
+        PluginController pluginDialog = new PluginController(gameEngine);
         pluginDialog.handleLoadPluginButton(currentWindow);
+    }
+    @FXML
+    private void handleDeclareWin() {
+        if (gameEngine != null) {
+            gameEngine.handleDeclareWin();
+        }
     }
     /*************
      * DEBUG METHOD

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.PluginCountController"
+           style="-fx-background-color: rgba(44, 62, 80, 0.9);">
+
+    <VBox alignment="CENTER" spacing="20" maxWidth="350" maxHeight="250"
+          style="-fx-background-color: #34495e; -fx-background-radius: 10; -fx-padding: 30;">
+
+        <Label text="LOAD PLUGIN CARD" style="-fx-font-size: 22px; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+        <Label text="Berapa banyak kartu yang ingin dimasukkan ke deck?"
+               style="-fx-font-size: 14px; -fx-text-fill: #bdc3c7;" textAlignment="CENTER" wrapText="true"/>
+
+        <TextField fx:id="amountField" promptText="Masukkan angka (misal: 3)"
+                   style="-fx-font-size: 16px; -fx-alignment: center;"/>
+
+        <HBox spacing="15" alignment="CENTER">
+            <Button text="CANCEL" onAction="#handleCancel"
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+            <Button text="LOAD" onAction="#handleConfirmLoad"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        </HBox>
+    </VBox>
+</StackPane>

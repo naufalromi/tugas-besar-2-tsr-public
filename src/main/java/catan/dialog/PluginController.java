@@ -2,6 +2,7 @@ package catan.dialog;
 
 import java.io.File;
 
+import catan.engine.GameEngine;
 import catan.model.state.GameStateImpl;
 import catan.service.PluginService;
 import javafx.scene.control.Alert;
@@ -10,13 +11,15 @@ import javafx.stage.Window;
 
 public class PluginController {
 
+    private GameEngine gameEngine;
+
     private GameStateImpl gameState; 
     private PluginService pluginService = new PluginService();
-    public PluginController(GameStateImpl gameState) {
-        if (gameState == null) {
-            throw new IllegalArgumentException("GameState cannot be null when initializing PluginController");
+    public PluginController(GameEngine gameEngine) {
+        if (gameEngine == null) {
+            throw new IllegalArgumentException("GameEngine cannot be null when initializing PluginController");
         }
-        this.gameState = gameState;
+        this.gameEngine = gameEngine;
     }
 
     public void handleLoadPluginButton(Window window) {
@@ -28,13 +31,10 @@ public class PluginController {
         
         if (selectedFile != null) {
             try {
-                pluginService.loadAndInjectCardPlugin(selectedFile, gameState);
-                
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("Success");
-                alert.setHeaderText("Plugin Loaded");
-                alert.setContentText("The custom card has been added to the deck and shuffled!");
-                alert.showAndWait();
+                DialogController controller = gameEngine.showDialog("dialogs/PluginCountDialog.fxml");
+                if (controller instanceof PluginCountController pluginCountController) {
+                    pluginCountController.setup(selectedFile, gameEngine.getGameState());
+                }
                 
             } catch (Throwable e) { 
                 Alert alert = new Alert(Alert.AlertType.ERROR);
