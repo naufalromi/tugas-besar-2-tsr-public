@@ -1,8 +1,11 @@
 package catan.controller;
 
+import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
 import catan.model.state.PlayerImpl;
 import catan.util.SceneManager;
+import catan.model.graph.Board;
+import catan.service.PluginService;
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
@@ -29,6 +32,10 @@ public class SetupController {
     };
     private List<TextField> playerNameFields = new ArrayList<>();
     private Map<Integer, String> selectedColors = new HashMap<>();
+    private PluginService pluginService = new PluginService();
+    private MapGeneratorPlugin mapGenerator;
+
+    // private Board customBoard = null;
 
     @FXML
     public void initialize() {
@@ -102,10 +109,16 @@ public class SetupController {
         );
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
-            System.out.println("Success to select file");
-            // TODO: Gunakan PluginLoader untuk load file JAR ini
-        } else {
-            errorLabel.setText("");
+            System.out.println("Success to select file: " + selectedfile.getName());
+            try {
+                mapGenerator = pluginService.loadMapPlugin(selectedfile);
+                errorLabel.setTextFill(Color.GREEN);
+                errorLabel.setText("Map plugin loaded successfully!");
+            } catch (Exception e) {
+                e.printStackTrace();
+                errorLabel.setTextFill(Color.RED);
+                errorLabel.setText("Error loading map: " + e.getMessage());
+            }
         }
     }
 
@@ -162,8 +175,10 @@ public class SetupController {
         MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");
 
         if (mainController != null) {
-            mainController.initializeGame(startingPlayers);
+            mainController.initializeGame(startingPlayers, mapGenerator);
             System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
         }
     }
+
+
 }

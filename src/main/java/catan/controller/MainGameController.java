@@ -51,7 +51,7 @@ public class MainGameController {
 
     private GameStateImpl gameState;
     private final DiceService diceService = new DiceService();
-    private final MapGeneratorPlugin mapGenerator = new GenerateStandardBoard();
+    private MapGeneratorPlugin mapGenerator;
     private CardService cardService;
     private final RobberService robberService = new RobberService();
     private final TradeService tradeService = new TradeService();
@@ -70,7 +70,7 @@ public class MainGameController {
         if (sidebarController != null) sidebarController.setMainController(this);
         if (bottomBarController != null) bottomBarController.setMainController(this);
 
-        initializeGame(null);
+        initializeGame(null, null);
     }
 
     public void debugSkipInitialSetup() {
@@ -89,10 +89,12 @@ public class MainGameController {
         }
     }
 
-    public void initializeGame(List<Player> players) {
+    public void initializeGame(List<Player> players, MapGeneratorPlugin mapgen) {
         if (players == null || players.isEmpty()) {
             players = createDefaultPlayers();
         }
+        if (mapgen == null) mapGenerator = new GenerateStandardBoard();
+        else mapGenerator = mapgen;
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
         gameStartTime = System.currentTimeMillis();
