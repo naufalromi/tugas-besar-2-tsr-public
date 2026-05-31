@@ -40,10 +40,10 @@ public class VictoryService {
         int biggest=0;
         for (Player player : state.getAllPlayers()) {
             applyVictoryPointCards(player);
-            int vp =player.getVictoryPoint();
-            if (biggest<=vp){
-                biggest=vp;
-                winner=player;
+            int vp = player.getVictoryPoint();
+            if (vp > biggest){
+                biggest = vp;
+                winner = player;
             }
         }
         return winner;

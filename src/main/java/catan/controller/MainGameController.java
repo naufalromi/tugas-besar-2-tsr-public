@@ -231,7 +231,8 @@ public class MainGameController {
 
    public void HandleDeclareWin() {
         if(!victoryService.VPSufficientToWin(getCurrentPlayer())){
-            log("vp anda tidak cukup untuk menang");
+            log("VP anda tidak cukup untuk menang");
+            return;
         }
        if (timeline != null) {
            timeline.stop();
