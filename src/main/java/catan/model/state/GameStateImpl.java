@@ -2,9 +2,12 @@ package catan.model.state;
 
 import catan.api.Bank;
 import catan.api.GameState;
+import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
 import catan.model.card.Deck;
+import catan.model.card.DeckFactory;
 import catan.model.graph.Board;
+import catan.model.graph.GenerateStandardBoard;
 import catan.model.value.TurnPhase;
 
 import java.util.ArrayList;
@@ -23,9 +26,26 @@ public class GameStateImpl implements GameState {
     private Player largestArmyHolder = null;
 
     public GameStateImpl() {
-        this.board = new Board();
+        this(new GenerateStandardBoard(), DeckFactory.createDefaultDeck());
+    }
+
+    public GameStateImpl(MapGeneratorPlugin mapGenerator) {
+        this(mapGenerator, DeckFactory.createDefaultDeck());
+    }
+
+    public GameStateImpl(MapGeneratorPlugin mapGenerator, Deck deck) {
+        if (mapGenerator == null || deck == null) {
+            throw new IllegalArgumentException("Map generator and deck can't be null");
+        }
+
+        Board generatedBoard = mapGenerator.generateBoard();
+        if (generatedBoard == null) {
+            throw new IllegalArgumentException("Generated board can't be null");
+        }
+
+        this.board = generatedBoard;
         this.bank = new BankImpl();
-        this.deck = new Deck();
+        this.deck = deck;
         this.players = new ArrayList<>();
         this.currentPlayerIndex = 0;
         this.turnPhase = TurnPhase.INITIAL_SETUP;
