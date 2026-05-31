@@ -71,7 +71,7 @@ public class Board {
         // Pick first 9 sea tiles and assign harbor types
         for (int i = 0; i < 9; i++) {
             Tile sea = seaTiles.get(i);
-            seaTiles.get(i).setResourceType(harborTypes.get(i)); // Set harbor type on the tile for reference   
+            seaTiles.get(i).setResourceType(harborTypes.get(i)); // Set harbor type on the tile for reference
             ResourceType type = harborTypes.get(i);
             harbors.add(new Harbor(type, sea));
         }
@@ -82,6 +82,10 @@ public class Board {
         Map<EdgeKey, Edge> edgeByNodes = new HashMap<>();
 
         for (Tile tile : tiles) {
+            if (tile.getType() == TerrainType.LAUT) {
+                continue;
+            }
+
             Node[] cornerNodes = new Node[6];
             PointKey[] cornerKeys = new PointKey[6];
 
@@ -118,7 +122,18 @@ public class Board {
             }
         }
 
+        for (Tile tile : tiles) {
+            if (tile.getType() != TerrainType.LAUT) {
+                continue;
+            }
 
+            for (int corner = 0; corner < 6; corner++) {
+                Node coastalNode = nodeByPosition.get(getCornerKey(tile, corner));
+                if (coastalNode != null) {
+                    coastalNode.attachTile(tile);
+                }
+            }
+        }
     }
 
     private PointKey getCornerKey(Tile tile, int corner) {
