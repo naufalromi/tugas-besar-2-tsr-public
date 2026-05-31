@@ -62,6 +62,7 @@ public class MainGameController {
     private Timeline timeline;
     private boolean initialSetupWatchPostBuilt;
     private long gameStartTime;
+    private int freeRoadsBuilt = 0;
 
     @FXML
     public void initialize() {
@@ -452,8 +453,14 @@ public class MainGameController {
 
         showBuildConfirmation("Pipa", () -> {
             buildService.buildPipe(edge);
-            log(gameState.getCurrentPlayer().getName() + " membangun Pipa gratis di Edge " + edgeId);
-            log("Road Building selesai. Kembali ke main phase.");
+            freeRoadsBuilt++;
+            log(gameState.getCurrentPlayer().getName() + " membangun Pipa gratis di Edge " + edgeId + " (" + freeRoadsBuilt + "/2)");
+            if (freeRoadsBuilt >= 2) {
+                gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+                log("Road Building selesai. Kembali ke main phase.");
+            } else {
+                log("Silakan bangun Pipa gratis ke-2.");
+            }
             updateAllUI();
         });
     }
@@ -647,7 +654,8 @@ public class MainGameController {
             log("Silahkan pilih tile untuk didatangi robber.");
         } else if (isRoadBuildingPhase()) {
             closeDialog();
-            log("Road Building aktif. Pilih edge untuk membangun Pipa gratis.");
+            freeRoadsBuilt = 0;
+            log("Road Building aktif. Pilih dua edge untuk membangun Pipa gratis.");
         }
         updateAllUI();
     }
