@@ -29,7 +29,7 @@ public class DevCardController implements DialogController {
     @FXML
     private void handleBuyCard(ActionEvent event) {
         if (mainController != null) {
-            mainController.buyExperimentCard();
+            mainController.showDialog("dialogs/BuyDevCardDialog.fxml");
             renderCards();
         }
     }

@@ -66,14 +66,36 @@ public class MainGameController {
         initializeGame(null);
     }
 
+    public void debugSkipInitialSetup() {
+        if (gameState != null) {
+            gameState.setTurnPhase(TurnPhase.WAITING_FOR_DICE);
+
+            for (Player player : gameState.getAllPlayers()) {
+                player.addResource(ResourceType.KAYU, 10);
+                player.addResource(ResourceType.BATUBATA, 10);
+                player.addResource(ResourceType.GANDUM, 10);
+                player.addResource(ResourceType.BIJIH, 10);
+                player.addResource(ResourceType.BANANA, 10);
+            }
+
+            updateAllUI();
+            log("[DEBUG MODE] Initial setup di-skip. Semua pemain mendapat modal 10 tiap resource!");
+        }
+    }
+
     public void initializeGame(List<Player> players) {
         if (players == null || players.isEmpty()) {
             players = createDefaultPlayers();
         }
-
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
         setupGameState(players);
+        
+        boolean isDebugMode = true;
+        if (isDebugMode) {
+            debugSkipInitialSetup();
+        }
+
         updateAllUI();
         bottomBarController.updateTimerLabel(secondsRemaining);
         log("Game dimulai! Giliran " + gameState.getCurrentPlayer().getName());
@@ -508,6 +530,11 @@ public class MainGameController {
             log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
             return null;
         }
+
+        Player currentPlayer = gameState.getCurrentPlayer();
+        currentPlayer.removeResource(ResourceType.BIJIH, 1);
+        currentPlayer.removeResource(ResourceType.GANDUM, 1);
+        currentPlayer.removeResource(ResourceType.BANANA, 1);
 
         ExperimentCard card = cardService.drawCard(gameState.getCurrentPlayer());
         if (card == null) {

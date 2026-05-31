@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.dialog.BuyDevCardController"
+           style="-fx-background-color: rgba(0, 0, 0, 0.6);"
+           prefWidth="600.0" prefHeight="400.0">
+
+    <VBox alignment="CENTER" spacing="20" maxWidth="450" maxHeight="300"
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-color: #5d5440; -fx-border-width: 2;">
+
+        <padding>
+            <Insets top="25" right="25" bottom="25" left="25"/>
+        </padding>
+
+        <Label text="BUY DEVELOPMENT CARD" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+
+        <Separator/>
+
+        <VBox alignment="CENTER" spacing="10">
+            <Label text="Required Resources:" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+
+            <HBox alignment="CENTER" spacing="15">
+                <HBox alignment="CENTER" spacing="5" style="-fx-background-color: #ecf0f1; -fx-padding: 5 10; -fx-background-radius: 5;">
+                    <Circle radius="8" fill="#7f8c8d"/>
+                    <Label text="1 Ore" style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="5" style="-fx-background-color: #ecf0f1; -fx-padding: 5 10; -fx-background-radius: 5;">
+                    <Circle radius="8" fill="#f1c40f"/>
+                    <Label text="1 Grain" style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="5" style="-fx-background-color: #ecf0f1; -fx-padding: 5 10; -fx-background-radius: 5;">
+                    <Circle radius="8" fill="#ffffff"/>
+                    <Label text="1 Wool" style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                </HBox>
+            </HBox>
+
+            <Label fx:id="statusLabel" text="Are you sure you want to buy a development card?"
+                   style="-fx-font-size: 13px; -fx-text-fill: #34495e; -fx-padding: 10 0 0 0;"/>
+        </VBox>
+
+        <Separator/>
+
+        <HBox alignment="CENTER" spacing="20">
+            <Button text="CANCEL" onAction="#handleCancel"
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 20; -fx-background-radius: 5px; -fx-cursor: hand;"/>
+
+            <Button fx:id="confirmButton" text="CONFIRM BUY" onAction="#handleConfirmBuy"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 20; -fx-background-radius: 5px; -fx-cursor: hand;"/>
+        </HBox>
+    </VBox>
+</StackPane>
