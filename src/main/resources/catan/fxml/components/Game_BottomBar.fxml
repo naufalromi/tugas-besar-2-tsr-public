@@ -41,6 +41,10 @@
     </VBox>
 
     <HBox spacing="10" alignment="CENTER">
+<!--        <Button text="DEBUG WIN"-->
+<!--                styleClass="button-dev"-->
+<!--                onAction="#handleDebugWin"/>-->
+
         <Button text="SET DICE"
                 styleClass="button-dev"
                 onAction="#handleSetDice"/>

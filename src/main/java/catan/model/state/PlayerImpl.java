@@ -90,6 +90,7 @@ public class PlayerImpl implements Player {
         syncLegacyState(asset);
     }
 
+    @Override
     public List<GameAsset> getAssets() {
         return Collections.unmodifiableList(assets);
     }
