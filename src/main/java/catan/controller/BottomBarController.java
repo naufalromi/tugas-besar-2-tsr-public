@@ -14,12 +14,6 @@ import javafx.scene.Node;
 import catan.model.state.GameStateImpl;
 
 public class BottomBarController {
-    // For plugins
-    private GameStateImpl activeGameState; 
-
-    public void setGameState(GameStateImpl gameState) {
-        this.activeGameState = gameState;
-    }
     
     @FXML private HBox resourceBar;
     @FXML private Label timerLabel;
@@ -106,8 +100,13 @@ public class BottomBarController {
     }
     @FXML
     private void handleLoadPlugin(ActionEvent event) {
+        if (mainController == null || mainController.getGameState() == null) {
+            System.err.println("Cannot load plugin: MainController or GameState is missing.");
+            return;
+        }
+
         Window currentWindow = ((Node) event.getSource()).getScene().getWindow();
-        PluginController pluginDialog = new PluginController(this.activeGameState);
+        PluginController pluginDialog = new PluginController(mainController.getGameState());
         pluginDialog.handleLoadPluginButton(currentWindow);
     }
 }

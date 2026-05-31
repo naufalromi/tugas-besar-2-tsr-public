@@ -89,7 +89,7 @@ public class MainGameController {
         }
 
         gameState = loadedGameState;
-        if (bottomBarController != null) bottomBarController.setGameState(gameState);
+        // if (bottomBarController != null) bottomBarController.setGameState(gameState);
         cardService = new CardService(gameState.getDeck());
         buildService = new BuildService(gameState);
         resourceProductionService = new ResourceProductionService(
@@ -107,7 +107,7 @@ public class MainGameController {
     }
 
     private void setupGameState(List<Player> players) {
-        if (bottomBarController != null) bottomBarController.setGameState(gameState);
+        // if (bottomBarController != null) bottomBarController.setGameState(gameState);
         gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
         cardService = new CardService(gameState.getDeck());
 
@@ -507,5 +507,8 @@ public class MainGameController {
 
     private boolean isInitialSetupPhase() {
         return gameState != null && gameState.getTurnPhase() == TurnPhase.INITIAL_SETUP;
+    }
+    public GameStateImpl getGameState() {
+        return this.gameState;
     }
 }

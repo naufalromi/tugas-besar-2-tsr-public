@@ -36,11 +36,11 @@ public class PluginController {
                 alert.setContentText("The custom card has been added to the deck and shuffled!");
                 alert.showAndWait();
                 
-            } catch (Exception e) {
+            } catch (Throwable e) { 
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Error Loading Plugin");
                 alert.setHeaderText("Failed to load JAR");
-                alert.setContentText(e.getMessage());
+                alert.setContentText(e.getMessage() != null ? e.getMessage() : e.toString());
                 alert.showAndWait();
             }
         }
