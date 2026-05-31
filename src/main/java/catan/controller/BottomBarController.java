@@ -1,9 +1,8 @@
 package catan.controller;
 
 import catan.api.Player;
-import catan.model.value.ResourceType;
 import catan.dialog.PluginController;
-
+import catan.model.value.ResourceType;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -92,6 +91,11 @@ public class BottomBarController {
     @FXML private void handleEndTurn() {
         if (mainController != null) mainController.handleEndTurn();
     }
+
+    @FXML private void handleSave() {
+        if (mainController != null) mainController.save();
+    }
+
     @FXML
     private void handleLoadPlugin(ActionEvent event) {
         if (mainController == null || mainController.getGameState() == null) {

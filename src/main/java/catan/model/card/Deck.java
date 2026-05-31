@@ -1,10 +1,10 @@
 package catan.model.card;
 
-import catan.api.ExperimentCard;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import catan.api.ExperimentCard;
 
 public class Deck {
     private final List<ExperimentCard> cards = new ArrayList<>();
@@ -13,7 +13,15 @@ public class Deck {
     }
 
     public Deck(List<? extends ExperimentCard> cards) {
-        addAll(cards);
+        if (cards == null) {
+            throw new IllegalArgumentException("Card collection cannot be null!");
+        }
+        for (ExperimentCard card : cards) {
+            if (card == null) {
+                throw new IllegalArgumentException("Card collection cannot contain null!");
+            }
+        }
+        this.cards.addAll(cards);
     }
 
     public ExperimentCard draw() {
@@ -50,6 +58,10 @@ public class Deck {
             }
         }
         cards.addAll(newCards);
+    }
+
+    public List<ExperimentCard> getCards() {
+        return Collections.unmodifiableList(cards);
     }
 
     public int remainingCards() {

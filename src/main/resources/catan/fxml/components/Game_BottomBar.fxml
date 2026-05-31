@@ -49,6 +49,10 @@
                 styleClass="button-dev"
                 onAction="#handleSetDice"/>
 
+        <Button text="SAVE"
+                styleClass="button-action"
+                onAction="#handleSave"/>
+
         <Button text="ROLL DICE"
                 onAction="#handleRollDice"/>
 

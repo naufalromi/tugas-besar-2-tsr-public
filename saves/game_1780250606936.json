@@ -1,0 +1,378 @@
+{
+  "version": "1.0",
+  "timestamp": {
+    "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 1
+    },
+    "time": {
+      "hour": 1,
+      "minute": 3,
+      "second": 26,
+      "nano": 909214500
+    }
+  },
+  "mapConfig": [
+    {
+      "col": 1,
+      "row": 0,
+      "terrainType": "BUKIT",
+      "tokenValue": 4
+    },
+    {
+      "col": 2,
+      "row": 0,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 11
+    },
+    {
+      "col": 3,
+      "row": 0,
+      "terrainType": "GUNUNG",
+      "tokenValue": 6
+    },
+    {
+      "col": 0,
+      "row": 1,
+      "terrainType": "HUTAN",
+      "tokenValue": 6
+    },
+    {
+      "col": 1,
+      "row": 1,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 5
+    },
+    {
+      "col": 2,
+      "row": 1,
+      "terrainType": "LADANG",
+      "tokenValue": 9
+    },
+    {
+      "col": 3,
+      "row": 1,
+      "terrainType": "LADANG",
+      "tokenValue": 3
+    },
+    {
+      "col": 0,
+      "row": 2,
+      "terrainType": "HUTAN",
+      "tokenValue": 3
+    },
+    {
+      "col": 1,
+      "row": 2,
+      "terrainType": "HUTAN",
+      "tokenValue": 4
+    },
+    {
+      "col": 2,
+      "row": 2,
+      "terrainType": "GUNUNG",
+      "tokenValue": 10
+    },
+    {
+      "col": 3,
+      "row": 2,
+      "terrainType": "HUTAN",
+      "tokenValue": 8
+    },
+    {
+      "col": 4,
+      "row": 2,
+      "terrainType": "LADANG",
+      "tokenValue": 11
+    },
+    {
+      "col": 0,
+      "row": 3,
+      "terrainType": "LADANG",
+      "tokenValue": 8
+    },
+    {
+      "col": 1,
+      "row": 3,
+      "terrainType": "GURUN",
+      "tokenValue": 0
+    },
+    {
+      "col": 2,
+      "row": 3,
+      "terrainType": "BUKIT",
+      "tokenValue": 10
+    },
+    {
+      "col": 3,
+      "row": 3,
+      "terrainType": "GUNUNG",
+      "tokenValue": 9
+    },
+    {
+      "col": 1,
+      "row": 4,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 5
+    },
+    {
+      "col": 2,
+      "row": 4,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 2
+    },
+    {
+      "col": 3,
+      "row": 4,
+      "terrainType": "BUKIT",
+      "tokenValue": 12
+    },
+    {
+      "col": 0,
+      "row": -1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 1,
+      "row": -1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 2,
+      "row": -1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 3,
+      "row": -1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 4,
+      "row": 0,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 4,
+      "row": 1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 5,
+      "row": 2,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 4,
+      "row": 3,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 4,
+      "row": 4,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 3,
+      "row": 5,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 2,
+      "row": 5,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 1,
+      "row": 5,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 0,
+      "row": 5,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 0,
+      "row": 4,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": -1,
+      "row": 3,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": -1,
+      "row": 2,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": -1,
+      "row": 1,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    },
+    {
+      "col": 0,
+      "row": 0,
+      "terrainType": "LAUT",
+      "tokenValue": 0
+    }
+  ],
+  "harbors": [
+    {
+      "resourceType": "KAYU",
+      "ratio": 2,
+      "tileCol": -1,
+      "tileRow": 3
+    },
+    {
+      "resourceType": "GANDUM",
+      "ratio": 2,
+      "tileCol": 4,
+      "tileRow": 4
+    },
+    {
+      "ratio": 3,
+      "tileCol": 0,
+      "tileRow": 4
+    },
+    {
+      "ratio": 3,
+      "tileCol": -1,
+      "tileRow": 1
+    },
+    {
+      "resourceType": "BATUBATA",
+      "ratio": 2,
+      "tileCol": 3,
+      "tileRow": -1
+    },
+    {
+      "resourceType": "BANANA",
+      "ratio": 2,
+      "tileCol": 4,
+      "tileRow": 3
+    },
+    {
+      "resourceType": "BIJIH",
+      "ratio": 2,
+      "tileCol": 3,
+      "tileRow": 5
+    },
+    {
+      "ratio": 3,
+      "tileCol": 1,
+      "tileRow": 5
+    },
+    {
+      "ratio": 3,
+      "tileCol": 0,
+      "tileRow": 0
+    }
+  ],
+  "robberPosition": {
+    "col": 1,
+    "row": 3
+  },
+  "players": [
+    {
+      "name": "a",
+      "color": "#d72638",
+      "victoryPoints": 2,
+      "resources": {
+        "KAYU": 0,
+        "BIJIH": 0,
+        "GANDUM": 0,
+        "BATUBATA": 0,
+        "BANANA": 0
+      },
+      "developmentCardsCount": 0,
+      "specialCards": [],
+      "settlementNodeIds": [
+        20,
+        33
+      ],
+      "cityNodeIds": [],
+      "roadEdgeIds": [
+        "20-21",
+        "24-33"
+      ]
+    },
+    {
+      "name": "b",
+      "color": "#247ba0",
+      "victoryPoints": 2,
+      "resources": {
+        "KAYU": 0,
+        "BIJIH": 0,
+        "GANDUM": 0,
+        "BATUBATA": 0,
+        "BANANA": 0
+      },
+      "developmentCardsCount": 0,
+      "specialCards": [],
+      "settlementNodeIds": [
+        38,
+        44
+      ],
+      "cityNodeIds": [],
+      "roadEdgeIds": [
+        "30-38",
+        "41-44"
+      ]
+    },
+    {
+      "name": "c",
+      "color": "#7b2cbf",
+      "victoryPoints": 2,
+      "resources": {
+        "KAYU": 0,
+        "BIJIH": 0,
+        "GANDUM": 0,
+        "BATUBATA": 0,
+        "BANANA": 0
+      },
+      "developmentCardsCount": 0,
+      "specialCards": [],
+      "settlementNodeIds": [
+        14,
+        1
+      ],
+      "cityNodeIds": [],
+      "roadEdgeIds": [
+        "1-8",
+        "14-19"
+      ]
+    }
+  ],
+  "currentPlayerIndex": 0,
+  "turnPhase": "WAITING_FOR_DICE",
+  "remainingTurnTimeMs": 0,
+  "bankResources": {
+    "KAYU": 19,
+    "BIJIH": 19,
+    "GANDUM": 19,
+    "BATUBATA": 19,
+    "BANANA": 19
+  },
+  "remainingDeckCards": 24
+}

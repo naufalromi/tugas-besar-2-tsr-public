@@ -1,9 +1,5 @@
 package catan.model.graph;
 
-import catan.model.value.ResourceType;
-import catan.model.value.TerrainType;
-import catan.model.value.Harbor;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -11,24 +7,82 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import catan.model.value.Harbor;
+import catan.model.value.ResourceType;
+import catan.model.value.TerrainType;
+import catan.util.GameSnap;
+
 public class Board {
     private static final int[] CORNER_X_OFFSETS = {2, 2, 1, 0, 0, 1};
     private static final int[] CORNER_Y_OFFSETS = {1, 3, 4, 3, 1, 0};
 
-    private List<Tile> tiles = new ArrayList<>();
-    private List<Node> nodes = new ArrayList<>();
-    private List<Edge> edges = new ArrayList<>();
-    private List<Harbor> harbors = new ArrayList<>();
+    private final List<Tile> tiles = new ArrayList<>();
+    private final List<Node> nodes = new ArrayList<>();
+    private final List<Edge> edges = new ArrayList<>();
+    private final List<Harbor> harbors = new ArrayList<>();
     private Tile robberTile;
 
     Board(List<Tile> tiles) {
+        this(tiles, true);
+    }
+
+    private Board(List<Tile> tiles, boolean initializeHarbors) {
         if (tiles == null) {
             throw new IllegalArgumentException("Tiles cannot be null!");
         }
         this.tiles.addAll(tiles);
         initializeRobberTile();
         initializeGraph();
-        initializeHarbors();
+        if (initializeHarbors) {
+            initializeHarbors();
+        }
+    }
+
+    public static Board fromSnapshot(GameSnap snap) {
+        if (snap == null || snap.mapConfig == null || snap.robberPosition == null) {
+            throw new IllegalArgumentException("Snapshot data cannot be null");
+        }
+
+        List<Tile> snapshotTiles = new ArrayList<>();
+        for (GameSnap.TileSnap tileSnap : snap.mapConfig) {
+            if (tileSnap == null) {
+                continue;
+            }
+
+            TerrainType terrainType = TerrainType.valueOf(tileSnap.terrainType);
+            boolean hasNimon = tileSnap.col == snap.robberPosition.col && tileSnap.row == snap.robberPosition.row;
+            snapshotTiles.add(new Tile(tileSnap.col, tileSnap.row, terrainType, tileSnap.tokenValue, hasNimon));
+        }
+
+        Board board = new Board(snapshotTiles, false);
+        board.restoreHarborsFromSnapshot(snap.harbors);
+        return board;
+    }
+
+    private void restoreHarborsFromSnapshot(List<GameSnap.HarborSnap> harborSnaps) {
+        harbors.clear();
+        if (harborSnaps == null) {
+            return;
+        }
+
+        for (GameSnap.HarborSnap harborSnap : harborSnaps) {
+            if (harborSnap == null) {
+                continue;
+            }
+
+            Tile tile = getTileAt(harborSnap.tileCol, harborSnap.tileRow);
+            if (tile == null) {
+                throw new IllegalArgumentException(
+                        "Harbor tile not found at (" + harborSnap.tileCol + ", " + harborSnap.tileRow + ")"
+                );
+            }
+
+            ResourceType harborType = harborSnap.resourceType == null
+                    ? null
+                    : ResourceType.valueOf(harborSnap.resourceType);
+            tile.setResourceType(harborType);
+            harbors.add(new Harbor(harborType, tile));
+        }
     }
 
     private void initializeRobberTile() {
@@ -58,9 +112,7 @@ public class Board {
 
         // Prepare harbor types: one for each resource (2:1) and four generic (3:1)
         List<ResourceType> harborTypes = new ArrayList<>();
-        for (ResourceType rt : ResourceType.values()) {
-            harborTypes.add(rt);
-        }
+        Collections.addAll(harborTypes, ResourceType.values());
         // add four generic harbors represented by null
         for (int i = 0; i < 4; i++) harborTypes.add(null);
 

@@ -1,5 +1,13 @@
 package catan.controller;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import catan.api.ExperimentCard;
 import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
@@ -25,7 +33,9 @@ import catan.service.ResourceProductionService;
 import catan.service.RobberService;
 import catan.service.TradeService;
 import catan.service.VictoryService;
-import catan.util.SceneManager;
+import catan.util.GameSnap;
+import catan.util.JsonSaveStorage;
+import catan.util.SaveLoadManager;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -35,11 +45,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class MainGameController {
 
@@ -104,6 +109,10 @@ public class MainGameController {
     }
 
     public void setGameState(GameStateImpl loadedGameState) {
+        setGameState(loadedGameState, null);
+    }
+
+    public void setGameState(GameStateImpl loadedGameState, GameSnap snapshot) {
         if (loadedGameState == null) {
             throw new IllegalArgumentException("Loaded GameState can't be null");
         }
@@ -122,7 +131,11 @@ public class MainGameController {
                 gameState.getAllPlayers()
         );
 
-        secondsRemaining = 90;
+        if (snapshot != null && snapshot.remainingTurnTimeMs > 0) {
+            secondsRemaining = (int) Math.max(1L, (snapshot.remainingTurnTimeMs + 999L) / 1000L);
+        } else {
+            secondsRemaining = 90;
+        }
         initialSetupWatchPostBuilt = false;
         updateAllUI();
         bottomBarController.updateTimerLabel(secondsRemaining);
@@ -289,7 +302,6 @@ public class MainGameController {
 
         } catch (IOException e) {
             System.err.println("Gagal memuat dialog: " + fxmlPath);
-            e.printStackTrace();
             return null;
         }
     }
@@ -748,4 +760,16 @@ public class MainGameController {
         gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
     }
 
+    public void save(){
+        GameSnap temp = gameState.createSnapshot(secondsRemaining * 1000L);
+        try {
+            SaveLoadManager manager = new SaveLoadManager(new JsonSaveStorage());
+            Files.createDirectories(Paths.get("saves"));
+            Path savePath = Paths.get("saves", "game_" + System.currentTimeMillis() + ".json");
+            manager.save(temp, savePath);
+            log("Game saved successfully to " + savePath.getFileName());
+        } catch (IOException e) {
+            log("Failed to save game: " + e.getMessage());
+        }
+    }
 }
