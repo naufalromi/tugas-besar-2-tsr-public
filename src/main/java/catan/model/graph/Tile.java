@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Tile {
+public class Tile implements TileComponent {
     private final int col;
     private final int row;
     private final TerrainType type;

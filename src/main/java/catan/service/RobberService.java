@@ -2,7 +2,7 @@ package catan.service;
 
 import catan.api.GameState;
 import catan.api.Player;
-import catan.model.graph.Tile;
+import catan.model.graph.TileComponent;
 import catan.model.value.ResourceType;
 
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public class RobberService {
             }
         }
     }
-    public void moveRobber(GameState state, Tile destination){
+    public void moveRobber(GameState state, TileComponent destination){
 
     }
     public void stealResource(GameState state, Player source, Player target){

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 public class BoardBuilder {
-    private final List<Tile> tiles = new ArrayList<>();
+    private final List<TileComponent> tiles = new ArrayList<>();
     private final Set<Position> usedPositions = new HashSet<>();
     private boolean built = false;
 

@@ -15,24 +15,25 @@ public class Board {
     private static final int[] CORNER_X_OFFSETS = {2, 2, 1, 0, 0, 1};
     private static final int[] CORNER_Y_OFFSETS = {1, 3, 4, 3, 1, 0};
 
-    private List<Tile> tiles = new ArrayList<>();
+    private List<TileComponent> tiles = new ArrayList<>();
     private List<Node> nodes = new ArrayList<>();
     private List<Edge> edges = new ArrayList<>();
     private List<Harbor> harbors = new ArrayList<>();
-    private Tile robberTile;
+    private TileComponent robberTile;
 
-    Board(List<Tile> tiles) {
+    Board(List<TileComponent> tiles) {
         if (tiles == null) {
             throw new IllegalArgumentException("Tiles cannot be null!");
         }
         this.tiles.addAll(tiles);
+        // Initialize harbors (may decorate sea tiles) before building graph so nodes reference decorated tiles
+        initializeHarbors();
         initializeRobberTile();
         initializeGraph();
-        initializeHarbors();
     }
 
     private void initializeRobberTile() {
-        for (Tile tile : tiles) {
+        for (TileComponent tile : tiles) {
             if (tile.getHasNimon()) {
                 if (robberTile != null) {
                     throw new IllegalArgumentException("Board cannot have more than one Nimon tile!");
@@ -48,7 +49,7 @@ public class Board {
 
     private void initializeHarbors() {
         // Collect sea tiles
-        List<Tile> seaTiles = tiles.stream()
+        List<TileComponent> seaTiles = tiles.stream()
                 .filter(t -> t.getType() == TerrainType.LAUT)
                 .collect(Collectors.toList());
 
@@ -58,9 +59,7 @@ public class Board {
 
         // Prepare harbor types: one for each resource (2:1) and four generic (3:1)
         List<ResourceType> harborTypes = new ArrayList<>();
-        for (ResourceType rt : ResourceType.values()) {
-            harborTypes.add(rt);
-        }
+        Collections.addAll(harborTypes, ResourceType.values());
         // add four generic harbors represented by null
         for (int i = 0; i < 4; i++) harborTypes.add(null);
 
@@ -68,11 +67,19 @@ public class Board {
         Collections.shuffle(seaTiles);
         Collections.shuffle(harborTypes);
 
-        // Pick first 9 sea tiles and assign harbor types
+        // Pick first 9 sea tiles, decorate them and assign harbor types
         for (int i = 0; i < 9; i++) {
-            Tile sea = seaTiles.get(i);
+            TileComponent sea = seaTiles.get(i);
             ResourceType type = harborTypes.get(i);
-            harbors.add(new Harbor(type, sea));
+
+            // Decorate the sea tile with a HarborTileDecorator and replace in tiles list
+            HarborTileDecorator decorated = new HarborTileDecorator(sea, type);
+            int idx = tiles.indexOf(sea);
+            if (idx >= 0) {
+                tiles.set(idx, decorated);
+            }
+
+            harbors.add(new Harbor(type, decorated));
         }
     }
 
@@ -80,7 +87,7 @@ public class Board {
         Map<PointKey, Node> nodeByPosition = new HashMap<>();
         Map<EdgeKey, Edge> edgeByNodes = new HashMap<>();
 
-        for (Tile tile : tiles) {
+        for (TileComponent tile : tiles) {
             Node[] cornerNodes = new Node[6];
             PointKey[] cornerKeys = new PointKey[6];
 
@@ -120,7 +127,7 @@ public class Board {
 
     }
 
-    private PointKey getCornerKey(Tile tile, int corner) {
+    private PointKey getCornerKey(TileComponent tile, int corner) {
         int x = (tile.getCol() * 2) + (tile.getRow() % 2) + CORNER_X_OFFSETS[corner];
         int y = (tile.getRow() * 3) + CORNER_Y_OFFSETS[corner];
         return new PointKey(x, y);
@@ -146,20 +153,20 @@ public class Board {
         }
     }
 
-    public List<Tile> getTiles() { return Collections.unmodifiableList(tiles); }
+    public List<TileComponent> getTiles() { return Collections.unmodifiableList(tiles); }
     public List<Harbor> getHarbors() { return Collections.unmodifiableList(harbors); }
     public List<Node> getNodes() { return Collections.unmodifiableList(nodes); }
     public List<Edge> getEdges() { return Collections.unmodifiableList(edges); }
-    public Tile getRobberTile() { return robberTile; }
+    public TileComponent getRobberTile() { return robberTile; }
 
-    public Tile getTileAt(int col, int row) {
+    public TileComponent getTileAt(int col, int row) {
         return tiles.stream()
                 .filter(t -> t.getCol() == col && t.getRow() == row)
                 .findFirst()
                 .orElse(null);
     }
 
-    public List<Tile> getTilesByDiceNumber(int diceValue) {
+    public List<TileComponent> getTilesByDiceNumber(int diceValue) {
         return tiles.stream()
                 .filter(t -> t.producesOn(diceValue))
                 .collect(Collectors.toList());
@@ -175,7 +182,7 @@ public class Board {
         return node.getAdjacentEdges();
     }
 
-    public void moveRobber(Tile destination) {
+    public void moveRobber(TileComponent destination) {
         if (destination.equals(robberTile)) {
             throw new IllegalArgumentException("Nimon is already on this tile!");
         }

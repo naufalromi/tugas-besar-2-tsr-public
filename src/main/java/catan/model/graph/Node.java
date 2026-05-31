@@ -7,11 +7,11 @@ import java.util.Collections;
 import java.util.List;
 
 public class Node {
-    private final List<Tile> adjacentTiles = new ArrayList<>();
+    private final List<TileComponent> adjacentTiles = new ArrayList<>();
     private final List<Edge> adjacentEdges = new ArrayList<>();
     private Building building;
 
-    public List<Tile> getAdjacentTiles() {
+    public List<TileComponent> getAdjacentTiles() {
         return Collections.unmodifiableList(adjacentTiles);
     }
 
@@ -32,7 +32,7 @@ public class Node {
                 .anyMatch(edge -> edge.touches(other));
     }
 
-    public void attachTile(Tile tile) {
+    public void attachTile(TileComponent tile) {
         if (!adjacentTiles.contains(tile)) {
             adjacentTiles.add(tile);
         }

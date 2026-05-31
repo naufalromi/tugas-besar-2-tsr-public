@@ -1,17 +1,16 @@
 package catan.model.value;
 
-import catan.model.graph.Tile;
+import catan.model.graph.TileComponent;
 
 public class Harbor {
     private final ResourceType type;
     private final int tradeRatio;
-    private final Tile SeaTile;
+    private final TileComponent seaTile;
 
-        
-    public Harbor(ResourceType type, Tile tile) {
+    public Harbor(ResourceType type, TileComponent tile) {
         this.type = type;
-        this.tradeRatio = (type == null) ? 3 : 2; // 3:1 untuk generic, 2:1 untuk spesifik
-        this.SeaTile = tile;
+        this.tradeRatio = (type == null) ? 3 : 2; // 3:1 generic, 2:1 specific
+        this.seaTile = tile;
     }
 
     public ResourceType getResourceType(){
@@ -22,9 +21,8 @@ public class Harbor {
         return tradeRatio;
     }
 
-    public Tile getTile(){
-        return SeaTile;
+    public TileComponent getTile(){
+        return seaTile;
     }
-
 
 }
