@@ -23,4 +23,5 @@ public interface Player {
     void addPipe();
     List<ExperimentCard> getCards();
     void addCards(ExperimentCard card);
+    ExperimentCard TakeCard(int cardIndex);
 }

@@ -103,4 +103,7 @@ public class PlayerImpl implements Player {
             victoryPoint += b.getVictoryPointValue();
         }
     }
+    public ExperimentCard TakeCard(int cardIndex){
+        return cards.remove(cardIndex);
+    }
 }
