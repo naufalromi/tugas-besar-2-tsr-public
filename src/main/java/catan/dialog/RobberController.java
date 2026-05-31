@@ -1,7 +1,7 @@
 package catan.dialog;
 
 import catan.api.Player;
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -21,11 +21,11 @@ public class RobberController implements DialogController {
     @FXML private Label noVictimLabel;
     @FXML private Button skipButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
         renderVictims();
     }
 
@@ -37,22 +37,22 @@ public class RobberController implements DialogController {
     @FXML
     private void handleStealFromPlayer(MouseEvent event) {
         Object source = event.getSource();
-        if (mainController != null && source instanceof VBox card && card.getUserData() instanceof Player victim) {
-            mainController.stealFromPlayer(victim);
+        if (gameEngine != null && source instanceof VBox card && card.getUserData() instanceof Player victim) {
+            gameEngine.stealFromPlayer(victim);
         }
 
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 
     @FXML
     private void handleSkip(ActionEvent event) {
-        if (mainController != null) {
-            mainController.skipRobberSteal();
+        if (gameEngine != null) {
+            gameEngine.skipRobberSteal();
         }
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 
@@ -62,7 +62,7 @@ public class RobberController implements DialogController {
         }
 
         victimsContainer.getChildren().clear();
-        List<Player> victims = mainController == null ? List.of() : mainController.getStealablePlayers();
+        List<Player> victims = gameEngine == null ? List.of() : gameEngine.getStealablePlayers();
         boolean hasVictims = !victims.isEmpty();
 
         victimsContainer.setVisible(hasVictims);

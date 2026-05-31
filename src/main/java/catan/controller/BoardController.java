@@ -7,7 +7,10 @@ import catan.model.graph.Board;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
 import catan.model.graph.Tile;
+import catan.model.state.GameStateImpl;
 import catan.model.value.TerrainType;
+import catan.engine.GameEngine;
+import catan.engine.observer.GameStateObserver;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
@@ -23,22 +26,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class BoardController {
+public class BoardController implements GameStateObserver {
 
     @FXML private ScrollPane boardScrollPane;
     @FXML private Pane gameBoardPane;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
     private final double HEX_SIZE = 70.0;
     private final Set<Node> visibleNodes = new java.util.HashSet<>();
     private final Set<Edge> visibleEdges = new java.util.HashSet<>();
 
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     public void renderBoard(Board board) {
         gameBoardPane.getChildren().clear();
+        visibleNodes.clear();
+        visibleEdges.clear();
         Map<Node, Point2D> nodePositions = new HashMap<>();
 
         double offsetX = 0.0;
@@ -64,10 +69,17 @@ public class BoardController {
         drawNodes(board.getNodes(), nodePositions);
     }
 
+    @Override
+    public void onGameStateChanged(GameStateImpl gameState) {
+        if (gameState != null) {
+            renderBoard(gameState.getBoard());
+        }
+    }
+
     private void renderTile(Tile tileData, int tileId, double offsetX, double offsetY) {
         StackPane hexUI = createTileUI(tileData);
         hexUI.setOnMouseClicked(event -> {
-            if (mainController != null) mainController.handleTileClicked(tileId);
+            if (gameEngine != null) gameEngine.handleTileClicked(tileId);
         });
         double x = getTileX(tileData, offsetX);
         double y = getTileY(tileData, offsetY);
@@ -224,7 +236,7 @@ public class BoardController {
 
             final int id = i;
             nodeShape.setOnMouseClicked(event -> {
-                if (mainController != null) mainController.handleNodeClicked(id);
+                if (gameEngine != null) gameEngine.handleNodeClicked(id);
             });
 
             gameBoardPane.getChildren().add(nodeShape);
@@ -260,7 +272,7 @@ public class BoardController {
 
             final int id = i;
             edge.setOnMouseClicked(event -> {
-                if (mainController != null) mainController.handleEdgeClicked(id);
+                if (gameEngine != null) gameEngine.handleEdgeClicked(id);
             });
 
             gameBoardPane.getChildren().add(edge);

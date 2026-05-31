@@ -6,6 +6,7 @@ import catan.model.asset.PosPantau;
 import catan.model.asset.Laboratorium;
 import catan.model.card.VictoryPointCard;
 import catan.dialog.DialogController;
+import catan.engine.GameEngine;
 
 import catan.util.SceneManager;
 import javafx.fxml.FXML;
@@ -28,11 +29,11 @@ public class ResultController implements DialogController {
     @FXML private Button viewBoardButton;
     @FXML private Button mainMenuButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     public void setupResult(GameStateImpl gameState, Player winner, String totalPlaytime) {
@@ -129,8 +130,8 @@ public class ResultController implements DialogController {
 
     @FXML
     private void handleViewBoard() {
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 

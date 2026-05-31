@@ -1,7 +1,7 @@
 package catan.dialog;
 
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 
 public interface DialogController {
-    void setMainController(MainGameController mainController);
+    void setGameEngine(GameEngine gameEngine);
 }

@@ -1,6 +1,6 @@
 package catan.dialog;
 
-import catan.controller.MainGameController;
+import catan.engine.GameEngine;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -11,12 +11,12 @@ public class BuildConfirmController implements DialogController {
     @FXML private Label messageLabel;
     @FXML private Button confirmButton;
 
-    private MainGameController mainController;
+    private GameEngine gameEngine;
     private Runnable onConfirm;
 
     @Override
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     public void setup(String assetName, Runnable onConfirm) {
@@ -31,8 +31,8 @@ public class BuildConfirmController implements DialogController {
 
     @FXML
     private void handleCancel(ActionEvent event) {
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 
@@ -41,8 +41,8 @@ public class BuildConfirmController implements DialogController {
         if (onConfirm != null) {
             onConfirm.run();
         }
-        if (mainController != null) {
-            mainController.closeDialog();
+        if (gameEngine != null) {
+            gameEngine.closeDialog();
         }
     }
 }

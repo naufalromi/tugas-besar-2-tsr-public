@@ -1,6 +1,8 @@
 package catan.controller;
 
 import catan.api.Player;
+import catan.model.state.GameStateImpl;
+import catan.engine.observer.GameStateObserver;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -13,17 +15,11 @@ import javafx.scene.shape.Circle;
 
 import java.util.List;
 
-public class SidebarController {
+public class SidebarController implements GameStateObserver {
 
     @FXML private VBox sidebarContainer;
     @FXML private VBox playerStatusContainer;
     @FXML private VBox logContainer;
-
-    private MainGameController mainController;
-
-    public void setMainController(MainGameController mainController) {
-        this.mainController = mainController;
-    }
 
     public void refreshSidebar(List<Player> players, int currentPlayerIndex) {
         playerStatusContainer.getChildren().clear();
@@ -60,6 +56,13 @@ public class SidebarController {
 
             card.getChildren().addAll(header, stats);
             playerStatusContainer.getChildren().add(card);
+        }
+    }
+
+    @Override
+    public void onGameStateChanged(GameStateImpl gameState) {
+        if (gameState != null) {
+            refreshSidebar(gameState.getAllPlayers(), gameState.getCurrentPlayerIndex());
         }
     }
 
