@@ -108,7 +108,8 @@ public class MainGameController {
     private void setupGameState(List<Player> players) {
         gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
         cardService = new CardService(gameState.getDeck());
-
+        players.get(1).addResource(ResourceType.BANANA, 4);
+        players.get(1).addResource(ResourceType.BATUBATA, 4);
         for (Player player : players) {
             gameState.addPlayer(player);
         }
@@ -160,16 +161,29 @@ public class MainGameController {
             return;
         }
 
-        boolean shouldShowBottomBar = !isInitialSetupPhase();
+        boolean shouldShowBottomBar = !isInitialSetupPhase()
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER;
         bottomBar.setVisible(shouldShowBottomBar);
         bottomBar.setManaged(shouldShowBottomBar);
     }
 
     public void handleRollDice() {
+        if (!canUseTurnActions()) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return;
+        }
+        if (gameState.getTurnPhase() != TurnPhase.WAITING_FOR_DICE) {
+            log("Dadu hanya bisa dilempar di awal giliran.");
+            return;
+        }
         showDialog("dialogs/RollDiceDialog.fxml");
     }
 
     public void handleEndTurn() {
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Pindahkan Nimon terlebih dahulu.");
+            return;
+        }
         if (isInitialSetupPhase()) {
             log("Initial setup: bangun 1 Pos Pantau lalu 1 Pipa untuk mengakhiri giliran.");
             return;
@@ -239,6 +253,11 @@ public class MainGameController {
             return;
         }
 
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Fase Nimon: pilih tile, bukan node bangunan.");
+            return;
+        }
+
         if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
             log("Bangunan hanya bisa dibuat setelah lempar dadu.");
             return;
@@ -293,6 +312,11 @@ public class MainGameController {
             return;
         }
 
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Fase Nimon: pilih tile, bukan pipa.");
+            return;
+        }
+
         if (gameState.getTurnPhase() != TurnPhase.MAIN_PHASE) {
             log("Pipa hanya bisa dibuat setelah lempar dadu.");
             return;
@@ -306,6 +330,30 @@ public class MainGameController {
             });
         }
 
+    }
+
+    public void handleTileClicked(int tileId) {
+        List<catan.model.graph.Tile> tiles = gameState.getBoard().getTiles();
+        if (tileId < 0 || tileId >= tiles.size()) {
+            log("Tile " + tileId + " belum terhubung ke model board.");
+            return;
+        }
+
+        if (gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER) {
+            return;
+        }
+
+        catan.model.graph.Tile destination = tiles.get(tileId);
+        try {
+            robberService.moveRobber(gameState, destination);
+        } catch (IllegalArgumentException exception) {
+            log("Nimon gagal dipindahkan: " + exception.getMessage());
+            return;
+        }
+
+        updateAllUI();
+        log("Nimon dipindahkan ke tile (" + destination.getCol() + ", " + destination.getRow() + ").");
+        showDialog("dialogs/RobberDialog.fxml");
     }
 
     private void handleInitialSetupEdgeClicked(Edge edge, int edgeId) {
@@ -407,6 +455,10 @@ public class MainGameController {
     }
 
     public DiceRoll fixedRoll(int firstDie, int secondDie) {
+        if (!canUseTurnActions()) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return null;
+        }
         DiceRoll roll = diceService.fixedRoll(firstDie, secondDie);
         log("Dadu manual: " + describeRoll(roll));
         return roll;
@@ -417,13 +469,14 @@ public class MainGameController {
             return;
         }
 
+        if (roll.triggersRobber()) {
+            handleSevenRoll();
+            return;
+        }
+
         resourceProductionService.distributeResources(roll);
         gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
         updateAllUI();
-
-        if (roll.triggersRobber()) {
-            showDialog("dialogs/RobberDialog.fxml");
-        }
     }
 
     public void startTurn() {
@@ -432,6 +485,10 @@ public class MainGameController {
 
     public boolean executeTrade(TradeOffer offer) {
         try {
+            if (!canUseTurnActions()) {
+                log("Selesaikan pemindahan Nimon terlebih dahulu.");
+                return false;
+            }
             tradeService.executeTrade(gameState, offer);
             log(gameState.getCurrentPlayer().getName() + " melakukan pertukaran.");
             updateAllUI();
@@ -443,6 +500,10 @@ public class MainGameController {
     }
 
     public ExperimentCard buyExperimentCard() {
+        if (!canUseTurnActions()) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return null;
+        }
         if (gameState.getDeck().remainingCards() <= 0) {
             log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
             return null;
@@ -460,36 +521,48 @@ public class MainGameController {
     }
 
     public void playExperimentCard(int cardIndex) {
+        if (!canUseTurnActions()) {
+            log("Selesaikan pemindahan Nimon terlebih dahulu.");
+            return;
+        }
         if (cardIndex < 0 || cardIndex >= gameState.getCurrentPlayer().getCards().size()) {
             log("Kartu tidak valid.");
             return;
         }
 
         cardService.playCard(gameState, cardIndex);
+        if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
+            log("Silahkan pilih tile untuk didatangi robber.");
+        }
         updateAllUI();
     }
 
     public List<Player> getStealablePlayers() {
-        List<Player> targets = new ArrayList<>();
-        Player currentPlayer = gameState.getCurrentPlayer();
-
-        for (Player player : gameState.getAllPlayers()) {
-            if (player != currentPlayer && player.getAllResourceCount() > 0) {
-                targets.add(player);
-            }
+        if (gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER) {
+            return List.of();
         }
-
-        return targets;
+        return robberService.getStealablePlayers(gameState);
     }
 
     public void stealFromPlayer(Player source) {
+        if (gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER) {
+            log("Tidak ada hak mencuri resource saat ini.");
+            return;
+        }
         robberService.stealResource(gameState, source, gameState.getCurrentPlayer());
-        log(gameState.getCurrentPlayer().getName() + " mencoba mencuri dari " + source.getName());
+        finishRobberSequence();
+        log(gameState.getCurrentPlayer().getName() + " mencuri 1 resource acak dari " + source.getName());
         updateAllUI();
     }
 
     public void skipRobberSteal() {
+        finishRobberSequence();
         log("Fase mencuri dilewati.");
+        updateAllUI();
+    }
+
+    public boolean isMovingRobber() {
+        return gameState != null && gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER;
     }
 
     public void log(String message) {
@@ -505,5 +578,36 @@ public class MainGameController {
 
     private boolean isInitialSetupPhase() {
         return gameState != null && gameState.getTurnPhase() == TurnPhase.INITIAL_SETUP;
+    }
+
+    private boolean canUseTurnActions() {
+        return gameState != null && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER;
+    }
+
+    private void handleSevenRoll() {
+        List<Player> playersRequiredToDiscard = robberService.getPlayersRequiredToDiscard(gameState);
+        if (playersRequiredToDiscard.isEmpty()) {
+            log("Robber beraksi, tidak ada resource pemain yang perlu dibuang.");
+        } else {
+            String playerNames = String.join(", ", playersRequiredToDiscard.stream()
+                    .map(Player::getName)
+                    .toList());
+            log("Robber beraksi, resource " + playerNames + " akan dibuang secara acak.");
+        }
+
+        for (Player player : playersRequiredToDiscard) {
+            int before = player.getAllResourceCount();
+            robberService.discardForSeven(gameState, player);
+            int discarded = before - player.getAllResourceCount();
+            log(player.getName() + " membuang " + discarded + " resource secara acak.");
+        }
+
+        gameState.setTurnPhase(TurnPhase.MOVING_ROBBER);
+        updateAllUI();
+        log("Silahkan pilih tile untuk didatangi robber.");
+    }
+
+    private void finishRobberSequence() {
+        gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
     }
 }

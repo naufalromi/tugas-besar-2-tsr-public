@@ -38,11 +38,12 @@ public class BoardController {
         double offsetX = 0.0;
         double offsetY = 0.0;
 
-        for (Tile tileData : board.getTiles()) {
-            renderTile(tileData, offsetX, offsetY);
+        List<Tile> tiles = board.getTiles();
+        for (int i = 0; i < tiles.size(); i++) {
+            renderTile(tiles.get(i), i, offsetX, offsetY);
         }
 
-        for (Tile tileData : board.getTiles()) {
+        for (Tile tileData : tiles) {
             cacheNodePositions(tileData, offsetX, offsetY, nodePositions);
         }
 
@@ -50,8 +51,11 @@ public class BoardController {
         drawNodes(board.getNodes(), nodePositions);
     }
 
-    private void renderTile(Tile tileData, double offsetX, double offsetY) {
+    private void renderTile(Tile tileData, int tileId, double offsetX, double offsetY) {
         StackPane hexUI = createTileUI(tileData);
+        hexUI.setOnMouseClicked(event -> {
+            if (mainController != null) mainController.handleTileClicked(tileId);
+        });
         double x = getTileX(tileData, offsetX);
         double y = getTileY(tileData, offsetY);
         hexUI.setLayoutX(x);
