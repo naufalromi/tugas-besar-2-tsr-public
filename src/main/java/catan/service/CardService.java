@@ -46,7 +46,7 @@ public class CardService {
 
         ExperimentCard card = player.getCards().get(cardIndex);
         card.applyEffect(state, player);
-        player.TakeCard(cardIndex);
+        player.takeCard(cardIndex);
         deck.addToDeck(card);
         deck.shuffle();
     }

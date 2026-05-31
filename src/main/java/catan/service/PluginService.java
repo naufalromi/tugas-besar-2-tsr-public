@@ -9,6 +9,8 @@ import java.util.jar.JarFile;
 
 import catan.api.ExperimentCard;
 import catan.model.state.GameStateImpl;
+import catan.api.MapGeneratorPlugin;
+import catan.model.graph.Board;
 
 public class PluginService {
 
@@ -43,53 +45,33 @@ public class PluginService {
             throw new Exception("The provided JAR file does not contain any class that correctly implements the plugin interfaces.");
         }
     }
-    // public void loadAndInjectCardPlugin(File jarFile, GameStateImpl currentGameState) throws Exception {
-    //     System.out.println("--- PLUGIN INJECTION DIAGNOSTICS ---");
-    //     System.out.println("1. Target JAR: " + jarFile.getName());
-    //     System.out.println("2. Deck Size BEFORE: " + currentGameState.getDeck().remainingCards());
 
-    //     URL[] urls = { jarFile.toURI().toURL() };
+    /**
+     * Loads a .jar file, finds the MapGeneratorPlugin implementation, and generates the board.
+     */
+    public MapGeneratorPlugin loadMapPlugin(File jarFile) throws Exception {
+        URL[] urls = { jarFile.toURI().toURL() };
         
-    //     // Ensure the URLClassLoader binds strictly to the parent game's memory context
-    //     try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
-    //          JarFile jar = new JarFile(jarFile)) {
+        try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
+             JarFile jar = new JarFile(jarFile)) {
              
-    //         Enumeration<JarEntry> entries = jar.entries();
-    //         boolean foundClass = false;
+            Enumeration<JarEntry> entries = jar.entries();
             
-    //         while (entries.hasMoreElements()) {
-    //             JarEntry entry = entries.nextElement();
-    //             if (entry.getName().endsWith(".class")) {
-    //                 foundClass = true;
-    //                 String className = entry.getName().replace('/', '.').replace(".class", "");
-    //                 System.out.println("3. Found compiled binary: " + className);
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                if (entry.getName().endsWith(".class")) {
+                    String className = entry.getName().replace('/', '.').replace(".class", "");
+                    Class<?> loadedClass = classLoader.loadClass(className);
                     
-    //                 Class<?> loadedClass = classLoader.loadClass(className);
-    //                 System.out.println("4. Successfully loaded Class object into memory.");
-                    
-    //                 // The JVM interface validation check
-    //                 boolean isAssignable = ExperimentCard.class.isAssignableFrom(loadedClass);
-    //                 System.out.println("5. Does it implement ExperimentCard? " + isAssignable);
-                    
-    //                 if (isAssignable && !loadedClass.isInterface()) {
-    //                     System.out.println("6. Interface match confirmed. Instantiating...");
-    //                     ExperimentCard newCard = (ExperimentCard) loadedClass.getDeclaredConstructor().newInstance();
-                        
-    //                     currentGameState.getDeck().addToDeck(newCard);
-    //                     System.out.println("7. Card injected into memory reference!");
-    //                     System.out.println("8. Deck Size AFTER: " + currentGameState.getDeck().remainingCards());
-    //                     return; 
-    //                 } else {
-    //                     System.out.println("-> FAILED: The JVM rejected the interface match.");
-    //                 }
-    //             }
-    //         }
+                    if (MapGeneratorPlugin.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
+                        MapGeneratorPlugin plugin = (MapGeneratorPlugin) loadedClass.getDeclaredConstructor().newInstance();
+                        System.out.println("Successfully loaded map plugin: " + className);
+                        return plugin; 
+                    }
+                }
+            }
             
-    //         if (!foundClass) {
-    //             System.out.println("-> FAILED: No .class files found in the JAR.");
-    //         }
-            
-    //         throw new Exception("The provided JAR file did not successfully inject. Check console diagnostics.");
-    //     }
-    // }
+            throw new Exception("The provided JAR file does not contain any class that correctly implements MapGeneratorPlugin.");
+        }
+    }
 }

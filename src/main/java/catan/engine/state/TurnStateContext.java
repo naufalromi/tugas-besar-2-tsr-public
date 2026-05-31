@@ -18,4 +18,6 @@ public interface TurnStateContext {
     DialogController showDialog(String fxmlPath);
     void showTurnTransitionForCurrentPlayer();
     void resetTurnTimer();
+    int incrementFreeRoadsBuilt();
+    void resetFreeRoadsBuilt();
 }

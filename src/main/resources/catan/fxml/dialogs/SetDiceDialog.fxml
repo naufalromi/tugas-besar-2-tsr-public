@@ -9,13 +9,13 @@
            style="-fx-background-color: rgba(0, 0, 0, 0.6);">
 
     <VBox alignment="CENTER" spacing="20" maxWidth="350" maxHeight="250"
-          style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-color: #8e44ad; -fx-border-width: 3;">
+          style="-fx-background-color: #fdfbf7; -fx-background-radius: 10; -fx-border-color: #5d5440; -fx-border-width: 3;">
 
         <padding>
             <Insets top="20" right="20" bottom="20" left="20"/>
         </padding>
 
-        <Label text="SET DICE" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #8e44ad;"/>
+        <Label text="SET DICE" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
         <Separator/>
 
         <HBox spacing="30" alignment="CENTER">
@@ -34,9 +34,9 @@
 
         <HBox spacing="15" alignment="CENTER">
             <Button text="CANCEL" onAction="#handleCancel"
-                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold;"/>
-            <Button text="APLLY" onAction="#handleApply"
-                    style="-fx-background-color: #8e44ad; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="APPLY" onAction="#handleApply"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
         </HBox>
 
     </VBox>

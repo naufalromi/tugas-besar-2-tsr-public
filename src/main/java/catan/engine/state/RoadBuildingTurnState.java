@@ -3,6 +3,7 @@ package catan.engine.state;
 import catan.exceptions.MoneyNotInsufficient;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
+import catan.model.value.TurnPhase;
 
 public class RoadBuildingTurnState extends AbstractTurnState {
     public RoadBuildingTurnState(TurnStateContext context) {
@@ -34,7 +35,14 @@ public class RoadBuildingTurnState extends AbstractTurnState {
 
             context.log(context.getGameState().getCurrentPlayer().getName()
                     + " membangun Pipa gratis di Edge " + edgeId);
-            context.log("Road Building selesai. Kembali ke main phase.");
+            int built = context.incrementFreeRoadsBuilt();
+            if (built >= 2) {
+                context.getGameState().setTurnPhase(TurnPhase.MAIN_PHASE);
+                context.resetFreeRoadsBuilt();
+                context.log("Road Building selesai. Kembali ke main phase.");
+            } else {
+                context.log("Silakan bangun Pipa gratis ke-2.");
+            }
             context.refreshGameView();
         });
     }

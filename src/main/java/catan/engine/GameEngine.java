@@ -53,6 +53,7 @@ public class GameEngine implements TurnStateContext {
     private Timeline timeline;
     private boolean initialSetupWatchPostBuilt;
     private long gameStartTime;
+    private int freeRoadsBuilt;
 
     public GameEngine(GameView view) {
         this.view = view;
@@ -70,6 +71,7 @@ public class GameEngine implements TurnStateContext {
                 : players;
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
+        freeRoadsBuilt = 0;
         gameStartTime = System.currentTimeMillis();
         setupGameState(startingPlayers);
         refreshGameView();
@@ -98,6 +100,7 @@ public class GameEngine implements TurnStateContext {
 
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
+        freeRoadsBuilt = 0;
         refreshGameView();
         view.updateTimerLabel(secondsRemaining);
         log("Game dimuat! Giliran " + gameState.getCurrentPlayer().getName());
@@ -373,7 +376,8 @@ public class GameEngine implements TurnStateContext {
             log("Silahkan pilih tile untuk didatangi robber.");
         } else if (isRoadBuildingPhase()) {
             closeDialog();
-            log("Road Building aktif. Pilih edge untuk membangun Pipa gratis.");
+            resetFreeRoadsBuilt();
+            log("Road Building aktif. Pilih dua edge untuk membangun Pipa gratis.");
         }
         refreshGameView();
     }
@@ -463,6 +467,17 @@ public class GameEngine implements TurnStateContext {
 
     public void resetTurnTimer() {
         secondsRemaining = 90;
+    }
+
+    @Override
+    public int incrementFreeRoadsBuilt() {
+        freeRoadsBuilt++;
+        return freeRoadsBuilt;
+    }
+
+    @Override
+    public void resetFreeRoadsBuilt() {
+        freeRoadsBuilt = 0;
     }
 
     private boolean isInitialSetupPhase() {

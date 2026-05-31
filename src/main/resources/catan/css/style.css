@@ -269,3 +269,32 @@
     -fx-padding: 4px 8px;
     -fx-background-radius: 12px;
 }
+
+.active-tag {
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
+    -fx-font-size: 9px;
+}
+
+.player-name-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+}
+
+.vp-badge {
+    -fx-background-color: #f1e3b5;
+    -fx-padding: 2 8;
+    -fx-background-radius: 5;
+    -fx-font-size: 10px;
+}
+
+.player-stats-label {
+    -fx-text-fill: #888888;
+    -fx-font-size: 11px;
+}
+
+.log-entry {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5d5440;
+    -fx-padding: 2 0;
+}

@@ -15,68 +15,68 @@
             <Insets top="20" right="20" bottom="20" left="20"/>
         </padding>
 
-        <Label text="PERDAGANGAN" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+        <Label text="TRADE" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
 
         <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: transparent;">
             <Tab text="BANK / PORT">
                 <VBox spacing="15" alignment="CENTER" style="-fx-padding: 15;">
                     <HBox spacing="20" alignment="CENTER">
                         <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #ffeaa7; -fx-padding: 10; -fx-background-radius: 5;">
-                            <Label text="SAYA BERIKAN" style="-fx-font-weight: bold;"/>
-                            <ComboBox fx:id="giveResourceCombo" promptText="Pilih Resource"/>
+                            <Label text="I GIVE" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="giveResourceCombo" promptText="Select Resource"/>
                             <Spinner fx:id="giveAmountSpinner" prefWidth="80"/>
                         </VBox>
 
                         <Label text="➡️" style="-fx-font-size: 24px;"/>
 
                         <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #dff9fb; -fx-padding: 10; -fx-background-radius: 5;">
-                            <Label text="SAYA DAPATKAN" style="-fx-font-weight: bold;"/>
-                            <ComboBox fx:id="getResourceCombo" promptText="Pilih Resource"/>
+                            <Label text="I GET" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="getResourceCombo" promptText="Select Resource"/>
                             <Spinner fx:id="getAmountSpinner" prefWidth="80"/>
                         </VBox>
                     </HBox>
-                    <Label fx:id="tradeRatioLabel" text="Rasio saat ini: 4:1 (Bank)" style="-fx-font-size: 11px; -fx-text-fill: #888;"/>
+                    <Label fx:id="tradeRatioLabel" text="Current ratio: 4:1 (Bank)" style="-fx-font-size: 11px; -fx-text-fill: #888;"/>
                 </VBox>
             </Tab>
 
-            <Tab text="ANTAR PEMAIN">
+            <Tab text="PLAYER TO PLAYER">
                 <VBox spacing="12" alignment="CENTER" style="-fx-padding: 15;">
                     <VBox spacing="4" alignment="CENTER_LEFT"
                           style="-fx-background-color: #ffffff; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #ddd4c4; -fx-border-radius: 6;">
-                        <Label fx:id="activePlayerLabel" text="Pemain aktif: -" style="-fx-font-weight: bold;"/>
-                        <Label fx:id="responderLabel" text="Pilih target transaksi." style="-fx-font-size: 12px; -fx-text-fill: #5d5440;"/>
-                        <Label fx:id="pendingOfferLabel" text="Belum ada penawaran." wrapText="true"
+                        <Label fx:id="activePlayerLabel" text="Active player: -" style="-fx-font-weight: bold;"/>
+                        <Label fx:id="responderLabel" text="Select trade target." style="-fx-font-size: 12px; -fx-text-fill: #5d5440;"/>
+                        <Label fx:id="pendingOfferLabel" text="No offers yet." wrapText="true"
                                style="-fx-font-size: 12px; -fx-text-fill: #333;"/>
-                        <Label fx:id="targetResourceLabel" text="Resource target: -" wrapText="true"
+                        <Label fx:id="targetResourceLabel" text="Target resource: -" wrapText="true"
                                style="-fx-font-size: 12px; -fx-text-fill: #333;"/>
                     </VBox>
 
                     <HBox spacing="18" alignment="CENTER">
                         <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #ffeaa7; -fx-padding: 10; -fx-background-radius: 5;">
-                            <Label text="PEMAIN INI BERIKAN" style="-fx-font-weight: bold;"/>
-                            <ComboBox fx:id="playerGiveResourceCombo" promptText="Pilih Resource"/>
+                            <Label text="THIS PLAYER GIVES" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="playerGiveResourceCombo" promptText="Select Resource"/>
                             <Spinner fx:id="playerGiveAmountSpinner" prefWidth="80"/>
                         </VBox>
 
-                        <Label text="DITUKAR" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
+                        <Label text="FOR" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5d5440;"/>
 
                         <VBox spacing="5" alignment="CENTER" style="-fx-background-color: #dff9fb; -fx-padding: 10; -fx-background-radius: 5;">
-                            <Label text="PEMAIN INI MINTA" style="-fx-font-weight: bold;"/>
-                            <ComboBox fx:id="playerGetResourceCombo" promptText="Pilih Resource"/>
+                            <Label text="THIS PLAYER WANTS" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="playerGetResourceCombo" promptText="Select Resource"/>
                             <Spinner fx:id="playerGetAmountSpinner" prefWidth="80"/>
                         </VBox>
                     </HBox>
 
                     <VBox spacing="5" alignment="CENTER">
-                        <Label text="TARGET AWAL" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
-                        <ComboBox fx:id="targetPlayerCombo" promptText="Pemain yang punya resource diminta" prefWidth="260"/>
+                        <Label text="INITIAL TARGET" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="targetPlayerCombo" promptText="Player with requested resource" prefWidth="260"/>
                     </VBox>
 
-                    <Label fx:id="playerTradeStatusLabel" text="Trade antar pemain hanya tersedia setelah lempar dadu."
+                    <Label fx:id="playerTradeStatusLabel" text="Player trading is only available after rolling the dice."
                            wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #888;"/>
 
                     <HBox spacing="10" alignment="CENTER">
-                        <Button fx:id="startPlayerTradeButton" text="KIRIM PENAWARAN" onAction="#handleStartPlayerTrade"
+                        <Button fx:id="startPlayerTradeButton" text="SEND OFFER" onAction="#handleStartPlayerTrade"
                                 style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
                         <Button fx:id="acceptOfferButton" text="ACCEPT" onAction="#handleAcceptOffer"
                                 style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
@@ -90,9 +90,9 @@
         </TabPane>
 
         <HBox spacing="15" alignment="CENTER">
-            <Button text="BATAL" onAction="#handleCancel"
-                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold;"/>
-            <Button text="LAKUKAN PERTUKARAN" onAction="#handleTrade"
+            <Button text="CANCEL" onAction="#handleCancel"
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="CONFIRM TRADE" onAction="#handleTrade"
                     style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
         </HBox>
     </VBox>
