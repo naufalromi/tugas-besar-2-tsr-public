@@ -6,7 +6,7 @@ import catan.api.Bank;
 import catan.api.Player;
 import catan.model.graph.Board;
 import catan.model.graph.Node;
-import catan.model.graph.TileComponent;
+import catan.model.graph.Tile;
 import catan.model.value.DiceRoll;
 
 public class ResourceProductionService {
@@ -19,12 +19,12 @@ public class ResourceProductionService {
         this.players=players;
     }
     public void distributeResources(DiceRoll roll){
-        List<TileComponent> tiles=board.getTilesByDiceNumber(roll.getTotal());
-        for (TileComponent tile : tiles) {
+        List<Tile> tiles=board.getTilesByDiceNumber(roll.getTotal());
+        for (Tile tile : tiles) {
             distributeFromTile(tile);
         }    
     }
-    public void distributeFromTile(TileComponent tile){
+    public void distributeFromTile(Tile tile){
         for (Player player: players) {
             for (Node node : tile.getCornerNodes()){
                 if (node.hasBuilding() && node.getBuilding().getOwner()==player) {
