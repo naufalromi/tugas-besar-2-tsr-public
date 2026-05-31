@@ -22,20 +22,22 @@ public class BuildService {
         this.state=state;
         this.bankService = new BankService(state.getBank());
     }
-    private boolean isEdgeConnected(Edge edge,Player player){
-        boolean connectedNode1= (edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner()==player);
-        boolean connectedNode2= (edge.getEndNode().hasBuilding() && edge.getStartNode().getBuilding().getOwner()==player);
-        boolean connectedEdge2= false;
-        boolean connectedEdge1= false;
+    private boolean isEdgeConnected(Edge edge, Player player) {
+        boolean connectedNode1 = (edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner() == player);
+        boolean connectedNode2 = (edge.getStartNode().hasBuilding() && edge.getStartNode().getBuilding().getOwner() == player);
+
+        boolean connectedEdge2 = false;
+        boolean connectedEdge1 = false;
+
         for (Edge e : edge.getEndNode().getAdjacentEdges()) {
-            if (e!=edge && e.hasPipe() && e.getPipe().getOwner()==player) {
-                connectedEdge1=true;
+            if (e != edge && e.hasPipe() && e.getPipe().getOwner() == player) {
+                connectedEdge1 = true;
                 break;
             }
         }
         for (Edge e : edge.getStartNode().getAdjacentEdges()) {
-            if (e!=edge && e.hasPipe() && e.getPipe().getOwner()==player) {
-                connectedEdge2=true;
+            if (e != edge && e.hasPipe() && e.getPipe().getOwner() == player) {
+                connectedEdge2 = true;
                 break;
             }
         }
@@ -108,6 +110,9 @@ public class BuildService {
     }
     public Laboratorium upgradeToLaboratory(Node node){
         Player player=state.getCurrentPlayer();
+        if (!node.hasBuilding()){
+            throw new IllegalArgumentException("there's no watch post in this node!");
+        }
         if (node.getBuilding().getOwner()!=player) {
             throw new IllegalArgumentException("this node has someone else's watch tower");
         }
@@ -122,8 +127,10 @@ public class BuildService {
         }
         bankService.discardResource(player, ResourceType.BIJIH, 3);
         bankService.discardResource(player, ResourceType.GANDUM, 2);
-        Laboratorium building=new Laboratorium(player,node);
+        node.removeBuilding();
+        Laboratorium building = new Laboratorium(player,node);
         node.placeBuilding(building);
+        player.addVictoryPoint();
         return building;
     }
 }

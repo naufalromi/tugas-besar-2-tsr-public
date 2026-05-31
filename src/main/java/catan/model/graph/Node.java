@@ -83,4 +83,9 @@ public class Node {
         return null;
     }
 
+
+
+    public void removeBuilding() {
+        this.building = null;
+    }
 }

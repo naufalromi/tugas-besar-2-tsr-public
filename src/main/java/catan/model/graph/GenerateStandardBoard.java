@@ -19,12 +19,10 @@ public class GenerateStandardBoard implements MapGeneratorPlugin {
 
     // Explicit coordinates for the sea ring surrounding the standard board
     private static final int[][] SEA_COORDINATES = {
-            {5, 0}, {5, 1}, {5, 2},
-            {4, 3}, {3, 3}, {2, 4},
-            {1, 3}, {0, 3}, {-1, 2},
-            {-1, 1}, {-1, 0}, {-1, -1},
-            {0, -1}, {1, -2}, {2, -2},
-            {3, -2}, {4, -1}, {5, -1}
+            {-1, 0}, {-1, 1}, {-1, 2}, {-1, 3},
+            {0, 4}, {1, 4}, {2, 5}, {3, 4}, {4, 4},
+            {5, 3}, {5, 2}, {5, 1}, {5, 0},
+            {4, 0}, {3, -1}, {2, -1}, {1, -1}, {0, 0}
     };
 
     @Override
