@@ -6,6 +6,9 @@ import catan.model.value.ResourceType;
 import catan.model.state.GameStateImpl;
 import catan.engine.GameEngine;
 import catan.engine.observer.GameStateObserver;
+import catan.util.GameSnap;
+import catan.util.JsonSaveStorage;
+import catan.util.SaveLoadManager;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -15,6 +18,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class BottomBarController implements GameStateObserver {
 
@@ -108,7 +116,22 @@ public class BottomBarController implements GameStateObserver {
     }
 
     @FXML private void handleSave() {
-        if (mainController != null) mainController.save();
+        if (gameEngine == null || gameEngine.getGameState() == null) {
+            System.err.println("Cannot save: engine or game state missing.");
+            return;
+        }
+
+        GameStateImpl state = gameEngine.getGameState();
+        GameSnap snap = state.createSnapshot();
+        try {
+            Files.createDirectories(Paths.get("saves"));
+            Path savePath = Paths.get("saves", "game_" + System.currentTimeMillis() + ".json");
+            SaveLoadManager manager = new SaveLoadManager(new JsonSaveStorage());
+            manager.save(snap, savePath);
+            System.out.println("Game saved successfully to " + savePath.getFileName());
+        } catch (IOException e) {
+            System.err.println("Failed to save game: " + e.getMessage());
+        }
     }
 
     @FXML

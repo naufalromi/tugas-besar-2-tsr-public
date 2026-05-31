@@ -8,6 +8,7 @@
       spacing="15"
       styleClass="bottom-bar">
 
+    <!-- Top: resource bar and timer -->
     <HBox spacing="20" alignment="CENTER_LEFT">
         <HBox fx:id="resourceBar"
               spacing="15"
@@ -23,46 +24,33 @@
         </VBox>
     </HBox>
 
-    <Separator/> <HBox spacing="10" alignment="CENTER">
+    <Separator />
 
-        <Label text="TIME REMAINING"
-               styleClass="timer-caption"/>
-    </VBox>
-
+    <!-- Main action row: left, center and right groups -->
     <HBox spacing="10" alignment="CENTER">
-<!--        <Button text="DEBUG WIN"-->
-<!--                styleClass="button-dev"-->
-<!--                onAction="#handleDebugWin"/>-->
 
-        <Button text="SET DICE"
-                styleClass="button-dev"
-                onAction="#handleSetDice"/>
+        <!-- Left group: utility actions -->
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button text="BUILDING COSTS" styleClass="button-info" onAction="#handleShowBuildingCosts"/>
+            <Button text="LOAD PLUGIN" styleClass="button-dev" onAction="#handleLoadPlugin"/>
+        </HBox>
 
-        <Button text="SAVE"
-                styleClass="button-action"
-                onAction="#handleSave"/>
+        <!-- Center group: primary game actions -->
+        <HBox spacing="10" alignment="CENTER">
+            <Button text="SET DICE" styleClass="button-dev" onAction="#handleSetDice"/>
+            <Button text="SAVE" styleClass="button-action" onAction="#handleSave"/>
+            <Button text="ROLL DICE" onAction="#handleRollDice"/>
+            <Button text="END TURN" styleClass="button-end-turn" onAction="#handleEndTurn"/>
+        </HBox>
 
-        <Button text="ROLL DICE"
-                onAction="#handleRollDice"/>
+        <Region HBox.hgrow="ALWAYS" />
 
-        <Button text="END TURN"
-                styleClass="button-end-turn"
-                onAction="#handleEndTurn"/>
-    <HBox spacing="10" alignment="CENTER_LEFT">
-        <Button text="BUILDING COSTS" styleClass="button-info" onAction="#handleShowBuildingCosts"/>
-        <Button text="LOAD PLUGIN" styleClass="button-dev" onAction="#handleLoadPlugin"/>
-        <Button text="SET DICE" styleClass="button-dev" onAction="#handleSetDice"/>
+        <!-- Right group: trading and cards -->
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="TRADE" styleClass="button-action" onAction="#handleTradeMenu"/>
+            <Button text="DEV CARDS" styleClass="button-action" onAction="#handleDevCards"/>
+        </HBox>
+
     </HBox>
-
-    <Region HBox.hgrow="ALWAYS" />
-
-    <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button text="TRADE" styleClass="button-action" onAction="#handleTradeMenu"/>
-        <Button text="DEV CARDS" styleClass="button-action" onAction="#handleDevCards"/>
-        <Button text="ROLL DICE" onAction="#handleRollDice"/>
-        <Button text="END TURN" styleClass="button-end-turn" onAction="#handleEndTurn"/>
-    </HBox>
-
-</HBox>
 
 </VBox>

@@ -1,12 +1,17 @@
 package catan.engine;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import catan.api.ExperimentCard;
 import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
-import catan.engine.state.TurnStateContext;
-import catan.engine.state.TurnStateFactory;
 import catan.dialog.BuildConfirmController;
 import catan.dialog.DialogController;
+import catan.engine.observer.GameStateObserver;
+import catan.engine.state.TurnStateContext;
+import catan.engine.state.TurnStateFactory;
 import catan.model.card.DeckFactory;
 import catan.model.card.MonopolyCard;
 import catan.model.graph.Edge;
@@ -18,7 +23,6 @@ import catan.model.value.DiceRoll;
 import catan.model.value.ResourceType;
 import catan.model.value.TradeOffer;
 import catan.model.value.TurnPhase;
-import catan.engine.observer.GameStateObserver;
 import catan.service.BuildService;
 import catan.service.CardService;
 import catan.service.DiceService;
@@ -30,10 +34,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.control.ChoiceDialog;
 import javafx.util.Duration;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class GameEngine implements TurnStateContext {
     private final GameView view;
@@ -157,6 +157,18 @@ public class GameEngine implements TurnStateContext {
                 && !isInitialSetupPhase()
                 && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
                 && !isRoadBuildingPhase());
+    }
+
+    /**
+     * Set remaining turn time in milliseconds and update the view.
+     */
+    public void setRemainingTurnTimeMs(long remainingMs) {
+        if (remainingMs <= 0) {
+            this.secondsRemaining = 90;
+        } else {
+            this.secondsRemaining = (int) Math.max(1L, (remainingMs + 999L) / 1000L);
+        }
+        view.updateTimerLabel(this.secondsRemaining);
     }
 
     public void handleRollDice() {

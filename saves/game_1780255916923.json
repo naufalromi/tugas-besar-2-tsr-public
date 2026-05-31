@@ -8,125 +8,125 @@
     },
     "time": {
       "hour": 2,
-      "minute": 7,
-      "second": 0,
-      "nano": 892464900
+      "minute": 31,
+      "second": 56,
+      "nano": 906650100
     }
   },
   "mapConfig": [
     {
       "col": 1,
       "row": 0,
-      "terrainType": "BUKIT",
-      "tokenValue": 4
-    },
-    {
-      "col": 2,
-      "row": 0,
-      "terrainType": "KEBUN_PISANG",
-      "tokenValue": 11
-    },
-    {
-      "col": 3,
-      "row": 0,
-      "terrainType": "GUNUNG",
-      "tokenValue": 6
-    },
-    {
-      "col": 0,
-      "row": 1,
-      "terrainType": "HUTAN",
-      "tokenValue": 6
-    },
-    {
-      "col": 1,
-      "row": 1,
-      "terrainType": "KEBUN_PISANG",
-      "tokenValue": 5
-    },
-    {
-      "col": 2,
-      "row": 1,
       "terrainType": "LADANG",
       "tokenValue": 9
     },
     {
-      "col": 3,
-      "row": 1,
-      "terrainType": "LADANG",
+      "col": 2,
+      "row": 0,
+      "terrainType": "GUNUNG",
       "tokenValue": 3
+    },
+    {
+      "col": 3,
+      "row": 0,
+      "terrainType": "GUNUNG",
+      "tokenValue": 8
     },
     {
       "col": 0,
-      "row": 2,
-      "terrainType": "HUTAN",
-      "tokenValue": 3
+      "row": 1,
+      "terrainType": "LADANG",
+      "tokenValue": 4
     },
     {
       "col": 1,
-      "row": 2,
+      "row": 1,
       "terrainType": "HUTAN",
       "tokenValue": 4
     },
     {
       "col": 2,
-      "row": 2,
-      "terrainType": "GUNUNG",
-      "tokenValue": 10
+      "row": 1,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 3
     },
     {
       "col": 3,
-      "row": 2,
-      "terrainType": "HUTAN",
-      "tokenValue": 8
-    },
-    {
-      "col": 4,
-      "row": 2,
-      "terrainType": "LADANG",
-      "tokenValue": 11
+      "row": 1,
+      "terrainType": "BUKIT",
+      "tokenValue": 12
     },
     {
       "col": 0,
-      "row": 3,
-      "terrainType": "LADANG",
-      "tokenValue": 8
+      "row": 2,
+      "terrainType": "BUKIT",
+      "tokenValue": 5
     },
     {
       "col": 1,
-      "row": 3,
+      "row": 2,
       "terrainType": "GURUN",
       "tokenValue": 0
     },
     {
       "col": 2,
+      "row": 2,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 9
+    },
+    {
+      "col": 3,
+      "row": 2,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 10
+    },
+    {
+      "col": 4,
+      "row": 2,
+      "terrainType": "KEBUN_PISANG",
+      "tokenValue": 11
+    },
+    {
+      "col": 0,
       "row": 3,
       "terrainType": "BUKIT",
-      "tokenValue": 10
+      "tokenValue": 11
+    },
+    {
+      "col": 1,
+      "row": 3,
+      "terrainType": "HUTAN",
+      "tokenValue": 2
+    },
+    {
+      "col": 2,
+      "row": 3,
+      "terrainType": "LADANG",
+      "tokenValue": 8
     },
     {
       "col": 3,
       "row": 3,
       "terrainType": "GUNUNG",
-      "tokenValue": 9
+      "tokenValue": 5
     },
     {
       "col": 1,
       "row": 4,
-      "terrainType": "KEBUN_PISANG",
-      "tokenValue": 5
+      "terrainType": "HUTAN",
+      "tokenValue": 6
     },
     {
       "col": 2,
       "row": 4,
-      "terrainType": "KEBUN_PISANG",
-      "tokenValue": 2
+      "terrainType": "HUTAN",
+      "tokenValue": 10
     },
     {
       "col": 3,
       "row": 4,
-      "terrainType": "BUKIT",
-      "tokenValue": 12
+      "terrainType": "LADANG",
+      "tokenValue": 6
     },
     {
       "col": 0,
@@ -239,59 +239,59 @@
   ],
   "harbors": [
     {
-      "resourceType": "KAYU",
-      "ratio": 2,
-      "tileCol": -1,
-      "tileRow": 3
-    },
-    {
-      "resourceType": "GANDUM",
-      "ratio": 2,
-      "tileCol": 4,
-      "tileRow": 4
-    },
-    {
       "ratio": 3,
-      "tileCol": 0,
-      "tileRow": 4
-    },
-    {
-      "ratio": 3,
-      "tileCol": -1,
-      "tileRow": 1
-    },
-    {
-      "resourceType": "BATUBATA",
-      "ratio": 2,
-      "tileCol": 3,
-      "tileRow": -1
+      "tileCol": 2,
+      "tileRow": 5
     },
     {
       "resourceType": "BANANA",
       "ratio": 2,
+      "tileCol": 0,
+      "tileRow": 4
+    },
+    {
+      "resourceType": "KAYU",
+      "ratio": 2,
       "tileCol": 4,
-      "tileRow": 3
+      "tileRow": 4
+    },
+    {
+      "resourceType": "BATUBATA",
+      "ratio": 2,
+      "tileCol": -1,
+      "tileRow": 2
+    },
+    {
+      "ratio": 3,
+      "tileCol": 3,
+      "tileRow": -1
     },
     {
       "resourceType": "BIJIH",
       "ratio": 2,
-      "tileCol": 3,
-      "tileRow": 5
+      "tileCol": 2,
+      "tileRow": -1
     },
     {
       "ratio": 3,
-      "tileCol": 1,
+      "tileCol": 0,
       "tileRow": 5
     },
     {
       "ratio": 3,
       "tileCol": 0,
-      "tileRow": 0
+      "tileRow": -1
+    },
+    {
+      "resourceType": "GANDUM",
+      "ratio": 2,
+      "tileCol": 5,
+      "tileRow": 2
     }
   ],
   "robberPosition": {
-    "col": 1,
-    "row": 2
+    "col": 0,
+    "row": 3
   },
   "players": [
     {
@@ -299,24 +299,22 @@
       "color": "#d72638",
       "victoryPoints": 2,
       "resources": {
-        "KAYU": 3,
-        "BIJIH": 1,
-        "GANDUM": 1,
+        "KAYU": 0,
+        "BIJIH": 0,
+        "GANDUM": 0,
         "BATUBATA": 0,
-        "BANANA": 2
+        "BANANA": 0
       },
-      "developmentCardsCount": 1,
-      "specialCards": [
-        "catan.model.card.MonopolyCard"
-      ],
+      "developmentCardsCount": 0,
+      "specialCards": [],
       "settlementNodeIds": [
-        20,
-        33
+        32,
+        42
       ],
       "cityNodeIds": [],
       "roadEdgeIds": [
-        "20-21",
-        "24-33"
+        "31-32",
+        "41-42"
       ]
     },
     {
@@ -326,20 +324,20 @@
       "resources": {
         "KAYU": 1,
         "BIJIH": 0,
-        "GANDUM": 2,
+        "GANDUM": 0,
         "BATUBATA": 0,
         "BANANA": 0
       },
       "developmentCardsCount": 0,
       "specialCards": [],
       "settlementNodeIds": [
-        38,
-        44
+        19,
+        12
       ],
       "cityNodeIds": [],
       "roadEdgeIds": [
-        "30-38",
-        "41-44"
+        "7-12",
+        "18-19"
       ]
     },
     {
@@ -347,60 +345,61 @@
       "color": "#7b2cbf",
       "victoryPoints": 2,
       "resources": {
-        "KAYU": 1,
+        "KAYU": 0,
         "BIJIH": 0,
         "GANDUM": 0,
-        "BATUBATA": 1,
-        "BANANA": 1
+        "BATUBATA": 0,
+        "BANANA": 0
       },
       "developmentCardsCount": 0,
       "specialCards": [],
       "settlementNodeIds": [
-        14,
-        1
+        43,
+        45
       ],
       "cityNodeIds": [],
       "roadEdgeIds": [
-        "1-8",
-        "14-19"
+        "43-44",
+        "45-46"
       ]
     }
   ],
-  "currentPlayerIndex": 0,
+  "currentPlayerIndex": 2,
   "turnPhase": "MAIN_PHASE",
-  "remainingTurnTimeMs": 63000,
-  "initialSetupTurnsCompleted": 0,
+  "remainingTurnTimeMs": 0,
+  "initialSetupTurnsCompleted": 6,
   "bankResources": {
-    "KAYU": 14,
-    "BIJIH": 18,
-    "GANDUM": 16,
-    "BATUBATA": 18,
-    "BANANA": 16
+    "KAYU": 18,
+    "BIJIH": 19,
+    "GANDUM": 19,
+    "BATUBATA": 19,
+    "BANANA": 19
   },
-  "remainingDeckCards": 23,
+  "remainingDeckCards": 24,
   "remainingDeckCardClassNames": [
+    "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.VictoryPointCard",
     "catan.model.card.MonopolyCard",
     "catan.model.card.KnightCard",
     "catan.model.card.KnightCard",
     "catan.model.card.RoadBuildingCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.MonopolyCard",
     "catan.model.card.VictoryPointCard",
     "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
+    "catan.model.card.KnightCard",
     "catan.model.card.VictoryPointCard",
-    "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
     "catan.model.card.KnightCard",
     "catan.model.card.RoadBuildingCard",
     "catan.model.card.KnightCard",
     "catan.model.card.VictoryPointCard",
     "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
     "catan.model.card.VictoryPointCard",
-    "catan.model.card.VictoryPointCard",
-    "catan.model.card.KnightCard",
-    "catan.model.card.KnightCard",
     "catan.model.card.KnightCard"
   ]
 }

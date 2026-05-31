@@ -47,6 +47,19 @@ public class MainGameController {
     @FXML private AnchorPane overlayLayer;
 
     private GameEngine gameEngine;
+    // Restored fields required by legacy controller logic
+    private GameStateImpl gameState;
+    private CardService cardService;
+    private BuildService buildService;
+    private VictoryService victoryService;
+    private ResourceProductionService resourceProductionService;
+    private final DiceService diceService = new DiceService();
+    private final RobberService robberService = new RobberService();
+    private final TradeService tradeService = new TradeService();
+    private int secondsRemaining = 90;
+    private Timeline timeline;
+    private boolean initialSetupWatchPostBuilt;
+    private long gameStartTime;
 
     @FXML
     public void initialize() {
@@ -79,28 +92,17 @@ public class MainGameController {
         if (loadedGameState.getAllPlayers().isEmpty()) {
             throw new IllegalArgumentException("Loaded GameState must have at least one player");
         }
-
-        gameState = loadedGameState;
-        // if (bottomBarController != null) bottomBarController.setGameState(gameState);
-        cardService = new CardService(gameState.getDeck(),gameState);
-        buildService = new BuildService(gameState);
-        victoryService = new VictoryService(cardService);
-        resourceProductionService = new ResourceProductionService(
-                gameState.getBoard(),
-                gameState.getBank(),
-                gameState.getAllPlayers()
-        );
-
+        // Delegate game state to the engine so engine-side state and observers are consistent
+        gameEngine.setGameState(loadedGameState);
+        // Restore remaining time on engine if provided
         if (snapshot != null && snapshot.remainingTurnTimeMs > 0) {
-            secondsRemaining = (int) Math.max(1L, (snapshot.remainingTurnTimeMs + 999L) / 1000L);
-        } else {
-            secondsRemaining = 90;
+            gameEngine.setRemainingTurnTimeMs(snapshot.remainingTurnTimeMs);
         }
-        initialSetupWatchPostBuilt = false;
+
+        // keep local reference in controller for UI operations
+        this.gameState = gameEngine.getGameState();
         updateAllUI();
-        bottomBarController.updateTimerLabel(secondsRemaining);
         log("Game dimuat! Giliran " + gameState.getCurrentPlayer().getName());
-        setupTimer();
     }
 
     private void closeDialog() {
@@ -188,6 +190,47 @@ public class MainGameController {
     private String describeRoll(DiceRoll roll) {
         return roll.getFirstDie() + " + " + roll.getSecondDie()
                 + " = " + (roll.getFirstDie() + roll.getSecondDie());
+    }
+
+    public void log(String message) {
+        if (sidebarController != null) sidebarController.log(message);
+    }
+
+    public void updateAllUI() {
+        if (gameState == null) return;
+        if (boardController != null) boardController.renderBoard(gameState.getBoard());
+        if (sidebarController != null) sidebarController.refreshSidebar(gameState.getAllPlayers(), gameState.getCurrentPlayerIndex());
+        if (bottomBarController != null) bottomBarController.updateResourceBar(gameState.getCurrentPlayer());
+        updateBottomBarVisibility();
+    }
+
+    private void updateBottomBarVisibility() {
+        if (bottomBar == null || gameState == null) return;
+        boolean shouldShow = !isInitialSetupPhase()
+                && gameState.getTurnPhase() != TurnPhase.MOVING_ROBBER
+                && !isRoadBuildingPhase();
+        bottomBar.setVisible(shouldShow);
+        bottomBar.setManaged(shouldShow);
+    }
+
+    private void setupTimer() {
+        if (timeline != null) {
+            timeline.stop();
+        }
+        timeline = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), e -> {
+            if (isInitialSetupPhase() || isRoadBuildingPhase()) return;
+            secondsRemaining--;
+            if (bottomBarController != null) bottomBarController.updateTimerLabel(secondsRemaining);
+            if (secondsRemaining <= 0) {
+                // best-effort: advance turn if possible via gameEngine
+                try {
+                    gameEngine.handleEndTurn();
+                } catch (Exception ignored) {
+                }
+            }
+        }));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
     }
 
     private boolean isInitialSetupPhase() {
