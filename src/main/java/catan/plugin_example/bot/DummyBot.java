@@ -3,15 +3,20 @@ package catan.plugin_example.bot;
 import catan.api.Action;
 import catan.api.Bot;
 import catan.api.GameState;
+import catan.model.action.BuildPipeAction;
 import catan.model.action.BuildWatchPostAction;
+import catan.model.action.EndInitialSetupAction;
 import catan.model.action.EndTurnAction;
 import catan.model.action.RollDiceAction;
+import catan.model.graph.Edge;
 import catan.model.graph.Node;
 import catan.model.state.PlayerImpl;
 import catan.model.value.ResourceType;
 import catan.model.value.TurnPhase;
 
 public class DummyBot extends PlayerImpl implements Bot {
+
+    private int setupTurnsCompleted = 0;
 
     public DummyBot(String name, String color) {
         super(name, color);
@@ -20,29 +25,76 @@ public class DummyBot extends PlayerImpl implements Bot {
     @Override
     public Action takeTurn(GameState state) {
         TurnPhase phase = state.getTurnPhase();
+        if (phase == TurnPhase.INITIAL_SETUP) {
+            int watchPosts = getVictoryPoint(); 
+            int pipes = getPipesCount();
 
+            if (watchPosts == setupTurnsCompleted) {
+                for (int i = 0; i < state.getBoard().getNodes().size(); i++) {
+                    Node node = state.getBoard().getNodes().get(i);
+                    if (isLegalNodePlacement(node)) { 
+                        return new BuildWatchPostAction(i);
+                    }
+                }
+            } 
+            else if (pipes == setupTurnsCompleted) {
+                for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
+                    Edge edge = state.getBoard().getEdges().get(i);
+                    if (isLegalSetupEdgePlacement(edge)) { 
+                        return new BuildPipeAction(i);
+                    }
+                }
+            }
+            else {
+                setupTurnsCompleted++;
+                return new EndInitialSetupAction();
+            }
+        }
         if (phase == TurnPhase.WAITING_FOR_DICE) {
             return new RollDiceAction();
         }
         if (phase == TurnPhase.MAIN_PHASE) {
-            
             if (hasResourcesForWatchPost()) {
                 for (int i = 0; i < state.getBoard().getNodes().size(); i++) {
                     Node node = state.getBoard().getNodes().get(i);
-                    
-                    if (!node.hasBuilding()) { 
+                    if (isLegalNodePlacement(node)) { 
                         return new BuildWatchPostAction(i);
                     }
                 }
             }
             return new EndTurnAction();
         }
+
         return new EndTurnAction();
     }
 
     /**
-     * Helper method for basic check of resources
+     * Checks if a node is empty and respects the Catan distance rule.
      */
+    private boolean isLegalNodePlacement(Node node) {
+        if (node.hasBuilding()) return false;
+        
+        for (Edge e : node.getAdjacentEdges()) {
+            Node adjacentNode = (e.getStartNode() == node) ? e.getEndNode() : e.getStartNode();
+            if (adjacentNode.hasBuilding()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Checks if an edge is empty and is directly connected to a building owned by this bot.
+     */
+    private boolean isLegalSetupEdgePlacement(Edge edge) {
+        if (edge.hasPipe()) return false;
+        
+        boolean startHasOurBuilding = edge.getStartNode().hasBuilding() && edge.getStartNode().getBuilding().getOwner() == this;
+        boolean endHasOurBuilding = edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner() == this;
+        
+        return startHasOurBuilding || endHasOurBuilding;
+    }
+
     private boolean hasResourcesForWatchPost() {
         return getResourceCount(ResourceType.KAYU) >= 1 &&
                getResourceCount(ResourceType.BATUBATA) >= 1 &&

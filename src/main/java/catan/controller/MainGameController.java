@@ -468,7 +468,8 @@ public class MainGameController {
         });
     }
 
-    private void finishInitialSetupTurn() {
+    // Refactor sorry gw ganti public butuh buat bot cik
+    public void finishInitialSetupTurn() {
         secondsRemaining = 90;
         gameState.advanceToNextPlayer();
         initialSetupWatchPostBuilt = false;
@@ -766,11 +767,14 @@ public class MainGameController {
     public catan.service.RobberService getRobberService() { return this.robberService; }
     public void executeBotTurn() {
         if (gameState.getCurrentPlayer() instanceof catan.api.Bot bot) {
+            
             javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(1));
             pause.setOnFinished(e -> {
+                
                 catan.api.Action action = bot.takeTurn(gameState);
                 action.execute(this);
-                if (!(action instanceof catan.model.action.EndTurnAction)) {
+                if (!(action instanceof catan.model.action.EndTurnAction) && 
+                    !(action instanceof catan.model.action.EndInitialSetupAction)) {
                     executeBotTurn();
                 }
             });
