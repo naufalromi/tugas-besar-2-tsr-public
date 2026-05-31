@@ -38,7 +38,7 @@ import java.util.Map;
 public class GameEngine implements TurnStateContext {
     private final GameView view;
     private final DiceService diceService = new DiceService();
-    private final MapGeneratorPlugin mapGenerator = new GenerateStandardBoard();
+    private MapGeneratorPlugin mapGenerator = new GenerateStandardBoard();
     private final RobberService robberService = new RobberService();
     private final TradeService tradeService = new TradeService();
     private final TurnStateFactory turnStateFactory = new TurnStateFactory();
@@ -65,10 +65,11 @@ public class GameEngine implements TurnStateContext {
         }
     }
 
-    public void initializeGame(List<Player> players) {
+    public void initializeGame(List<Player> players, MapGeneratorPlugin mapGeneratorOverride) {
         List<Player> startingPlayers = players == null || players.isEmpty()
                 ? createDefaultPlayers()
                 : players;
+        mapGenerator = (mapGeneratorOverride != null) ? mapGeneratorOverride : new GenerateStandardBoard();
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
         freeRoadsBuilt = 0;

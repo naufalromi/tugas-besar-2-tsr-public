@@ -1,5 +1,6 @@
 package catan.controller;
 
+import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
 import catan.dialog.DialogController;
 import catan.dialog.TurnTransitionController;
@@ -37,11 +38,10 @@ public class MainGameController {
             bottomBarController.setGameEngine(gameEngine);
         }
 
-        gameEngine.initializeGame(null);
     }
 
-    public void initializeGame(List<Player> players) {
-        gameEngine.initializeGame(players);
+    public void initializeGame(List<Player> players, MapGeneratorPlugin mapGenerator) {
+        gameEngine.initializeGame(players, mapGenerator);
     }
 
     public void setGameState(GameStateImpl loadedGameState) {
