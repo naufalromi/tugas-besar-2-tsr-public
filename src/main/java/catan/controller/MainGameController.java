@@ -74,7 +74,6 @@ public class MainGameController {
 
     public void debugSkipInitialSetup() {
         if (gameState != null) {
-            gameState.setTurnPhase(TurnPhase.WAITING_FOR_DICE);
 
             for (Player player : gameState.getAllPlayers()) {
                 player.addResource(ResourceType.KAYU, 10);
@@ -97,11 +96,6 @@ public class MainGameController {
         initialSetupWatchPostBuilt = false;
         gameStartTime = System.currentTimeMillis();
         setupGameState(players);
-        
-        boolean isDebugMode = false;
-        if (isDebugMode) {
-            debugSkipInitialSetup();
-        }
 
         updateAllUI();
         bottomBarController.updateTimerLabel(secondsRemaining);
@@ -144,11 +138,6 @@ public class MainGameController {
 
         for (Player player : players) {
             gameState.addPlayer(player);
-            player.addResource(ResourceType.KAYU, 10);
-            player.addResource(ResourceType.BATUBATA, 10);
-            player.addResource(ResourceType.GANDUM, 10);
-            player.addResource(ResourceType.BIJIH, 10);
-            player.addResource(ResourceType.BANANA, 10);
         }
 
         buildService = new BuildService(gameState);
