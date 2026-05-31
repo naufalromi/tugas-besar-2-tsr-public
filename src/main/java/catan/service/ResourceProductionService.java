@@ -11,10 +11,16 @@ import catan.model.value.DiceRoll;
 
 public class ResourceProductionService {
     private final Board board;
-    private final Bank bank;
+    private final BankService bankService;
     private final List<Player> players;
     public ResourceProductionService(Board board,Bank bank,List<Player> players){
-        this.bank=bank;
+        this(board, new BankService(bank), players);
+    }
+    public ResourceProductionService(Board board,BankService bankService,List<Player> players){
+        if (bankService == null) {
+            throw new IllegalArgumentException("Bank service cannot be null.");
+        }
+        this.bankService=bankService;
         this.board=board;
         this.players=players;
     }
@@ -28,8 +34,7 @@ public class ResourceProductionService {
         for (Player player: players) {
             for (Node node : tile.getCornerNodes()){
                 if (node.hasBuilding() && node.getBuilding().getOwner()==player) {
-                    bank.takeResource(tile.getType().getResourceType(), 1);
-                    player.addResource(tile.getType().getResourceType(), 1);
+                    bankService.receiveResource(player, tile.getType().getResourceType());
                 }
             }    
         }

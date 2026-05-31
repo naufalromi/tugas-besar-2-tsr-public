@@ -26,6 +26,10 @@ public class RobberService {
     }
 
     public void discardForSeven(GameState state, Player player){
+        if (state == null || state.getBank() == null || player == null) {
+            throw new IllegalArgumentException("GameState, bank, and player cannot be null.");
+        }
+
         int[] counts = new int[RESOURCE_TYPES.length];
         int total = 0;
         for (int i = 0; i < RESOURCE_TYPES.length; i++) {
@@ -48,9 +52,10 @@ public class RobberService {
             }
         }
 
+        BankService bankService = new BankService(state.getBank());
         for (int i = 0; i < RESOURCE_TYPES.length; i++) {
             if (discarded[i] > 0) {
-                player.removeResource(RESOURCE_TYPES[i], discarded[i]);
+                bankService.discardResource(player, RESOURCE_TYPES[i], discarded[i]);
             }
         }
     }

@@ -17,8 +17,10 @@ import catan.model.value.TurnPhase;
 
 public class BuildService {
     private final GameState state;
+    private final BankService bankService;
     public BuildService(GameState state){
-        this.state=state; 
+        this.state=state;
+        this.bankService = new BankService(state.getBank());
     }
     private boolean isEdgeConnected(Edge edge,Player player){
         boolean connectedNode1= (edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner()==player);
@@ -57,10 +59,8 @@ public class BuildService {
             if (player.getResourceCount(ResourceType.KAYU)<1 || player.getResourceCount(ResourceType.BATUBATA)<1) {
                 throw new MoneyNotInsufficient("Not enough resources to build pipe.");
             }
-            player.removeResource(ResourceType.KAYU,1);
-            player.removeResource(ResourceType.BATUBATA,1);
-            state.getBank().depositResource(ResourceType.KAYU, 1);
-            state.getBank().depositResource(ResourceType.BATUBATA, 1);
+            bankService.discardResource(player, ResourceType.KAYU);
+            bankService.discardResource(player, ResourceType.BATUBATA);
         }
         
         
@@ -90,15 +90,10 @@ public class BuildService {
             if (!isNodeConnected(node, player)) {
                 throw new IllegalArgumentException("Node need to be connected");
             }
-            player.removeResource(ResourceType.KAYU,1);
-            player.removeResource(ResourceType.BATUBATA,1);
-            player.removeResource(ResourceType.BANANA,1);
-            player.removeResource(ResourceType.GANDUM,1);
-
-            state.getBank().depositResource(ResourceType.KAYU, 1);
-            state.getBank().depositResource(ResourceType.BATUBATA, 1);
-            state.getBank().depositResource(ResourceType.BANANA, 1);
-            state.getBank().depositResource(ResourceType.GANDUM, 1);
+            bankService.discardResource(player, ResourceType.KAYU);
+            bankService.discardResource(player, ResourceType.BATUBATA);
+            bankService.discardResource(player, ResourceType.BANANA);
+            bankService.discardResource(player, ResourceType.GANDUM);
 
         }
         PosPantau building= new PosPantau(player, node);
@@ -125,10 +120,8 @@ public class BuildService {
         if (player.getResourceCount(ResourceType.BIJIH)<3 || player.getResourceCount(ResourceType.GANDUM)<2) {
             throw new MoneyNotInsufficient("Not enough resources to build Lab.");
         }
-        player.removeResource(ResourceType.BIJIH,3);
-        player.removeResource(ResourceType.GANDUM,2);
-        state.getBank().depositResource(ResourceType.BIJIH, 3);
-        state.getBank().depositResource(ResourceType.GANDUM, 2);
+        bankService.discardResource(player, ResourceType.BIJIH, 3);
+        bankService.discardResource(player, ResourceType.GANDUM, 2);
         Laboratorium building=new Laboratorium(player,node);
         node.placeBuilding(building);
         return building;

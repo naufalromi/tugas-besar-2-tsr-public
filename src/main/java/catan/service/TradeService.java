@@ -143,10 +143,9 @@ public class TradeService {
         validatePlayerHasResources(source, offeredResources, "Player does not have enough resources.");
         validateBankHasResources(bank, requestedResources);
 
-        removeResources(source, offeredResources);
-        addResourcesToBank(bank, offeredResources);
-        removeResourcesFromBank(bank, requestedResources);
-        addResources(source, requestedResources);
+        BankService bankService = new BankService(bank);
+        discardResources(bankService, source, offeredResources);
+        receiveResources(bankService, source, requestedResources);
     }
 
     private void executePlayerTrade(GameState state, TradeOffer offer) {
@@ -286,15 +285,15 @@ public class TradeService {
         }
     }
 
-    private void addResourcesToBank(Bank bank, Map<ResourceType, Integer> resources) {
+    private void discardResources(BankService bankService, Player player, Map<ResourceType, Integer> resources) {
         for (Map.Entry<ResourceType, Integer> entry : resources.entrySet()) {
-            bank.returnResource(entry.getKey(), entry.getValue());
+            bankService.discardResource(player, entry.getKey(), entry.getValue());
         }
     }
 
-    private void removeResourcesFromBank(Bank bank, Map<ResourceType, Integer> resources) {
+    private void receiveResources(BankService bankService, Player player, Map<ResourceType, Integer> resources) {
         for (Map.Entry<ResourceType, Integer> entry : resources.entrySet()) {
-            bank.takeResource(entry.getKey(), entry.getValue());
+            bankService.receiveResource(player, entry.getKey(), entry.getValue());
         }
     }
 
