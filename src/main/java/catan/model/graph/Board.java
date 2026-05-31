@@ -1,6 +1,8 @@
 package catan.model.graph;
 
+import catan.model.value.ResourceType;
 import catan.model.value.TerrainType;
+import catan.model.value.Harbor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +18,7 @@ public class Board {
     private List<Tile> tiles = new ArrayList<>();
     private List<Node> nodes = new ArrayList<>();
     private List<Edge> edges = new ArrayList<>();
+    private List<Harbor> harbors = new ArrayList<>();
     private Tile robberTile;
 
     Board(List<Tile> tiles) {
@@ -25,6 +28,7 @@ public class Board {
         this.tiles.addAll(tiles);
         initializeRobberTile();
         initializeGraph();
+        initializeHarbors();
     }
 
     private void initializeRobberTile() {
@@ -39,6 +43,36 @@ public class Board {
 
         if (robberTile == null) {
             throw new IllegalArgumentException("Board must have one Nimon tile!");
+        }
+    }
+
+    private void initializeHarbors() {
+        // Collect sea tiles
+        List<Tile> seaTiles = tiles.stream()
+                .filter(t -> t.getType() == TerrainType.LAUT)
+                .collect(Collectors.toList());
+
+        if (seaTiles.size() < 9) {
+            throw new IllegalStateException("Not enough sea tiles to place harbors (need 9)");
+        }
+
+        // Prepare harbor types: one for each resource (2:1) and four generic (3:1)
+        List<ResourceType> harborTypes = new ArrayList<>();
+        for (ResourceType rt : ResourceType.values()) {
+            harborTypes.add(rt);
+        }
+        // add four generic harbors represented by null
+        for (int i = 0; i < 4; i++) harborTypes.add(null);
+
+        // Randomize placement
+        Collections.shuffle(seaTiles);
+        Collections.shuffle(harborTypes);
+
+        // Pick first 9 sea tiles and assign harbor types
+        for (int i = 0; i < 9; i++) {
+            Tile sea = seaTiles.get(i);
+            ResourceType type = harborTypes.get(i);
+            harbors.add(new Harbor(type, sea));
         }
     }
 
@@ -82,6 +116,8 @@ public class Board {
                 tile.attachBorderEdge(edge);
             }
         }
+
+
     }
 
     private PointKey getCornerKey(Tile tile, int corner) {
@@ -111,6 +147,7 @@ public class Board {
     }
 
     public List<Tile> getTiles() { return Collections.unmodifiableList(tiles); }
+    public List<Harbor> getHarbors() { return Collections.unmodifiableList(harbors); }
     public List<Node> getNodes() { return Collections.unmodifiableList(nodes); }
     public List<Edge> getEdges() { return Collections.unmodifiableList(edges); }
     public Tile getRobberTile() { return robberTile; }

@@ -7,7 +7,7 @@ public class Harbor {
     private final int tradeRatio;
     private final Tile SeaTile;
 
-
+        
     public Harbor(ResourceType type, Tile tile) {
         this.type = type;
         this.tradeRatio = (type == null) ? 3 : 2; // 3:1 untuk generic, 2:1 untuk spesifik
