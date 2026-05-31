@@ -18,6 +18,7 @@ public class VictoryPointCard implements ExperimentCard {
 
     @Override
     public void applyEffect(GameState state, Player player) {
+        //ini anu, harusnya hanya boleh dipakai pas declare win. read spec
         if (player == null) throw new IllegalArgumentException("Pemain tidak boleh null!");
 
         int currentVp = player.getVictoryPoint();

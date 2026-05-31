@@ -19,7 +19,7 @@ public class BuildService {
     }
     public Pipa buildPipe(Edge edge){
         Player player=state.getCurrentPlayer();
-        if (state.getTurnPhase()!=TurnPhase.INITIAL_SETUP) {
+        if (state.getTurnPhase()!=TurnPhase.INITIAL_SETUP && state.getTurnPhase()!=TurnPhase.ROAD_BUILDING) {
             if (player.getResourceCount(ResourceType.KAYU)<1 || player.getResourceCount(ResourceType.BATUBATA)<1) {
              //throw error
             }
@@ -28,6 +28,9 @@ public class BuildService {
         Pipa pipe= new Pipa(player, edge);
         edge.placePipe(pipe);
         player.addPipe();
+        if (state.getTurnPhase()==TurnPhase.ROAD_BUILDING) {
+            state.setTurnPhase(TurnPhase.MAIN_PHASE);
+        }
         return pipe;
     }
     public boolean canBuildOnNode(Node node){
