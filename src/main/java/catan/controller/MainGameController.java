@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MainGameController {
+
     @FXML private BoardController boardController;
     @FXML private SidebarController sidebarController;
     @FXML private BottomBarController bottomBarController;
@@ -55,10 +56,10 @@ public class MainGameController {
     private final TradeService tradeService = new TradeService();
     private BuildService buildService;
     private ResourceProductionService resourceProductionService;
-
     private int secondsRemaining = 90;
     private Timeline timeline;
     private boolean initialSetupWatchPostBuilt;
+    private long gameStartTime;
 
     @FXML
     public void initialize() {
@@ -92,6 +93,7 @@ public class MainGameController {
         }
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
+        gameStartTime = System.currentTimeMillis();
         setupGameState(players);
         
         boolean isDebugMode = true;
@@ -226,6 +228,36 @@ public class MainGameController {
         log("Giliran berpindah ke " + nextPlayer.getName());
         showTurnTransition(nextPlayer);
     }
+
+    /*************
+    * DEBUG METHOD
+    * *************/
+//    public void debugTriggerWin() {
+//        if (timeline != null) {
+//            timeline.stop();
+//        }
+//
+//        gameState.setTurnPhase(TurnPhase.GAME_OVER);
+//        updateAllUI();
+//
+//        catan.service.VictoryService victoryService = new catan.service.VictoryService(gameState.getAllPlayers());
+//        Player winner = victoryService.findWinner();
+//
+//        if (winner == null || winner.getVictoryPoint() == 0) {
+//            winner = gameState.getCurrentPlayer();
+//        }
+//
+//        long elapsedMillis = System.currentTimeMillis() - gameStartTime;
+//        long hours = (elapsedMillis / (1000 * 60 * 60)) % 24;
+//        long minutes = (elapsedMillis / (1000 * 60)) % 60;
+//        long seconds = (elapsedMillis / 1000) % 60;
+//        String playTimeString = String.format("%02d:%02d:%02d", hours, minutes, seconds);
+//
+//        DialogController controller = showDialog("Result.fxml");
+//        if (controller instanceof ResultController resultController) {
+//            resultController.setupResult(gameState, winner, playTimeString);
+//        }
+//    }
 
     private void showTurnTransition(Player nextPlayer) {
         DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");

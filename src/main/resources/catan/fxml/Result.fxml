@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.shape.Line?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="catan.controller.ResultController"
+           style="-fx-background-color: #F6F6F6; -fx-padding: 40;">
+
+    <BorderPane style="-fx-background-color: white; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 5);" maxWidth="800" maxHeight="900">
+
+        <center>
+            <VBox alignment="TOP_CENTER" spacing="35">
+                <padding>
+                    <Insets top="50" right="60" bottom="30" left="60"/>
+                </padding>
+
+                <Label fx:id="winnerTextLabel" text="[WINNER_NAME] has founded the Banana Republic!" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #7C6027;"/>
+
+                <Separator style="-fx-opacity: 0.3;"/>
+
+                <VBox style="-fx-background-color: #F4F4F4; -fx-background-radius: 4;" alignment="CENTER" maxWidth="400" minHeight="120" spacing="10">
+                    <Label text="TOTAL PLAYTIME" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #555555; -fx-letter-spacing: 1px;"/>
+
+                    <Label fx:id="playtimeLabel" text="00:00:00" style="-fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: #1A1A1A; -fx-font-family: 'Monospaced';"/>
+                </VBox>
+
+                <VBox spacing="15" maxWidth="650">
+                    <Label text="FINAL POINT BREAKDOWN" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+
+                    <VBox style="-fx-border-color: #EEEEEE; -fx-border-width: 1; -fx-background-radius: 4; -fx-border-radius: 4;">
+
+                        <HBox style="-fx-background-color: #E6E6E6;" alignment="CENTER_LEFT" minHeight="50">
+                            <padding><Insets left="20" right="20"/></padding>
+                            <Label text="PLAYER" prefWidth="140" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                            <Label text="POS&#10;PANTAU" alignment="CENTER" prefWidth="90" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;" textAlignment="CENTER"/>
+                            <Label text="LABORATORIUM" alignment="CENTER" prefWidth="110" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                            <Label text="KARTU&#10;SPESIAL" alignment="CENTER" prefWidth="90" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;" textAlignment="CENTER"/>
+                            <Label text="POIN&#10;RAHASIA" alignment="CENTER" prefWidth="90" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;" textAlignment="CENTER"/>
+                            <Label text="TOTAL" alignment="CENTER_RIGHT" prefWidth="80" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                        </HBox>
+
+                        <VBox fx:id="playerTableContainer" />
+
+                    </VBox>
+
+                    <Label text="Pos Pantau: 1 VP | Laboratorium: 2 VP | Kartu Spesial: 2 VP | Poin Rahasia: 1 VP"
+                           maxWidth="Infinity" alignment="CENTER_RIGHT"
+                           style="-fx-font-size: 10px; -fx-text-fill: #888888; -fx-font-family: 'Monospaced';"/>
+                </VBox>
+
+            </VBox>
+        </center>
+
+        <bottom>
+            <HBox spacing="15" alignment="CENTER" style="-fx-background-color: #FAFAFA; -fx-padding: 30; -fx-border-color: #EEEEEE; -fx-border-width: 1 0 0 0;">
+                <Button fx:id="viewBoardButton" onAction="#handleViewBoard" text="VIEW FINAL BOARD"
+                        style="-fx-background-color: white; -fx-border-color: #E0E0E0; -fx-text-fill: #444444; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 15 30; -fx-background-radius: 3; -fx-border-radius: 3; -fx-cursor: hand;"/>
+
+                <Button fx:id="mainMenuButton" onAction="#handleMainMenu" text="MAIN MENU"
+                        style="-fx-background-color: #6A5634; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 15 40; -fx-background-radius: 3; -fx-cursor: hand;"/>
+            </HBox>
+        </bottom>
+
+    </BorderPane>
+</StackPane>

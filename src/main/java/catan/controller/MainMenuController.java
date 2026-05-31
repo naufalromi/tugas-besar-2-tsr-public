@@ -25,7 +25,6 @@ public class MainMenuController {
 
         if (selectedfile != null) {
             System.out.println("Success to select file: " + selectedfile.getName());
-            // TODO: Load GameState from the selected save file and inject it into MainGameController.
             SceneManager.getInstance().switchScene("Game.fxml");
         } else {
             System.out.println("Failed to select file");

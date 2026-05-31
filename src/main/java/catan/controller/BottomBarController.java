@@ -1,20 +1,20 @@
 package catan.controller;
 
 import catan.api.Player;
-import catan.dialog.PluginController;
 import catan.model.value.ResourceType;
+import catan.dialog.PluginController;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
-import javafx.scene.Node;
-import catan.model.state.GameStateImpl;
 
 public class BottomBarController {
-    
+
     @FXML private HBox resourceBar;
     @FXML private Label timerLabel;
 
@@ -73,8 +73,6 @@ public class BottomBarController {
         return stack;
     }
 
-    // --- BINDING TOMBOL KE MAIN CONTROLLER ---
-
     @FXML private void handleShowBuildingCosts() {
         if (mainController != null) mainController.showDialog("dialogs/BuildingCostDialog.fxml");
     }
@@ -109,4 +107,8 @@ public class BottomBarController {
         PluginController pluginDialog = new PluginController(mainController.getGameState());
         pluginDialog.handleLoadPluginButton(currentWindow);
     }
+    /*************
+     * DEBUG METHOD
+     * *************/
+//    @FXML private void handleDebugWin() { if (mainController != null) mainController.debugTriggerWin(); }
 }
