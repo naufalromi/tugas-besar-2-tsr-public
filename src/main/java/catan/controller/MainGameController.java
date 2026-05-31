@@ -132,8 +132,6 @@ public class MainGameController {
     private void setupGameState(List<Player> players) {
         gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
         cardService = new CardService(gameState.getDeck());
-        players.get(1).addResource(ResourceType.BANANA, 4);
-        players.get(1).addResource(ResourceType.BATUBATA, 4);
         for (Player player : players) {
             gameState.addPlayer(player);
         }
@@ -561,11 +559,6 @@ public class MainGameController {
             log("Deck kartu pembangunan kosong atau belum diinisialisasi.");
             return null;
         }
-
-        Player currentPlayer = gameState.getCurrentPlayer();
-        currentPlayer.removeResource(ResourceType.BIJIH, 1);
-        currentPlayer.removeResource(ResourceType.GANDUM, 1);
-        currentPlayer.removeResource(ResourceType.BANANA, 1);
 
         ExperimentCard card = cardService.drawCard(gameState.getCurrentPlayer());
         if (card == null) {
