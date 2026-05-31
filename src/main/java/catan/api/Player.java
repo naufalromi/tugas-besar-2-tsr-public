@@ -3,6 +3,7 @@ package catan.api;
 import java.util.List;
 
 import catan.model.asset.GameAsset;
+import catan.model.asset.Building;
 import catan.model.value.ResourceType;
 
 public interface Player {
@@ -26,4 +27,5 @@ public interface Player {
     void addCards(ExperimentCard card);
     ExperimentCard TakeCard(int cardIndex);
     public List<GameAsset> getAssets();
+    List<Building> getBuildings(); 
 }

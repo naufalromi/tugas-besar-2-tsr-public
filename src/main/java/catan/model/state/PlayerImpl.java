@@ -107,4 +107,14 @@ public class PlayerImpl implements Player {
     public ExperimentCard TakeCard(int cardIndex){
         return cards.remove(cardIndex);
     }
+    @Override
+    public List<Building> getBuildings() {
+       List<Building> res = new ArrayList<>();
+        for (GameAsset asset : assets) {
+            if (asset instanceof Building b) {
+                res.add(b);
+            }
+        }
+        return Collections.unmodifiableList(res);
+    }
 }

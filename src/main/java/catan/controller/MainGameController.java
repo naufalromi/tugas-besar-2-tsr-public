@@ -24,7 +24,7 @@ import catan.service.DiceService;
 import catan.service.ResourceProductionService;
 import catan.service.RobberService;
 import catan.service.TradeService;
-
+import catan.service.VictoryService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -54,6 +54,7 @@ public class MainGameController {
     private CardService cardService;
     private final RobberService robberService = new RobberService();
     private final TradeService tradeService = new TradeService();
+    private VictoryService victoryService;
     private BuildService buildService;
     private ResourceProductionService resourceProductionService;
     private int secondsRemaining = 90;
@@ -117,8 +118,9 @@ public class MainGameController {
 
         gameState = loadedGameState;
         // if (bottomBarController != null) bottomBarController.setGameState(gameState);
-        cardService = new CardService(gameState.getDeck());
+        cardService = new CardService(gameState.getDeck(),gameState);
         buildService = new BuildService(gameState);
+        victoryService = new VictoryService(cardService);
         resourceProductionService = new ResourceProductionService(
                 gameState.getBoard(),
                 gameState.getBank(),
@@ -136,7 +138,9 @@ public class MainGameController {
     private void setupGameState(List<Player> players) {
         // if (bottomBarController != null) bottomBarController.setGameState(gameState);
         gameState = new GameStateImpl(mapGenerator, DeckFactory.createDefaultDeck());
-        cardService = new CardService(gameState.getDeck());
+        cardService = new CardService(gameState.getDeck(),gameState);
+        victoryService = new VictoryService(cardService);
+
         for (Player player : players) {
             gameState.addPlayer(player);
         }
@@ -641,7 +645,7 @@ public class MainGameController {
             monopolyCard.selectResourceType(selectedResourceType);
         }
 
-        cardService.playCard(gameState, cardIndex);
+        cardService.playCard(cardIndex);
         if (gameState.getTurnPhase() == TurnPhase.MOVING_ROBBER) {
             log("Silahkan pilih tile untuk didatangi robber.");
         } else if (isRoadBuildingPhase()) {
@@ -745,5 +749,11 @@ public class MainGameController {
 
     private void finishRobberSequence() {
         gameState.setTurnPhase(TurnPhase.MAIN_PHASE);
+    }
+    public void handleDeclare(){
+        if(!victoryService.VPSufficientToWin(getCurrentPlayer())){
+            log("vp anda tidak cukup untuk menang");
+        }
+        Player player=victoryService.findWinner(gameState);
     }
 }

@@ -8,11 +8,14 @@ import catan.model.card.Deck;
 
 public class CardService {
     private final Deck deck;
-    public CardService(Deck deck) {
+    private final GameState state;
+    public CardService(Deck deck, GameState state) {
         if (deck == null) {
             throw new IllegalArgumentException("Deck cannot be null!");
         }
+
         this.deck = deck;
+        this.state=state;
     }
 
     public ExperimentCard drawCard(Player player) {
@@ -25,14 +28,17 @@ public class CardService {
         return card;
     }
 
-    public void playCard(GameState state, int cardIndex) {
-        if (state == null) {
-            throw new IllegalArgumentException("GameState cannot be null!");
-        }
-
+    public void playCard(int cardIndex) {
         Player player = state.getCurrentPlayer();
         if (player == null) {
             throw new IllegalStateException("No current player is available!");
+        }
+        playCard(player, cardIndex);
+    }
+
+    public void playCard(Player player, int cardIndex) {
+        if (player == null) {
+            throw new IllegalArgumentException("Player cannot be null!");
         }
         if (cardIndex < 0 || cardIndex >= player.getCards().size()) {
             throw new IllegalArgumentException("Card index is invalid!");
