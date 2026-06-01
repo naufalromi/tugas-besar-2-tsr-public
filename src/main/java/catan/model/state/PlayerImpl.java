@@ -18,10 +18,12 @@ public class PlayerImpl implements Player {
     private final String name, color;
     private int victoryPoint = 0;
     private int pipesCount = 0;
+    private int playedKnightCount = 0;
     private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
     private final List<GameAsset> assets = new ArrayList<>();
     private final List<HarborTradeRule> harborTradeRules = new ArrayList<>();
     private List<ExperimentCard> cards = new ArrayList<>();
+    private List<ExperimentCard> playedCards = new ArrayList<>();
 
     public PlayerImpl(String name, String color) {
         this.name = name;
@@ -41,6 +43,9 @@ public class PlayerImpl implements Player {
     public int getVictoryPoint() { return victoryPoint; }
 
     public int getPipesCount() { return pipesCount; }
+
+    @Override
+    public int getPlayedKnightCount() { return playedKnightCount; }
 
     @Override
     public int getResourceCount(ResourceType type) {
@@ -79,9 +84,33 @@ public class PlayerImpl implements Player {
     @Override
     public void addVictoryPoint() { this.victoryPoint++; }
 
+    @Override
+    public void removeVictoryPoint() {
+        if (victoryPoint <= 0) {
+            throw new IllegalStateException("Victory point cannot be negative!");
+        }
+        this.victoryPoint--;
+    }
+
+    @Override
+    public void addPlayedKnight() { this.playedKnightCount++; }
+
+    public void setPlayedKnightCount(int playedKnightCount) {
+        if (playedKnightCount < 0) {
+            throw new IllegalArgumentException("Played knight count cannot be negative!");
+        }
+        this.playedKnightCount = playedKnightCount;
+    }
+
     public List<ExperimentCard> getCards() {
         return Collections.unmodifiableList(cards);
     }
+
+    @Override
+    public List<ExperimentCard> getPlayedCards() {
+        return Collections.unmodifiableList(playedCards);
+    }
+
     public void addCards(ExperimentCard card) {
         if (card != null) {
             this.cards.add(card);
@@ -89,6 +118,16 @@ public class PlayerImpl implements Player {
             throw new IllegalArgumentException("Card can't be null");
         }
     }
+
+    @Override
+    public void addPlayedCard(ExperimentCard card) {
+        if (card != null) {
+            this.playedCards.add(card);
+        } else {
+            throw new IllegalArgumentException("Card can't be null");
+        }
+    }
+
     public ExperimentCard takeCard(int cardIndex){
         return cards.remove(cardIndex);
     }

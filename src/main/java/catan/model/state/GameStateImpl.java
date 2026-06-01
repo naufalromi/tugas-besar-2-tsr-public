@@ -30,6 +30,8 @@ import catan.model.value.TurnPhase;
 import catan.util.GameSnap;
 
 public class GameStateImpl implements GameState {
+    private static final int SPECIAL_CARD_VICTORY_POINTS = 2;
+
     private final Board board;
     private final Bank bank;
     private final Deck deck;
@@ -132,12 +134,42 @@ public class GameStateImpl implements GameState {
         return initialSetupTurnsCompleted;
     }
 
+    @Override
     public void setLongestRoadHolder(Player player) {
+        if (this.longestRoadHolder == player) {
+            return;
+        }
+        removeSpecialCardVictoryPoints(this.longestRoadHolder);
         this.longestRoadHolder = player;
+        addSpecialCardVictoryPoints(this.longestRoadHolder);
     }
 
+    @Override
     public void setLargestArmyHolder(Player player) {
+        if (this.largestArmyHolder == player) {
+            return;
+        }
+        removeSpecialCardVictoryPoints(this.largestArmyHolder);
         this.largestArmyHolder = player;
+        addSpecialCardVictoryPoints(this.largestArmyHolder);
+    }
+
+    private void addSpecialCardVictoryPoints(Player player) {
+        if (player == null) {
+            return;
+        }
+        for (int i = 0; i < SPECIAL_CARD_VICTORY_POINTS; i++) {
+            player.addVictoryPoint();
+        }
+    }
+
+    private void removeSpecialCardVictoryPoints(Player player) {
+        if (player == null) {
+            return;
+        }
+        for (int i = 0; i < SPECIAL_CARD_VICTORY_POINTS; i++) {
+            player.removeVictoryPoint();
+        }
     }
 
     public void advanceToNextPlayer() {
@@ -228,6 +260,7 @@ public class GameStateImpl implements GameState {
             snap.name = player.getName();
             snap.color = player.getColor();
             snap.victoryPoints = player.getVictoryPoint();
+            snap.playedKnightCount = player.getPlayedKnightCount();
             Map<String, Integer> resourcemap = new HashMap<>();
             for (ResourceType type : ResourceType.values()) {
                 resourcemap.put(type.toString(), player.getResourceCount(type));
@@ -235,6 +268,9 @@ public class GameStateImpl implements GameState {
             snap.resources = resourcemap;
             snap.developmentCardsCount = player.getCards().size();
             snap.specialCards = player.getCards().stream()
+                    .map(card -> card.getClass().getName())
+                    .collect(Collectors.toList());
+            snap.playedCardClassNames = player.getPlayedCards().stream()
                     .map(card -> card.getClass().getName())
                     .collect(Collectors.toList());
             snap.settlementNodeIds = player.getBuildings().stream().filter(build ->
@@ -322,6 +358,14 @@ public class GameStateImpl implements GameState {
                 for (String cardIdentifier : psnap.specialCards) {
                     player.addCards(createCardFromSnapshotIdentifier(cardIdentifier));
                 }
+            }
+            if (psnap.playedCardClassNames != null) {
+                for (String cardIdentifier : psnap.playedCardClassNames) {
+                    player.addPlayedCard(createCardFromSnapshotIdentifier(cardIdentifier));
+                }
+            }
+            if (player instanceof PlayerImpl playerImpl) {
+                playerImpl.setPlayedKnightCount(psnap.playedKnightCount);
             }
         }
         

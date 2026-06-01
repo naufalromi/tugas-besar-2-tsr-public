@@ -37,9 +37,11 @@ public class GameSnap {
         public String name;
         public String color;
         public int victoryPoints;
+        public int playedKnightCount;
         public Map<String, Integer> resources;
         public int developmentCardsCount;
         public List<String> specialCards;
+        public List<String> playedCardClassNames;
         public List<Integer> settlementNodeIds;
         public List<Integer> cityNodeIds;
         public List<String> roadEdgeIds;
@@ -52,4 +54,3 @@ public class GameSnap {
         public int tileRow;
     }
 }
-

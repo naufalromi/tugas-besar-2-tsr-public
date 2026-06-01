@@ -1,6 +1,7 @@
 package catan.service;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import catan.api.GameState;
 import catan.api.Player;
@@ -16,6 +17,8 @@ import catan.model.value.ResourceType;
 import catan.model.value.TurnPhase;
 
 public class BuildService {
+    private static final int MIN_LONGEST_ROAD_LENGTH = 5;
+
     private final GameState state;
     private final BankService bankService;
     public BuildService(GameState state){
@@ -83,6 +86,7 @@ public class BuildService {
         Pipa pipe = new Pipa(player, edge);
         edge.placePipe(pipe);
         player.addAsset(pipe);
+        updateLongestRoadHolder();
         return pipe;
     }
     public boolean canBuildOnNode(Node node){
@@ -105,6 +109,10 @@ public class BuildService {
         if (!canBuildOnNode(node) || node.hasBuilding()) {
             throw new IllegalArgumentException("Cannot build here. Violates distance rule or node is already occupied.");
         }
+        Player previousLongestRoadHolder = state.getLongestRoadHolder();
+        int previousLongestRoadLength = previousLongestRoadHolder == null
+                ? 0
+                : calculateLongestRoad(previousLongestRoadHolder);
 
         if (state.getTurnPhase() != TurnPhase.INITIAL_SETUP) {
             if (player.getResourceCount(ResourceType.KAYU) < 1 ||
@@ -125,6 +133,10 @@ public class BuildService {
         PosPantau building = new PosPantau(player, node);
         node.placeBuilding(building);
         player.addAsset(building);
+        boolean previousHolderWasCut = previousLongestRoadHolder != null
+                && previousLongestRoadHolder != player
+                && calculateLongestRoad(previousLongestRoadHolder) < previousLongestRoadLength;
+        updateLongestRoadHolder(previousHolderWasCut);
 
         for (Tile tile : node.getAdjacentTiles()) {
             if (tile.isHarbor()) {
@@ -164,4 +176,92 @@ public class BuildService {
         player.addAsset(building);
         return building;
     }
+
+    public void updateLongestRoadHolder() {
+        updateLongestRoadHolder(false);
+    }
+
+    private void updateLongestRoadHolder(boolean previousHolderWasCut) {
+        Player currentHolder = state.getLongestRoadHolder();
+        Player bestPlayer = null;
+        int bestScore = 0;
+        int currentHolderScore = 0;
+        boolean bestScoreTied = false;
+
+        for (Player player : state.getAllPlayers()) {
+            int score = calculateLongestRoad(player);
+            if (player.equals(currentHolder)) {
+                currentHolderScore = score;
+            }
+            if (score > bestScore) {
+                bestPlayer = player;
+                bestScore = score;
+                bestScoreTied = false;
+            } else if (score == bestScore && score > 0) {
+                bestScoreTied = true;
+            }
+        }
+
+        if (previousHolderWasCut && bestScoreTied) {
+            state.setLongestRoadHolder(null);
+        } else if (currentHolder != null && currentHolderScore >= MIN_LONGEST_ROAD_LENGTH && currentHolderScore == bestScore) {
+            state.setLongestRoadHolder(currentHolder);
+        } else if (bestScore >= MIN_LONGEST_ROAD_LENGTH && !bestScoreTied) {
+            state.setLongestRoadHolder(bestPlayer);
+        } else {
+            state.setLongestRoadHolder(null);
+        }
+    }
+
+    public int calculateLongestRoad(Player player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Player cannot be null.");
+        }
+
+        int longestRoad = 0;
+        for (Edge edge : state.getBoard().getEdges()) {
+            if (!isPlayerPipe(edge, player)) {
+                continue;
+            }
+
+            Set<Edge> usedEdges = new HashSet<>();
+            usedEdges.add(edge);
+            longestRoad = Math.max(longestRoad, 1 + calculateLongestRoadFrom(edge.getStartNode(), player, usedEdges));
+
+            usedEdges = new HashSet<>();
+            usedEdges.add(edge);
+            longestRoad = Math.max(longestRoad, 1 + calculateLongestRoadFrom(edge.getEndNode(), player, usedEdges));
+        }
+        return longestRoad;
+    }
+
+    private int calculateLongestRoadFrom(Node node, Player player, Set<Edge> usedEdges) {
+        if (isBlockedByOpponentBuilding(node, player)) {
+            return 0;
+        }
+
+        int longestRoad = 0;
+        for (Edge edge : node.getAdjacentEdges()) {
+            if (usedEdges.contains(edge) || !isPlayerPipe(edge, player)) {
+                continue;
+            }
+
+            usedEdges.add(edge);
+            longestRoad = Math.max(
+                    longestRoad,
+                    1 + calculateLongestRoadFrom(edge.getOppositeNode(node), player, usedEdges)
+            );
+            usedEdges.remove(edge);
+        }
+        return longestRoad;
+    }
+
+    private boolean isPlayerPipe(Edge edge, Player player) {
+        return edge.hasPipe() && edge.getPipe().getOwner() == player;
+    }
+
+    private boolean isBlockedByOpponentBuilding(Node node, Player player) {
+        return node.hasBuilding() && node.getBuilding().getOwner() != player;
+    }
+
 }

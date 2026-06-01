@@ -5,6 +5,7 @@ import catan.api.ExperimentCard;
 import catan.api.GameState;
 import catan.api.Player;
 import catan.model.card.Deck;
+import catan.model.card.KnightCard;
 import catan.model.value.ResourceType;
 
 public class CardService {
@@ -53,6 +54,10 @@ public class CardService {
         ExperimentCard card = player.getCards().get(cardIndex);
         card.applyEffect(state, player);
         player.takeCard(cardIndex);
+        if (card instanceof KnightCard) {
+            player.addPlayedCard(card);
+            return;
+        }
         deck.addToDeck(card);
         deck.shuffle();
     }

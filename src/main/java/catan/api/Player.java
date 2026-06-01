@@ -12,6 +12,7 @@ public interface Player {
     String getColor();
     int getVictoryPoint();
     int getPipesCount();
+    int getPlayedKnightCount();
     int getResourceCount(ResourceType type);
     default int getAllResourceCount() {
         int total = 0;
@@ -23,9 +24,13 @@ public interface Player {
     void addResource(ResourceType type, int amount);
     void removeResource(ResourceType type, int amount);
     void addVictoryPoint();
+    void removeVictoryPoint();
     void addPipe();
+    void addPlayedKnight();
     List<ExperimentCard> getCards();
+    List<ExperimentCard> getPlayedCards();
     void addCards(ExperimentCard card);
+    void addPlayedCard(ExperimentCard card);
     ExperimentCard takeCard(int cardIndex);
     void addAsset(GameAsset asset);
     void removeAsset(GameAsset asset);
