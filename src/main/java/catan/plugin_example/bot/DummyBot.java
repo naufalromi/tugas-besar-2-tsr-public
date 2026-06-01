@@ -16,7 +16,8 @@ import catan.model.value.TurnPhase;
 
 public class DummyBot extends PlayerImpl implements Bot {
 
-    private int setupTurnsCompleted = 0;
+    private boolean builtWPThisSetupTurn = false;
+    private boolean builtPipeThisSetupTurn = false;
 
     public DummyBot(String name, String color) {
         super(name, color);
@@ -26,27 +27,27 @@ public class DummyBot extends PlayerImpl implements Bot {
     public Action takeTurn(GameState state) {
         TurnPhase phase = state.getTurnPhase();
         if (phase == TurnPhase.INITIAL_SETUP) {
-            int watchPosts = getVictoryPoint();
-            int pipes = getPipesCount();
-
-            if (watchPosts == setupTurnsCompleted) {
+            if (!builtWPThisSetupTurn) {
                 for (int i = 0; i < state.getBoard().getNodes().size(); i++) {
                     Node node = state.getBoard().getNodes().get(i);
                     if (isLegalNodePlacement(node)) {
+                        builtWPThisSetupTurn = true;
                         return new BuildWatchPostAction(i);
                     }
                 }
             }
-            else if (pipes == setupTurnsCompleted) {
+            else if (!builtPipeThisSetupTurn) {
                 for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
                     Edge edge = state.getBoard().getEdges().get(i);
                     if (isLegalSetupEdgePlacement(edge)) {
+                        builtPipeThisSetupTurn = true;
                         return new BuildPipeAction(i);
                     }
                 }
             }
             else {
-                setupTurnsCompleted++;
+                builtWPThisSetupTurn = false;
+                builtPipeThisSetupTurn = false;
                 return new EndInitialSetupAction();
             }
         }
