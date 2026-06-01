@@ -619,6 +619,21 @@ public class GameEngine implements TurnStateContext {
         initialSetupWatchPostBuilt = built;
     }
 
+    @Override
+    public void grantInitialSetupResources(Node node) {
+        Player player = gameState.getCurrentPlayer();
+        Map<ResourceType, Integer> resources = resourceProductionService.distributeInitialResources(player, node);
+        if (resources.isEmpty()) {
+            log("Sumber daya awal: " + player.getName()
+                    + " tidak menerima resource dari Pos Pantau kedua.");
+            return;
+        }
+
+        log("Sumber daya awal: " + player.getName()
+                + " menerima " + describeResources(resources)
+                + " dari Pos Pantau kedua.");
+    }
+
     public void finishInitialSetupTurn() {
         secondsRemaining = 90;
         gameState.advanceToNextPlayer();
@@ -721,5 +736,23 @@ public class GameEngine implements TurnStateContext {
     private String describeRoll(DiceRoll roll) {
         return roll.getFirstDie() + " + " + roll.getSecondDie()
                 + " = " + (roll.getFirstDie() + roll.getSecondDie());
+    }
+
+    private String describeResources(Map<ResourceType, Integer> resources) {
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<ResourceType, Integer> entry : resources.entrySet()) {
+            parts.add(entry.getValue() + " " + resourceDisplayName(entry.getKey()));
+        }
+        return String.join(" + ", parts);
+    }
+
+    private String resourceDisplayName(ResourceType resourceType) {
+        return switch (resourceType) {
+            case KAYU -> "Kayu";
+            case BATUBATA -> "Batu Bata";
+            case GANDUM -> "Gandum";
+            case BIJIH -> "Bijih";
+            case BANANA -> "Pisang";
+        };
     }
 }

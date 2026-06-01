@@ -49,8 +49,19 @@ public class InitialSetupTurnState extends AbstractTurnState {
         context.setInitialSetupWatchPostBuilt(true);
         context.log(context.getGameState().getCurrentPlayer().getName()
                 + " membangun Pos Pantau di Node " + nodeId);
+        if (isSecondInitialSetupRound()) {
+            context.grantInitialSetupResources(node);
+        }
         context.refreshGameView();
         return true;
+    }
+
+    private boolean isSecondInitialSetupRound() {
+        int totalPlayers = context.getGameState().getAllPlayers().size();
+        int completedTurns = context.getGameState().getInitialSetupTurnsCompleted();
+        return totalPlayers > 0
+                && completedTurns >= totalPlayers
+                && completedTurns < totalPlayers * 2;
     }
 
     @Override
