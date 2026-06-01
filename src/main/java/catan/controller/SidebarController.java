@@ -4,15 +4,11 @@ import catan.api.Player;
 import catan.model.state.GameStateImpl;
 import catan.engine.observer.GameStateObserver;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 
+import java.io.IOException;
 import java.util.List;
 
 public class SidebarController implements GameStateObserver {
@@ -21,50 +17,40 @@ public class SidebarController implements GameStateObserver {
     @FXML private VBox playerStatusContainer;
     @FXML private VBox logContainer;
 
-    public void refreshSidebar(List<Player> players, int currentPlayerIndex) {
+    public void refreshSidebar(GameStateImpl gameState) {
         playerStatusContainer.getChildren().clear();
+
+        List<Player> players = gameState.getAllPlayers();
+        int currentPlayerIndex = gameState.getCurrentPlayerIndex();
+        Player longestRoadHolder = gameState.getLongestRoadHolder();
+        Player largestArmyHolder = gameState.getLargestArmyHolder();
 
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
-            VBox card = new VBox(8);
-            card.getStyleClass().add("player-card");
+            boolean isActive = (i == currentPlayerIndex);
+            boolean isLongestRoad = p.equals(longestRoadHolder);
+            boolean isLargestArmy = p.equals(largestArmyHolder);
 
-            if (i == currentPlayerIndex) {
-                card.getStyleClass().add("player-card-active");
-                Label activeTag = new Label("• ACTIVE");
-                activeTag.getStyleClass().add("active-tag");
-                card.getChildren().add(activeTag);
-            } else {
-                card.setOpacity(0.6);
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/catan/fxml/components/PlayerCard.fxml"));
+                VBox playerCardNode = loader.load();
+
+                PlayerCardController cardController = loader.getController();
+                cardController.setPlayerData(p, isActive, isLongestRoad, isLargestArmy);
+
+                playerStatusContainer.getChildren().add(playerCardNode);
+
+            } catch (IOException e) {
+                System.err.println("Gagal memuat PlayerCard.fxml: " + e.getMessage());
+                e.printStackTrace();
             }
-
-            HBox header = new HBox(10);
-            header.setAlignment(Pos.CENTER_LEFT);
-            Circle colorInd = new Circle(6, Color.web(p.getColor()));
-
-            Label nameLabel = new Label(p.getName());
-            nameLabel.getStyleClass().add("player-name-label");
-
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-
-            Label vpBadge = new Label(p.getVictoryPoint() + " VP");
-            vpBadge.getStyleClass().add("vp-badge");
-
-            header.getChildren().addAll(colorInd, nameLabel, spacer, vpBadge);
-
-            Label stats = new Label("PIPE: " + p.getPipesCount() + "/15   RES: " + p.getAllResourceCount());
-            stats.getStyleClass().add("player-stats-label");
-
-            card.getChildren().addAll(header, stats);
-            playerStatusContainer.getChildren().add(card);
         }
     }
 
     @Override
     public void onGameStateChanged(GameStateImpl gameState) {
         if (gameState != null) {
-            refreshSidebar(gameState.getAllPlayers(), gameState.getCurrentPlayerIndex());
+            refreshSidebar(gameState);
         }
     }
 

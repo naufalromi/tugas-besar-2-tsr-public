@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.Circle?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="catan.controller.PlayerCardController"
+      fx:id="cardContainer" spacing="8" styleClass="player-card">
+
+    <Label fx:id="activeTag" text="• ACTIVE" styleClass="active-tag" visible="false" managed="false"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Circle fx:id="colorInd" radius="6" />
+        <Label fx:id="nameLabel" styleClass="player-name-label" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="vpBadge" styleClass="vp-badge" />
+    </HBox>
+
+    <Label fx:id="statsLabel" styleClass="player-stats-label" />
+
+    <HBox fx:id="badgesBox" spacing="5" visible="false" managed="false">
+        <Label fx:id="roadBadge" text="🛣 Longest Road" styleClass="badge-road" visible="false" managed="false"/>
+        <Label fx:id="armyBadge" text="⚔ Largest Army" styleClass="badge-army" visible="false" managed="false"/>
+    </HBox>
+
+</VBox>
