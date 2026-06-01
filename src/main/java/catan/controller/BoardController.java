@@ -11,9 +11,16 @@ import catan.model.state.GameStateImpl;
 import catan.model.value.TerrainType;
 import catan.engine.GameEngine;
 import catan.engine.observer.GameStateObserver;
+
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.animation.Interpolator;
+import javafx.animation.TranslateTransition;
+import javafx.animation.AnimationTimer;
+import javafx.scene.Group;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.control.ScrollPane;
@@ -25,13 +32,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javafx.util.Duration;
 
 public class BoardController implements GameStateObserver {
 
     @FXML private ScrollPane boardScrollPane;
     @FXML private Pane gameBoardPane;
+    @FXML private Pane animationPane;
 
     private GameEngine gameEngine;
+    private boolean isAnimationStarted = false;
     private final double HEX_SIZE = 70.0;
     private final Set<Node> visibleNodes = new java.util.HashSet<>();
     private final Set<Edge> visibleEdges = new java.util.HashSet<>();
@@ -41,6 +51,12 @@ public class BoardController implements GameStateObserver {
     }
 
     public void renderBoard(Board board) {
+
+        if (!isAnimationStarted) {
+            startBackgroundAnimations();
+            isAnimationStarted = true;
+        }
+
         gameBoardPane.getChildren().clear();
         visibleNodes.clear();
         visibleEdges.clear();
@@ -277,5 +293,86 @@ public class BoardController implements GameStateObserver {
 
             gameBoardPane.getChildren().add(edge);
         }
+    }
+
+    private Group createMiniShip() {
+        Polygon hull = new Polygon(
+                -10.0, 0.0,
+                20.0, 0.0,
+                15.0, 10.0,
+                -5.0, 10.0
+        );
+        hull.setFill(Color.web("#5d5440"));
+
+        Polygon sail = new Polygon(
+                5.0, 0.0,
+                5.0, -20.0,
+                18.0, -5.0
+        );
+        sail.setFill(Color.web("rgba(255, 255, 255, 0.9)"));
+
+        Group ship = new Group(hull, sail);
+        ship.setStyle("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 4, 0, 0, 2);");
+        ship.setCache(true);
+        ship.setCacheHint(javafx.scene.CacheHint.SPEED);
+
+        return ship;
+    }
+
+    private void startBackgroundAnimations() {
+        spawnShip(0.0, true, 400.0, 320.0);
+        spawnShip(0.5, false, 440.0, 350.0);
+    }
+
+    private void spawnShip(double startProgressOffset, boolean isClockwise, double radiusX, double radiusY) {
+        Group ship = createMiniShip();
+        TranslateTransition bobbing = new TranslateTransition(Duration.seconds(1.5), ship);
+        bobbing.setByY(8);
+        bobbing.setAutoReverse(true);
+        bobbing.setCycleCount(TranslateTransition.INDEFINITE);
+        bobbing.setInterpolator(Interpolator.EASE_BOTH);
+        bobbing.play();
+
+        Group shipWrapper = new Group(ship);
+        animationPane.getChildren().add(shipWrapper);
+
+        final double centerX = 300.0;
+        final double centerY = 320.0;
+        final double durationSecs = 40.0;
+
+        AnimationTimer orbitTimer = new AnimationTimer() {
+            private long startTime = -1;
+
+            @Override
+            public void handle(long now) {
+                if (startTime < 0) {
+                    startTime = now;
+                }
+
+                double elapsedSecs = (now - startTime) / 1_000_000_000.0;
+                double baseProgress = (elapsedSecs % durationSecs) / durationSecs;
+                double progress = (baseProgress + startProgressOffset) % 1.0;
+
+                if (!isClockwise) {
+                    progress = 1.0 - progress;
+                }
+
+                double angle = progress * 2 * Math.PI;
+                double x = centerX + radiusX * Math.cos(angle);
+                double y = centerY + radiusY * Math.sin(angle);
+
+                shipWrapper.setLayoutX(x);
+                shipWrapper.setLayoutY(y);
+
+                boolean movingLeft = isClockwise ? Math.sin(angle) > 0 : Math.sin(angle) < 0;
+
+                if (movingLeft) {
+                    shipWrapper.setScaleX(-1);
+                } else {
+                    shipWrapper.setScaleX(1);
+                }
+            }
+        };
+        orbitTimer.start();
     }
 }

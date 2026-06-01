@@ -11,6 +11,7 @@
 
     <StackPane>
         <Group>
+            <Pane fx:id="animationPane" mouseTransparent="true" />
             <Pane fx:id="gameBoardPane" />
         </Group>
     </StackPane>
