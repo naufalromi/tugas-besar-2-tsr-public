@@ -16,7 +16,7 @@
         </padding>
 
         <VBox alignment="CENTER" spacing="5">
-            <Label text="👾 NIMONS BERAKSI!" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #c0392b;"/>
+            <Label text="NIMONS BERAKSI!" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #c0392b;"/>
             <Label text="Pilih satu pemain untuk dirampas 1 kartunya secara acak:"
                    style="-fx-font-size: 14px; -fx-text-fill: #555;" wrapText="true" textAlignment="CENTER"/>
         </VBox>
@@ -31,8 +31,7 @@
         <Separator/>
 
         <Button fx:id="skipButton" text="LEWATI" onAction="#handleSkip"
-                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20;"
-                visible="false" managed="false"/>
+                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-cursor: hand;"/>
 
     </VBox>
 
