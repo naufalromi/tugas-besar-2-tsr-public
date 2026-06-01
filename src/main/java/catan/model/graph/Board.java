@@ -101,13 +101,14 @@ public class Board {
     }
 
     private void initializeHarbors() {
-        // Collect sea tiles
         List<Tile> seaTiles = tiles.stream()
                 .filter(t -> t.getType() == TerrainType.LAUT)
                 .collect(Collectors.toList());
 
-        if (seaTiles.size() < 9) {
-            throw new IllegalStateException("Not enough sea tiles to place harbors (need 9)");
+        // place as many harbors as possible (up to 9).
+        int harborsToPlace = Math.min(9, seaTiles.size());
+        if (harborsToPlace == 0) {
+            return; // Map is landlocked, skip harbor generation smoothly.
         }
 
         // Prepare harbor types: one for each resource (2:1) and four generic (3:1)
@@ -116,14 +117,12 @@ public class Board {
         // add four generic harbors represented by null
         for (int i = 0; i < 4; i++) harborTypes.add(null);
 
-        // Randomize placement
         Collections.shuffle(seaTiles);
         Collections.shuffle(harborTypes);
 
-        // Pick first 9 sea tiles and assign harbor types
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < harborsToPlace; i++) {
             Tile sea = seaTiles.get(i);
-            seaTiles.get(i).setResourceType(harborTypes.get(i)); // Set harbor type on the tile for reference
+            sea.setResourceType(harborTypes.get(i));
             ResourceType type = harborTypes.get(i);
             harbors.add(new Harbor(type, sea));
         }
