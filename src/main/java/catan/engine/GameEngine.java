@@ -19,6 +19,7 @@ import catan.model.action.EndInitialSetupAction;
 import catan.model.action.EndTurnAction;
 import catan.model.card.DeckFactory;
 import catan.model.card.MonopolyCard;
+import catan.model.card.VictoryPointCard;
 import catan.model.graph.Edge;
 import catan.model.graph.GenerateStandardBoard;
 import catan.model.graph.Node;
@@ -78,6 +79,12 @@ public class GameEngine implements TurnStateContext {
         List<Player> startingPlayers = players == null || players.isEmpty()
                 ? createDefaultPlayers()
                 : players;
+        players.get(0).addResource(ResourceType.BANANA,10);
+        players.get(0).addResource(ResourceType.BATUBATA,10);
+        players.get(0).addResource(ResourceType.BIJIH,10);
+        players.get(0).addResource(ResourceType.GANDUM,10);
+        players.get(0).addResource(ResourceType.KAYU,10);
+
         mapGenerator = (mapGeneratorOverride != null) ? mapGeneratorOverride : new GenerateStandardBoard();
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
@@ -529,6 +536,9 @@ public class GameEngine implements TurnStateContext {
         }
 
         ExperimentCard card = gameState.getCurrentPlayer().getCards().get(cardIndex);
+        if (card instanceof VictoryPointCard) {
+            return;
+        }
         if (card instanceof MonopolyCard monopolyCard) {
             if (monopolyResource != null) {
                 monopolyCard.selectResourceType(monopolyResource);
