@@ -7,6 +7,7 @@ import catan.model.action.BuildPipeAction;
 import catan.model.action.BuildWatchPostAction;
 import catan.model.action.EndInitialSetupAction;
 import catan.model.action.EndTurnAction;
+import catan.model.action.MoveRobberAction;
 import catan.model.action.RollDiceAction;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
@@ -64,6 +65,16 @@ public class DummyBot extends PlayerImpl implements Bot {
                 }
             }
             return new EndTurnAction();
+        }
+        if (phase == TurnPhase.MOVING_ROBBER) {
+            catan.model.graph.Tile currentRobberTile = state.getBoard().getRobberTile();
+            
+            for (int i = 0; i < state.getBoard().getTiles().size(); i++) {
+                catan.model.graph.Tile tile = state.getBoard().getTiles().get(i);
+                if (tile != currentRobberTile && tile.getType() != catan.model.value.TerrainType.LAUT) {
+                    return new MoveRobberAction(i, null);
+                }
+            }
         }
 
         return new EndTurnAction();
