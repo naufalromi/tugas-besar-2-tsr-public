@@ -1,6 +1,7 @@
 package catan.engine.state;
 
 import catan.exceptions.MoneyNotInsufficient;
+import catan.exceptions.NoMoreAssetException;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
 import catan.model.value.TurnPhase;
@@ -36,6 +37,9 @@ public class RoadBuildingTurnState extends AbstractTurnState {
             context.getBuildService().buildPipe(edge);
         } catch (MoneyNotInsufficient exception) {
             context.log("Gagal membangun Pipa: resource tidak cukup.");
+            return false;
+        } catch (NoMoreAssetException exception) {
+            context.log("Gagal membangun Pipa: " + exception.getMessage());
             return false;
         } catch (IllegalArgumentException exception) {
             context.log("Gagal membangun Pipa: " + exception.getMessage());

@@ -1,6 +1,7 @@
 package catan.engine.state;
 
 import catan.exceptions.MoneyNotInsufficient;
+import catan.exceptions.NoMoreAssetException;
 import catan.model.graph.Edge;
 import catan.model.graph.Node;
 import javafx.application.Platform;
@@ -40,6 +41,9 @@ public class InitialSetupTurnState extends AbstractTurnState {
             context.getBuildService().buildWatchPost(node);
         } catch (MoneyNotInsufficient exception) {
             context.log("Gagal membangun Pos Pantau: resource tidak cukup.");
+            return false;
+        } catch (NoMoreAssetException exception) {
+            context.log("Gagal membangun Pos Pantau: " + exception.getMessage());
             return false;
         } catch (IllegalArgumentException exception) {
             context.log("Gagal membangun Pos Pantau: " + exception.getMessage());
@@ -98,6 +102,9 @@ public class InitialSetupTurnState extends AbstractTurnState {
             context.getBuildService().buildPipe(edge);
         } catch (MoneyNotInsufficient exception) {
             context.log("Gagal membangun Pipa: resource tidak cukup.");
+            return false;
+        } catch (NoMoreAssetException exception) {
+            context.log("Gagal membangun Pipa: " + exception.getMessage());
             return false;
         } catch (IllegalArgumentException exception) {
             context.log("Gagal membangun Pipa: " + exception.getMessage());
