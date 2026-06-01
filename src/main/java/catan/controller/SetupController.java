@@ -4,7 +4,6 @@ import catan.api.MapGeneratorPlugin;
 import catan.api.Player;
 import catan.model.state.PlayerImpl;
 import catan.util.SceneManager;
-import catan.model.graph.Board;
 import catan.service.PluginService;
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
@@ -34,9 +33,8 @@ public class SetupController {
     private Map<Integer, String> selectedColors = new HashMap<>();
     private PluginService pluginService = new PluginService();
     private MapGeneratorPlugin mapGenerator;
-    private Class<? extends catan.api.Bot> loadedBotClass = null;
-
-    // private Board customBoard = null;
+    
+    private List<Class<? extends catan.api.Bot>> loadedBots = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -133,9 +131,9 @@ public class SetupController {
         File selectedfile = fileChooser.showOpenDialog(null);
         if (selectedfile != null) {
             try {
-                loadedBotClass = pluginService.loadBotPlugin(selectedfile);
+                loadedBots.add(pluginService.loadBotPlugin(selectedfile));
                 errorLabel.setTextFill(Color.GREEN);
-                errorLabel.setText("Bot plugin loaded successfully!");
+                errorLabel.setText("Bot loaded! Total bots in lobby: " + loadedBots.size());
             } catch (Exception e) {
                 e.printStackTrace();
                 errorLabel.setTextFill(Color.RED);
@@ -148,13 +146,11 @@ public class SetupController {
     private void handleStartGame() {
         errorLabel.setText("");
 
-        // player empty validation
         if (playerNameFields.isEmpty()) {
             errorLabel.setText("Error: Player inputs are not loaded.");
             return;
         }
 
-        // name validation
         boolean hasEmptyName = playerNameFields.stream()
                 .map(TextField::getText)
                 .map(String::trim)
@@ -164,7 +160,6 @@ public class SetupController {
             return;
         }
 
-        // color validation
         long uniqueColorCount = selectedColors.values().stream().distinct().count();
         if (uniqueColorCount < selectedColors.size()) {
             errorLabel.setText("Players cannot choose the same color.");
@@ -172,14 +167,22 @@ public class SetupController {
         }
 
         List<Player> startingPlayers = new ArrayList<>();
+        
+        int numBots = Math.min(loadedBots.size(), playerNameFields.size());
+    
+        int firstBotIndex = playerNameFields.size() - numBots;
+
         for (int i = 0; i < playerNameFields.size(); i++) {
             String name = playerNameFields.get(i).getText().trim();
             String color = selectedColors.get(i);
 
-            if (loadedBotClass != null && i == playerNameFields.size() - 1) {
+            if (i >= firstBotIndex) {
                 try {
-                    Player botPlayer = loadedBotClass.getDeclaredConstructor(String.class, String.class)
-                                                     .newInstance(name + " (BOT)", color);
+                    int botListIndex = i - firstBotIndex;
+                    Class<? extends catan.api.Bot> botClass = loadedBots.get(botListIndex);
+                    
+                    Player botPlayer = botClass.getDeclaredConstructor(String.class, String.class)
+                                               .newInstance(name + " (BOT)", color);
                     startingPlayers.add(botPlayer);
                 } catch (Exception e) {
                     errorLabel.setText("Failed to initialize bot instance!");
@@ -196,7 +199,7 @@ public class SetupController {
             mainController.initializeGame(startingPlayers, mapGenerator);
             System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
         }
+        
+        loadedBots.clear();
     }
-
-
 }
