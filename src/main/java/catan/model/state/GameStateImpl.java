@@ -41,6 +41,7 @@ public class GameStateImpl implements GameState {
     private int initialSetupTurnsCompleted;
     private Player longestRoadHolder = null;
     private Player largestArmyHolder = null;
+    private boolean experimentCardPlayedThisTurn;
 
     public GameStateImpl() {
         this(new GenerateStandardBoard(), DeckFactory.createDefaultDeck());
@@ -67,6 +68,7 @@ public class GameStateImpl implements GameState {
         this.currentPlayerIndex = 0;
         this.turnPhase = TurnPhase.INITIAL_SETUP;
         this.initialSetupTurnsCompleted = 0;
+        this.experimentCardPlayedThisTurn = false;
     }
 
     public GameStateImpl(Board board, Bank bank, Deck deck, List<Player> players, int currentPlayerIndex, TurnPhase turnPhase) {
@@ -82,6 +84,7 @@ public class GameStateImpl implements GameState {
         this.initialSetupTurnsCompleted = turnPhase == TurnPhase.INITIAL_SETUP
                 ? countPlacedPipes()
                 : players.size() * 2;
+        this.experimentCardPlayedThisTurn = false;
     }
 
     @Override
@@ -134,6 +137,14 @@ public class GameStateImpl implements GameState {
         return initialSetupTurnsCompleted;
     }
 
+    public boolean hasPlayedExperimentCardThisTurn() {
+        return experimentCardPlayedThisTurn;
+    }
+
+    public void setExperimentCardPlayedThisTurn(boolean played) {
+        this.experimentCardPlayedThisTurn = played;
+    }
+
     @Override
     public void setLongestRoadHolder(Player player) {
         if (this.longestRoadHolder == player) {
@@ -177,11 +188,13 @@ public class GameStateImpl implements GameState {
 
         if (turnPhase == TurnPhase.INITIAL_SETUP) {
             advanceInitialSetupTurn();
+            experimentCardPlayedThisTurn = false;
             return;
         }
 
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         this.turnPhase = TurnPhase.WAITING_FOR_DICE;
+        experimentCardPlayedThisTurn = false;
 
         assert currentPlayerIndex >= 0 && currentPlayerIndex < players.size()
                 : "Internal Error: Player list out of bound";
@@ -299,6 +312,7 @@ public class GameStateImpl implements GameState {
         res.initialSetupTurnsCompleted = initialSetupTurnsCompleted;
         res.longestRoadHolderName = longestRoadHolder != null ? longestRoadHolder.getName() : null;
         res.largestArmyHolderName = largestArmyHolder != null ? largestArmyHolder.getName() : null;
+        res.experimentCardPlayedThisTurn = experimentCardPlayedThisTurn;
         
         // bank
         Map<String, Integer> bankResources = new HashMap<>();
@@ -448,6 +462,7 @@ public class GameStateImpl implements GameState {
         gameState.initialSetupTurnsCompleted = snap.initialSetupTurnsCompleted;
         gameState.longestRoadHolder = findPlayerByName(players, snap.longestRoadHolderName);
         gameState.largestArmyHolder = findPlayerByName(players, snap.largestArmyHolderName);
+        gameState.experimentCardPlayedThisTurn = snap.experimentCardPlayedThisTurn;
         
         return gameState;
     }

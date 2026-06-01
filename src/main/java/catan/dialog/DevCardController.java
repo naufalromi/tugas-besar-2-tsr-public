@@ -3,6 +3,8 @@ package catan.dialog;
 import catan.api.ExperimentCard;
 import catan.api.Player;
 import catan.engine.GameEngine;
+import catan.model.card.KnightCard;
+import catan.model.card.VictoryPointCard;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -62,7 +64,9 @@ public class DevCardController implements DialogController {
 
         for (int i = 0; i < currentPlayer.getCards().size(); i++) {
             ExperimentCard card = currentPlayer.getCards().get(i);
-            Button cardButton = new Button(cardName(card));
+            Button cardButton = new Button(card instanceof VictoryPointCard
+                    ? cardName(card) + " (VP Otomatis)"
+                    : cardName(card));
             cardButton.setStyle("-fx-background-color: #f1e3b5; -fx-font-weight: bold;");
 
             String description = cardDescription(card);
@@ -71,17 +75,32 @@ public class DevCardController implements DialogController {
             }
 
             int cardIndex = i;
-            cardButton.setOnAction(event -> {
-                gameEngine.playExperimentCard(cardIndex);
-                renderCards();
-            });
+            if (card instanceof VictoryPointCard) {
+                cardButton.setDisable(true);
+                cardButton.setOpacity(1.0);
+                cardButton.setStyle("-fx-background-color: #efe2a2; -fx-font-weight: bold; -fx-text-fill: #6b5316;");
+            } else if (gameEngine.hasPlayedExperimentCardThisTurn()) {
+                cardButton.setDisable(true);
+                cardButton.setOpacity(1.0);
+                cardButton.setStyle("-fx-background-color: #dddddd; -fx-font-weight: bold; -fx-text-fill: #666666;");
+            } else {
+                cardButton.setOnAction(event -> {
+                    gameEngine.playExperimentCard(cardIndex);
+                    renderCards();
+                });
+            }
             cardsContainer.getChildren().add(cardButton);
         }
 
         for (ExperimentCard card : currentPlayer.getPlayedCards()) {
-            Button cardButton = new Button(cardName(card) + " (Terpakai)");
-            cardButton.setStyle("-fx-background-color: #dddddd; -fx-font-weight: bold; -fx-text-fill: #666666;");
+            Button cardButton = new Button(card instanceof KnightCard
+                    ? cardName(card) + " (Knight Terpakai)"
+                    : cardName(card) + " (Terpakai)");
+            cardButton.setStyle(card instanceof KnightCard
+                    ? "-fx-background-color: #d9e8ff; -fx-border-color: #4b74b8; -fx-border-width: 1; -fx-font-weight: bold; -fx-text-fill: #1f3f73;"
+                    : "-fx-background-color: #dddddd; -fx-font-weight: bold; -fx-text-fill: #666666;");
             cardButton.setDisable(true);
+            cardButton.setOpacity(1.0);
 
             String description = cardDescription(card);
             if (!description.isBlank()) {

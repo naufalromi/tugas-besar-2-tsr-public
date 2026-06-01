@@ -79,12 +79,6 @@ public class GameEngine implements TurnStateContext {
         List<Player> startingPlayers = players == null || players.isEmpty()
                 ? createDefaultPlayers()
                 : players;
-        players.get(0).addResource(ResourceType.BANANA,10);
-        players.get(0).addResource(ResourceType.BATUBATA,10);
-        players.get(0).addResource(ResourceType.BIJIH,10);
-        players.get(0).addResource(ResourceType.GANDUM,10);
-        players.get(0).addResource(ResourceType.KAYU,10);
-
         mapGenerator = (mapGeneratorOverride != null) ? mapGeneratorOverride : new GenerateStandardBoard();
         secondsRemaining = 90;
         initialSetupWatchPostBuilt = false;
@@ -525,6 +519,10 @@ public class GameEngine implements TurnStateContext {
         playExperimentCard(cardIndex, monopolyResource, false);
     }
 
+    public boolean hasPlayedExperimentCardThisTurn() {
+        return gameState != null && gameState.hasPlayedExperimentCardThisTurn();
+    }
+
     private void playExperimentCard(int cardIndex, ResourceType monopolyResource, boolean promptForMonopoly) {
         if (!currentTurnState().canUseTurnActions()) {
             logBlockedTurnAction();
@@ -537,6 +535,11 @@ public class GameEngine implements TurnStateContext {
 
         ExperimentCard card = gameState.getCurrentPlayer().getCards().get(cardIndex);
         if (card instanceof VictoryPointCard) {
+            log("Kartu Poin Kemenangan dihitung otomatis dan tidak bisa dimainkan manual.");
+            return;
+        }
+        if (gameState.hasPlayedExperimentCardThisTurn()) {
+            log("Hanya bisa memainkan 1 kartu pembangunan dalam 1 giliran.");
             return;
         }
         if (card instanceof MonopolyCard monopolyCard) {
@@ -564,6 +567,7 @@ public class GameEngine implements TurnStateContext {
             return;
         }
 
+        gameState.setExperimentCardPlayedThisTurn(true);
         log(gameState.getCurrentPlayer().getName() + " memainkan " + card.getCardName());
         currentTurnState().afterExperimentCardPlayed();
         refreshGameView();

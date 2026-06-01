@@ -17,6 +17,7 @@ public class GameSnap {
     public int initialSetupTurnsCompleted;
     public String longestRoadHolderName;
     public String largestArmyHolderName;
+    public boolean experimentCardPlayedThisTurn;
     public Map<String, Integer> bankResources;
     public int remainingDeckCards;
     public List<String> remainingDeckCardClassNames;
