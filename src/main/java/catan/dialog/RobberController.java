@@ -50,8 +50,6 @@ public class RobberController implements DialogController {
     private void handleSkip(ActionEvent event) {
         if (gameEngine != null) {
             gameEngine.skipRobberSteal();
-        }
-        if (gameEngine != null) {
             gameEngine.closeDialog();
         }
     }
@@ -69,8 +67,8 @@ public class RobberController implements DialogController {
         victimsContainer.setManaged(hasVictims);
         noVictimLabel.setVisible(!hasVictims);
         noVictimLabel.setManaged(!hasVictims);
-        skipButton.setVisible(!hasVictims);
-        skipButton.setManaged(!hasVictims);
+        skipButton.setVisible(true);
+        skipButton.setManaged(true);
 
         for (Player victim : victims) {
             victimsContainer.getChildren().add(createVictimCard(victim));
