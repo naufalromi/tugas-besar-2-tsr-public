@@ -38,4 +38,6 @@ public interface Player {
     List<HarborTradeRule> getHarborTradeRules();
     public List<GameAsset> getAssets();
     List<Building> getBuildings(); 
+    int LabCount();
+    int posPantauCount();
 }

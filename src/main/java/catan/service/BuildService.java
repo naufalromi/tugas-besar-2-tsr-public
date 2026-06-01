@@ -6,6 +6,7 @@ import java.util.Set;
 import catan.api.GameState;
 import catan.api.Player;
 import catan.exceptions.MoneyNotInsufficient;
+import catan.exceptions.NoMoreAssetException;
 import catan.model.asset.Laboratorium;
 import catan.model.asset.Pipa;
 import catan.model.asset.PosPantau;
@@ -74,7 +75,9 @@ public class BuildService {
         if (!isEdgeConnected(edge, player)) {
             throw new IllegalArgumentException("Edge needs to be connected to your own pipe or building.");
         }
-
+        if (player.getPipesCount()>15) {
+            throw new NoMoreAssetException("pipa anda sudah ada 15, ga boleh nambah lagi");
+        }
         if (state.getTurnPhase() != TurnPhase.INITIAL_SETUP && state.getTurnPhase() != TurnPhase.ROAD_BUILDING) {
             if (player.getResourceCount(ResourceType.KAYU) < 1 || player.getResourceCount(ResourceType.BATUBATA) < 1) {
                 throw new MoneyNotInsufficient("Not enough resources to build pipe.");
@@ -108,6 +111,9 @@ public class BuildService {
         Player player = state.getCurrentPlayer();
         if (!canBuildOnNode(node) || node.hasBuilding()) {
             throw new IllegalArgumentException("Cannot build here. Violates distance rule or node is already occupied.");
+        }
+        if (player.posPantauCount()>5) {
+            throw new NoMoreAssetException("Pos pantau anda sudah ada lima, ga boleh nambah lagi");
         }
         Player previousLongestRoadHolder = state.getLongestRoadHolder();
         int previousLongestRoadLength = previousLongestRoadHolder == null
@@ -157,7 +163,9 @@ public class BuildService {
         if (!(node.getBuilding() instanceof PosPantau)) {
             throw new IllegalArgumentException("This building cannot be upgraded again (Already a Laboratory).");
         }
-
+        if (player.LabCount()>4) {
+            throw new NoMoreAssetException("Lab anda sudah ada 4");
+        }
         if (player.getResourceCount(ResourceType.BIJIH) < 3 || player.getResourceCount(ResourceType.GANDUM) < 2) {
             throw new MoneyNotInsufficient("Not enough resources to build Lab.");
         }

@@ -5,8 +5,10 @@ import catan.api.ExperimentCard;
 import catan.model.value.ResourceType;
 import catan.model.value.HarborTradeRule;
 import catan.model.asset.GameAsset;
+import catan.model.asset.Laboratorium;
 import catan.model.asset.Building;
 import catan.model.asset.Pipa;
+import catan.model.asset.PosPantau;
 
 import java.util.Collections;
 import java.util.List;
@@ -191,5 +193,25 @@ public class PlayerImpl implements Player {
         } else if (asset instanceof Building b) {
             victoryPoint -= b.getVictoryPointValue();
         }
+    }
+    @Override
+    public int posPantauCount(){
+        int count=0;
+        for (GameAsset asset : assets) {
+            if (asset instanceof PosPantau) {
+                count++;
+            }
+        }
+        return count;
+    }
+    @Override
+    public int LabCount(){
+        int count=0;
+        for (GameAsset asset : assets) {
+            if (asset instanceof Laboratorium) {
+                count++;
+            }
+        }
+        return count;
     }
 }
