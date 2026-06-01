@@ -39,7 +39,7 @@ public class VictoryService {
         Player winner=null;
         int biggest=0;
         for (Player player : state.getAllPlayers()) {
-            applyVictoryPointCards(player);
+            calculateRealVictoryPoints(player);
             int vp = player.getVictoryPoint();
             if (vp > biggest){
                 biggest = vp;
