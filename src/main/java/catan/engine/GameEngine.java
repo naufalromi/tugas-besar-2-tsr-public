@@ -262,13 +262,33 @@ public class GameEngine implements TurnStateContext {
             return false;
         }
 
-        List<Edge> edges = gameState.getBoard().getEdges();
+        List<catan.model.graph.Edge> edges = gameState.getBoard().getEdges();
         if (edgeId < 0 || edgeId >= edges.size()) {
             log("Edge " + edgeId + " belum terhubung ke model board.");
             return false;
         }
 
         return currentTurnState().buildPipe(edges.get(edgeId), edgeId);
+    }
+
+    public void upgradeToLaboratory(int nodeId) {
+        if (gameState == null) {
+            return;
+        }
+
+        List<catan.model.graph.Node> nodes = gameState.getBoard().getNodes();
+        if (nodeId < 0 || nodeId >= nodes.size()) {
+            log("Node " + nodeId + " belum terhubung ke model board.");
+            return;
+        }
+
+        try {
+            buildService.upgradeToLaboratory(nodes.get(nodeId));
+            log(gameState.getCurrentPlayer().getName() + " membangun Laboratorium di Node " + nodeId);
+            refreshGameView();
+        } catch (Exception e) {
+            log("Gagal membangun Laboratorium: " + e.getMessage());
+        }
     }
 
     public void handleDeclareWin() {
@@ -650,10 +670,29 @@ public class GameEngine implements TurnStateContext {
 
     public void finishInitialSetupTurn() {
         secondsRemaining = 90;
+        
+        // Cek jika ini adalah akhir dari fase INITIAL_SETUP
+        boolean wasInitialSetup = currentTurnState().isInitialSetup();
+        
         gameState.advanceToNextPlayer();
         initialSetupWatchPostBuilt = false;
         Player nextPlayer = gameState.getCurrentPlayer();
         refreshGameView();
+        
+        // Jika setup selesai, cetak metrik untuk semua bot
+        if (wasInitialSetup && !currentTurnState().isInitialSetup()) {
+            log("Initial setup selesai. Mencetak metrik bot...");
+            for (Player p : gameState.getAllPlayers()) {
+                if (p instanceof catan.api.Bot bot) {
+                    bot.printSetupMetrics(gameState);
+                }
+            }
+            // Auto-close after metrics are printed
+            System.out.println("Metrik dicetak. Menutup aplikasi...");
+            javafx.application.Platform.exit();
+            System.exit(0);
+        }
+
         log(currentTurnState().isInitialSetup()
                 ? "Giliran initial setup berpindah ke " + nextPlayer.getName()
                 : "Initial setup selesai. " + nextPlayer.getName() + " menunggu lempar dadu.");

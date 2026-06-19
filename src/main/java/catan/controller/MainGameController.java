@@ -122,9 +122,12 @@ public class MainGameController {
 
         @Override
         public void showTurnTransition(Player player) {
-            DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");
-            if (controller instanceof TurnTransitionController turnController) {
-                turnController.setupNextPlayer(player.getName(), player.getColor());
+            // DialogController controller = showDialog("dialogs/TurnTransitionDialog.fxml");
+            // if (controller instanceof TurnTransitionController turnController) {
+            //     turnController.setupNextPlayer(player.getName(), player.getColor());
+            // }
+            if (gameEngine != null) {
+                gameEngine.startTurn();
             }
         }
 

@@ -42,7 +42,15 @@ public class PlayerImpl implements Player {
     public String getColor() { return color; }
 
     @Override
-    public int getVictoryPoint() { return victoryPoint; }
+    public int getVictoryPoint() {
+        int totalVP = victoryPoint;
+        for (ExperimentCard card : cards) {
+            if (card instanceof catan.model.card.VictoryPointCard) {
+                totalVP += 1;
+            }
+        }
+        return totalVP;
+    }
 
     public int getPipesCount() { return pipesCount; }
 

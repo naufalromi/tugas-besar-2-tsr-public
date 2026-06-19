@@ -8,7 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class BankImpl implements Bank {
-    private static final int INITIAL_RESOURCE_COUNT = 19;
+    private static final int INITIAL_RESOURCE_COUNT = 999999;
 
     private final Map<ResourceType, Integer> inventory = new EnumMap<>(ResourceType.class);
 

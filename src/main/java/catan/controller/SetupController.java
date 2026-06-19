@@ -14,6 +14,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.stage.FileChooser;
+import javafx.application.Platform;
 
 import java.util.*;
 import java.io.File;
@@ -49,6 +50,9 @@ public class SetupController {
         });
         playerCountCombo.getSelectionModel().select(0);
         generatePlayerInputs(3);
+        
+        // Auto-start for automation
+        Platform.runLater(this::handleStartGame);
     }
 
     private void generatePlayerInputs(int count) {
@@ -145,61 +149,37 @@ public class SetupController {
     @FXML
     private void handleStartGame() {
         errorLabel.setText("");
-
-        if (playerNameFields.isEmpty()) {
-            errorLabel.setText("Error: Player inputs are not loaded.");
-            return;
-        }
-
-        boolean hasEmptyName = playerNameFields.stream()
-                .map(TextField::getText)
-                .map(String::trim)
-                .anyMatch(String::isEmpty);
-        if (hasEmptyName) {
-            errorLabel.setText("Player name cannot be empty.");
-            return;
-        }
-
-        long uniqueColorCount = selectedColors.values().stream().distinct().count();
-        if (uniqueColorCount < selectedColors.size()) {
-            errorLabel.setText("Players cannot choose the same color.");
-            return;
-        }
-
-        List<Player> startingPlayers = new ArrayList<>();
         
-        int numBots = Math.min(loadedBots.size(), playerNameFields.size());
-    
-        int firstBotIndex = playerNameFields.size() - numBots;
+        // --- START AUTOMATION: Dynamic loading from plugin/Bot/ ---
+        List<Player> startingPlayers = new ArrayList<>();
+        String[] botNames = {"Expansion Bot", "CityRush Bot", "Balanced Bot"};
+        String[] colors = {"#d72638", "#247ba0", "#7b2cbf"};
+        String[] botFiles = {"ExpansionBot.jar", "CityRushBot.jar", "BalancedBot.jar"};
 
-        for (int i = 0; i < playerNameFields.size(); i++) {
-            String name = playerNameFields.get(i).getText().trim();
-            String color = selectedColors.get(i);
-
-            if (i >= firstBotIndex) {
-                try {
-                    int botListIndex = i - firstBotIndex;
-                    Class<? extends catan.api.Bot> botClass = loadedBots.get(botListIndex);
-                    
-                    Player botPlayer = botClass.getDeclaredConstructor(String.class, String.class)
-                                               .newInstance(name + " (BOT)", color);
-                    startingPlayers.add(botPlayer);
-                } catch (Exception e) {
-                    errorLabel.setText("Failed to initialize bot instance!");
-                    return;
+        try {
+            for (int i = 0; i < 3; i++) {
+                File botJar = new File("plugin/Bot/" + botFiles[i]);
+                if (!botJar.exists()) {
+                    throw new Exception("Bot file not found: " + botJar.getPath());
                 }
-            } else {
-                startingPlayers.add(new PlayerImpl(name, color));
+                
+                // Menggunakan method yang benar untuk instansiasi
+                catan.api.Bot botInstance = pluginService.instantiateBot(botJar, botNames[i], colors[i]);
+                startingPlayers.add(botInstance);
             }
+        } catch (Exception e) {
+            errorLabel.setText("Failed to initialize dynamic bots: " + e.getMessage());
+            e.printStackTrace();
+            return;
         }
 
         MainGameController mainController = SceneManager.getInstance().switchScene("Game.fxml");
 
         if (mainController != null) {
-            mainController.initializeGame(startingPlayers, mapGenerator);
-            System.out.println("Memulai game dengan " + startingPlayers.size() + " pemain!");
+            mainController.initializeGame(startingPlayers, null);
+            System.out.println("Memulai game otomasi dengan 3 bot dari plugin!");
         }
-        
-        loadedBots.clear();
+        return;
+        // --- END AUTOMATION ---
     }
 }

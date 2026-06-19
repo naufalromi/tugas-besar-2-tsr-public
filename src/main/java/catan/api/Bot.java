@@ -8,4 +8,5 @@ public interface Bot extends Player {
      * @return The Action the bot has decided to execute.
      */
     Action takeTurn(GameState state);
+    void printSetupMetrics(GameState state);
 }

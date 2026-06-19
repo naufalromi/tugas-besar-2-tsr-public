@@ -126,4 +126,9 @@ public class DummyBot extends PlayerImpl implements Bot {
                getResourceCount(ResourceType.BANANA) >= 1 &&
                getResourceCount(ResourceType.GANDUM) >= 1;
     }
-}
+
+    @Override
+    public void printSetupMetrics(GameState state) {
+        System.out.println("Bot " + getName() + " - No metrics implemented for DummyBot.");
+    }
+    }

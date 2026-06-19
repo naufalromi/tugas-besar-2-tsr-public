@@ -131,4 +131,9 @@ public class GamblerBot extends PlayerImpl implements Bot {
         boolean endHasOurBuilding = edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner() == this;
         return startHasOurBuilding || endHasOurBuilding;
     }
-}
+
+    @Override
+    public void printSetupMetrics(GameState state) {
+        System.out.println("Bot " + getName() + " - No metrics implemented for GamblerBot.");
+    }
+    }

@@ -77,11 +77,40 @@ public class PluginService {
     }
 
     /**
+     * Loads a .jar file, finds the Bot implementation, and returns an instance.
+     */
+    public catan.api.Bot instantiateBot(File jarFile, String name, String color) throws Exception {
+        URL[] urls = { jarFile.toURI().toURL() };
+        URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
+
+        try (JarFile jar = new JarFile(jarFile)) {
+            Enumeration<JarEntry> entries = jar.entries();
+
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                if (entry.getName().endsWith(".class")) {
+                    String className = entry.getName().replace('/', '.').replace(".class", "");
+                    Class<?> loadedClass = classLoader.loadClass(className);
+
+                    if (catan.api.Bot.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
+                        System.out.println("Successfully instantiated bot plugin: " + className);
+                        return (catan.api.Bot) loadedClass.getDeclaredConstructor(String.class, String.class).newInstance(name, color);
+                    }
+                }
+            }
+
+            throw new Exception("The provided JAR file does not contain a valid BotPlayer implementation.");
+        }
+    }
+
+    /**
      * Loads a .jar file, finds the BotPlayer implementation, and returns its Class.
      */
     public Class<? extends catan.api.Bot> loadBotPlugin(File jarFile) throws Exception {
         URL[] urls = { jarFile.toURI().toURL() };
 
+        // WARNING: This method returns a class from a closed classloader, 
+        // which may cause ClassNotFoundException later. Use instantiateBot instead.
         try (URLClassLoader classLoader = new URLClassLoader(urls, PluginService.class.getClassLoader());
              JarFile jar = new JarFile(jarFile)) {
 

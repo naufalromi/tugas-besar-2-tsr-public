@@ -15,6 +15,11 @@ import javafx.stage.FileChooser;
 
 public class MainMenuController {
     @FXML
+    public void initialize() {
+        Platform.runLater(this::handleNewGame);
+    }
+
+    @FXML
     private void handleNewGame() {
         SceneManager.getInstance().switchScene("Setup.fxml");
     }
