@@ -31,6 +31,8 @@ import java.util.Set;
 
 public class ExpansionBot extends PlayerImpl implements Bot {
 
+    private static final double PIPE_SCORE_THRESHOLD = 8000.0;
+
     private boolean builtWPThisSetupTurn = false;
     private boolean builtPipeThisSetupTurn = false;
     
@@ -78,10 +80,8 @@ public class ExpansionBot extends PlayerImpl implements Bot {
             if (nodeId != -1) return wrapAction(new BuildWatchPostAction(nodeId), "WP_" + nodeId, state.getTurnPhase());
         }
         if (canBuildPipe(state)) {
-            if (findBestNodeForWatchPost(state) == -1) { 
-                int edgeId = findBestEdgeForPipe(state);
-                if (edgeId != -1) return wrapAction(new BuildPipeAction(edgeId), "PIPE_" + edgeId, state.getTurnPhase());
-            }
+            int edgeId = findBestEdgeForPipe(state);
+            if (edgeId != -1) return wrapAction(new BuildPipeAction(edgeId), "PIPE_" + edgeId, state.getTurnPhase());
         }
         if (canBuyDevelopmentCard()) {
             return wrapAction(new BuyCardAction(), "BUY_CARD", state.getTurnPhase());
@@ -92,7 +92,6 @@ public class ExpansionBot extends PlayerImpl implements Bot {
             return wrapAction(new PlayGenericCardAction(cardIdx), "PLAY_CARD_" + cardIdx, state.getTurnPhase());
         }
         
-        // Pindahkan trade action sebagai fallback terakhir
         Action tradeAction = attemptBankTrade(state);
         if (tradeAction != null) {
             return wrapAction(tradeAction, "BANK_TRADE", state.getTurnPhase());
@@ -104,9 +103,7 @@ public class ExpansionBot extends PlayerImpl implements Bot {
     private int findPlayableCardIndex() {
         for (int i = 0; i < getCards().size(); i++) {
             ExperimentCard card = getCards().get(i);
-            if (card instanceof catan.model.card.KnightCard || 
-                card instanceof catan.model.card.MonopolyCard || 
-                card instanceof catan.model.card.RoadBuildingCard) {
+            if (card instanceof catan.model.card.KnightCard) {
                 return i;
             }
         }
@@ -231,7 +228,21 @@ public class ExpansionBot extends PlayerImpl implements Bot {
     }
 
     private boolean canBuildPipe(GameState state) {
-        return countPipes(state) < 15 && getResourceCount(ResourceType.KAYU) >= 1 && getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (countPipes(state) >= 15) return false;
+
+        boolean hasResources = getResourceCount(ResourceType.KAYU) >= 1 &&
+                               getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (!hasResources) return false;
+
+        // FIXED DEADLOCK: Hanya tahan bangun pipa JIKA kita sudah punya spot kosong valid untuk Watch Post
+        int validNodeForWP = findBestNodeForWatchPost(state);
+        boolean nearWP = getResourceCount(ResourceType.GANDUM) >= 1 || getResourceCount(ResourceType.BANANA) >= 1;
+
+        if (validNodeForWP != -1 && nearWP) {
+            return false;
+        }
+        
+        return true;
     }
 
     private boolean canBuyDevelopmentCard() {
@@ -343,10 +354,12 @@ public class ExpansionBot extends PlayerImpl implements Bot {
 
     private int findBestEdgeForPipe(GameState state) {
         int bestEdgeId = -1;
-        double bestScore = -1.0;
+        double bestScore = PIPE_SCORE_THRESHOLD;
+        
         for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
             Edge edge = state.getBoard().getEdges().get(i);
             if (!isLegalMainPhaseEdgePlacement(edge)) continue;
+            
             Node targetNode = getUnconnectedEndNode(edge);
             if (targetNode != null && !targetNode.hasBuilding()) {
                 double score = scoreNodeForExpansion(targetNode);
@@ -354,11 +367,6 @@ public class ExpansionBot extends PlayerImpl implements Bot {
                     bestScore = score;
                     bestEdgeId = i;
                 }
-            }
-        }
-        if (bestEdgeId == -1) {
-            for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
-                if (isLegalMainPhaseEdgePlacement(state.getBoard().getEdges().get(i))) return i;
             }
         }
         return bestEdgeId;

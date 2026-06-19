@@ -26,13 +26,13 @@ import catan.model.value.HarborTradeRule;
 import catan.model.action.PlayGenericCardAction;
 import catan.api.ExperimentCard;
 import catan.model.card.KnightCard;
-import catan.model.card.MonopolyCard;
-import catan.model.card.RoadBuildingCard;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class BalancedBot extends PlayerImpl implements Bot {
+
+    private static final double PIPE_SCORE_THRESHOLD = 8000.0;
 
     private boolean builtWPThisSetupTurn = false;
     private boolean builtPipeThisSetupTurn = false;
@@ -90,7 +90,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
             return wrapAction(new BuyCardAction(), "BUY_CARD", state.getTurnPhase());
         }
 
-        // Mainkan kartu
         int cardIdx = findPlayableCardIndex();
         if (cardIdx != -1) {
             return wrapAction(new PlayGenericCardAction(cardIdx), "PLAY_CARD_" + cardIdx, state.getTurnPhase());
@@ -107,7 +106,7 @@ public class BalancedBot extends PlayerImpl implements Bot {
     private int findPlayableCardIndex() {
         for (int i = 0; i < getCards().size(); i++) {
             ExperimentCard card = getCards().get(i);
-            if (card instanceof KnightCard || card instanceof MonopolyCard || card instanceof RoadBuildingCard) {
+            if (card instanceof KnightCard) {
                 return i;
             }
         }
@@ -200,8 +199,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
         return wrapAction(new EndTurnAction(), "END_ROBBER", state.getTurnPhase());
     }
 
-    // ============ ASSET COUNTING & RESOURCE CHECKING ============
-
     private int countPipes(GameState state) {
         int count = 0;
         for (Edge edge : state.getBoard().getEdges()) {
@@ -238,8 +235,21 @@ public class BalancedBot extends PlayerImpl implements Bot {
     }
 
     private boolean canBuildPipe(GameState state) {
-        return countPipes(state) < 15 && 
-               getResourceCount(ResourceType.KAYU) >= 1 && getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (countPipes(state) >= 15) return false;
+
+        boolean hasResources = getResourceCount(ResourceType.KAYU) >= 1 &&
+                               getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (!hasResources) return false;
+
+        // FIXED DEADLOCK: Hanya tahan bangun pipa JIKA kita sudah punya spot kosong valid untuk Watch Post
+        int validNodeForWP = findBestNodeForWatchPost(state);
+        boolean nearWP = getResourceCount(ResourceType.GANDUM) >= 1 || getResourceCount(ResourceType.BANANA) >= 1;
+
+        if (validNodeForWP != -1 && nearWP) {
+            return false; // Tahan resource untuk WP karena sudah ada tempatnya
+        }
+
+        return true; // Jika tidak ada tempat untuk WP, bot HARUS terus bangun pipa
     }
 
     private boolean canBuyDevelopmentCard() {
@@ -247,29 +257,21 @@ public class BalancedBot extends PlayerImpl implements Bot {
                getResourceCount(ResourceType.BANANA) >= 1;
     }
 
-    // ============ NODE SCORING (BALANCED / DIVERSITY FOCUSED) ============
-
     private double scoreNodeForExpansion(Node node) {
         double score = 0.0;
         int productiveTiles = 0;
         double probabilitySum = 0.0;
-        
-        // Menggunakan Set untuk menghitung jenis sumber daya yang unik (Diversity)
         Set<TerrainType> uniqueResources = new HashSet<>();
 
         for (Tile tile : node.getAdjacentTiles()) {
             if (tile.getType() == TerrainType.LAUT || tile.getType() == TerrainType.GURUN) continue;
-            
             productiveTiles++;
             uniqueResources.add(tile.getType());
             probabilitySum += getProbabilityWeight(tile.getNumber());
         }
 
         score += productiveTiles * 10000.0;
-        
-        // TARGET BALANCED: Semakin banyak variasi petak, semakin bagus
         score += uniqueResources.size() * 1000.0;
-        
         score += probabilitySum;
         return score;
     }
@@ -299,7 +301,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
     private int findBestInitialSetupNode(GameState state) {
         int bestNodeId = -1;
         double bestScore = -1.0; 
-
         for (int i = 0; i < state.getBoard().getNodes().size(); i++) {
             Node node = state.getBoard().getNodes().get(i);
             if (isLegalNodePlacement(node)) {
@@ -316,7 +317,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
     private int findBestNodeForWatchPost(GameState state) {
         int bestNodeId = -1;
         double bestScore = -1.0;
-
         for (int i = 0; i < state.getBoard().getNodes().size(); i++) {
             Node node = state.getBoard().getNodes().get(i);
             if (isLegalMainPhaseWatchPostPlacement(node)) {
@@ -344,7 +344,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
     private int findBestInitialSetupEdge(GameState state) {
         int bestEdgeId = -1;
         double bestScore = -1.0;
-
         for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
             Edge edge = state.getBoard().getEdges().get(i);
             if (isLegalSetupEdgePlacement(edge, state)) {
@@ -358,7 +357,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
                 }
             }
         }
-        
         if (bestEdgeId == -1) {
             for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
                 if (isLegalSetupEdgePlacement(state.getBoard().getEdges().get(i), state)) return i;
@@ -369,7 +367,7 @@ public class BalancedBot extends PlayerImpl implements Bot {
 
     private int findBestEdgeForPipe(GameState state) {
         int bestEdgeId = -1;
-        double bestScore = -1.0;
+        double bestScore = PIPE_SCORE_THRESHOLD;
 
         for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
             Edge edge = state.getBoard().getEdges().get(i);
@@ -382,12 +380,6 @@ public class BalancedBot extends PlayerImpl implements Bot {
                     bestScore = score;
                     bestEdgeId = i;
                 }
-            }
-        }
-        
-        if (bestEdgeId == -1) {
-            for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
-                if (isLegalMainPhaseEdgePlacement(state.getBoard().getEdges().get(i))) return i;
             }
         }
         return bestEdgeId;
@@ -408,14 +400,12 @@ public class BalancedBot extends PlayerImpl implements Bot {
 
     private boolean isLegalSetupEdgePlacement(Edge edge, GameState state) {
         if (edge.hasPipe()) return false;
-        
         if (lastBuiltSetupNodeId != -1) {
             Node justBuiltNode = state.getBoard().getNodes().get(lastBuiltSetupNodeId);
             if (edge.getStartNode() != justBuiltNode && edge.getEndNode() != justBuiltNode) {
                 return false;
             }
         }
-
         boolean startHasOurBuilding = edge.getStartNode().hasBuilding() && edge.getStartNode().getBuilding().getOwner() == this;
         boolean endHasOurBuilding = edge.getEndNode().hasBuilding() && edge.getEndNode().getBuilding().getOwner() == this;
         return startHasOurBuilding || endHasOurBuilding;

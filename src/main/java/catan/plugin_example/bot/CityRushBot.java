@@ -26,12 +26,12 @@ import catan.model.value.HarborTradeRule;
 import catan.model.action.PlayGenericCardAction;
 import catan.api.ExperimentCard;
 import catan.model.card.KnightCard;
-import catan.model.card.MonopolyCard;
-import catan.model.card.RoadBuildingCard;
 import java.util.HashSet;
 import java.util.Set;
 
 public class CityRushBot extends PlayerImpl implements Bot {
+
+    private static final double PIPE_SCORE_THRESHOLD = 8000.0;
 
     private boolean builtWPThisSetupTurn = false;
     private boolean builtPipeThisSetupTurn = false;
@@ -89,7 +89,6 @@ public class CityRushBot extends PlayerImpl implements Bot {
             return wrapAction(new BuyCardAction(), "BUY_CARD", state.getTurnPhase());
         }
 
-        // Mainkan kartu
         int cardIdx = findPlayableCardIndex();
         if (cardIdx != -1) {
             return wrapAction(new PlayGenericCardAction(cardIdx), "PLAY_CARD_" + cardIdx, state.getTurnPhase());
@@ -106,7 +105,7 @@ public class CityRushBot extends PlayerImpl implements Bot {
     private int findPlayableCardIndex() {
         for (int i = 0; i < getCards().size(); i++) {
             ExperimentCard card = getCards().get(i);
-            if (card instanceof KnightCard || card instanceof MonopolyCard || card instanceof RoadBuildingCard) {
+            if (card instanceof KnightCard) {
                 return i;
             }
         }
@@ -147,7 +146,6 @@ public class CityRushBot extends PlayerImpl implements Bot {
     }
 
     private ResourceType getMostNeededResource() {
-        // City Rush memprioritaskan Bijih dan Gandum terlebih dahulu
         if (getResourceCount(ResourceType.BIJIH) == 0) return ResourceType.BIJIH;
         if (getResourceCount(ResourceType.GANDUM) == 0) return ResourceType.GANDUM;
         if (getResourceCount(ResourceType.BATUBATA) == 0) return ResourceType.BATUBATA;
@@ -200,8 +198,6 @@ public class CityRushBot extends PlayerImpl implements Bot {
         return wrapAction(new EndTurnAction(), "END_ROBBER", state.getTurnPhase());
     }
 
-    // ============ ASSET COUNTING & RESOURCE CHECKING ============
-
     private int countPipes(GameState state) {
         int count = 0;
         for (Edge edge : state.getBoard().getEdges()) {
@@ -238,16 +234,27 @@ public class CityRushBot extends PlayerImpl implements Bot {
     }
 
     private boolean canBuildPipe(GameState state) {
-        return countPipes(state) < 15 && 
-               getResourceCount(ResourceType.KAYU) >= 1 && getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (countPipes(state) >= 15) return false;
+
+        boolean hasResources = getResourceCount(ResourceType.KAYU) >= 1 &&
+                               getResourceCount(ResourceType.BATUBATA) >= 1;
+        if (!hasResources) return false;
+
+        // FIXED DEADLOCK: Hanya tahan bangun pipa JIKA kita sudah punya spot kosong valid untuk Watch Post
+        int validNodeForWP = findBestNodeForWatchPost(state);
+        boolean nearWP = getResourceCount(ResourceType.GANDUM) >= 1 || getResourceCount(ResourceType.BANANA) >= 1;
+
+        if (validNodeForWP != -1 && nearWP) {
+            return false;
+        }
+
+        return true;
     }
 
     private boolean canBuyDevelopmentCard() {
         return getResourceCount(ResourceType.BIJIH) >= 1 && getResourceCount(ResourceType.GANDUM) >= 1 &&
                getResourceCount(ResourceType.BANANA) >= 1;
     }
-
-    // ============ NODE SCORING (CITY RUSH FOCUSED) ============
 
     private double scoreNodeForExpansion(Node node) {
         double score = 0.0;
@@ -259,7 +266,6 @@ public class CityRushBot extends PlayerImpl implements Bot {
             if (tile.getType() == TerrainType.LAUT || tile.getType() == TerrainType.GURUN) continue;
             
             productiveTiles++;
-            // TARGET CITY RUSH: BIJIH (GUNUNG) & GANDUM (LADANG)
             if (tile.getType() == TerrainType.GUNUNG || tile.getType() == TerrainType.LADANG) {
                 targetResourceTiles++;
             }
@@ -371,7 +377,7 @@ public class CityRushBot extends PlayerImpl implements Bot {
 
     private int findBestEdgeForPipe(GameState state) {
         int bestEdgeId = -1;
-        double bestScore = -1.0;
+        double bestScore = PIPE_SCORE_THRESHOLD;
 
         for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
             Edge edge = state.getBoard().getEdges().get(i);
@@ -384,12 +390,6 @@ public class CityRushBot extends PlayerImpl implements Bot {
                     bestScore = score;
                     bestEdgeId = i;
                 }
-            }
-        }
-        
-        if (bestEdgeId == -1) {
-            for (int i = 0; i < state.getBoard().getEdges().size(); i++) {
-                if (isLegalMainPhaseEdgePlacement(state.getBoard().getEdges().get(i))) return i;
             }
         }
         return bestEdgeId;

@@ -15,11 +15,11 @@ public class VictoryService {
     }
     public int calculateRealVictoryPoints(Player player){
         int total = player.getVictoryPoint();
-        for (ExperimentCard card : player.getCards()) {
-            if (card instanceof VictoryPointCard) {
-                total++;
-            }
-        }
+        // for (ExperimentCard card : player.getCards()) {
+        //     if (card instanceof VictoryPointCard) {
+        //         total++;
+        //     }
+        // }
         return total;
     }
     public boolean VPSufficientToWin(Player player){

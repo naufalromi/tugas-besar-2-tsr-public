@@ -188,10 +188,57 @@ public class GameEngine implements TurnStateContext {
     }
 
     public void refreshGameView() {
+        // --- PENGECEKAN AUTO-WIN ---
+        if (gameState != null && gameState.getTurnPhase() != TurnPhase.GAME_OVER) {
+            for (Player p : gameState.getAllPlayers()) {
+                if (victoryService.VPSufficientToWin(p)) {
+                    handleAutoWin(p);
+                    return;
+                }
+            }
+        }
+        // ---------------------------
+
         for (GameStateObserver observer : observers) {
             observer.onGameStateChanged(gameState);
         }
         view.setBottomBarVisible(gameState != null && currentTurnState().shouldShowBottomBar());
+    }
+
+    private void handleAutoWin(Player winner) {
+        log(winner.getName() + " telah mencapai syarat Victory Points! Game berakhir otomatis...");
+
+        // Print end-of-game metrics with explicit VP Card checking
+        System.out.println("\n--- GAME OVER METRICS ---");
+        for (Player p : gameState.getAllPlayers()) {
+            int visibleVp = p.getVictoryPoint();
+            int hiddenVp = 0;
+            
+            for (ExperimentCard card : p.getCards()) {
+                if (card instanceof VictoryPointCard) {
+                    hiddenVp++;
+                }
+            }
+            
+            int totalVp = visibleVp + hiddenVp;
+            System.out.printf("Player: %s | Visible VP: %d | Hidden VP (Cards): %d | Total VP: %d | Total Resources: %d%n", 
+                p.getName(), visibleVp, hiddenVp, totalVp, p.getAllResourceCount());
+        }
+        System.out.println("-------------------------\n");
+
+        stopTimer();
+        gameState.setTurnPhase(TurnPhase.GAME_OVER);
+        refreshGameView();
+
+        view.showResult(gameState, winner, formatPlayTime(System.currentTimeMillis() - gameStartTime));
+    }
+
+    public void handleDeclareWin() {
+        if (!victoryService.VPSufficientToWin(getCurrentPlayer())) {
+            log("vp anda tidak cukup untuk menang");
+            return;
+        }
+        handleAutoWin(getCurrentPlayer());
     }
 
     /**
@@ -289,22 +336,6 @@ public class GameEngine implements TurnStateContext {
         } catch (Exception e) {
             log("Gagal membangun Laboratorium: " + e.getMessage());
         }
-    }
-
-    public void handleDeclareWin() {
-        if (!victoryService.VPSufficientToWin(getCurrentPlayer())) {
-            log("vp anda tidak cukup untuk menang");
-            return;
-        }
-        stopTimer();
-        gameState.setTurnPhase(TurnPhase.GAME_OVER);
-        refreshGameView();
-
-        Player winner = victoryService.findWinner(gameState);
-        if (winner == null || winner.getVictoryPoint() == 0) {
-            winner = gameState.getCurrentPlayer();
-        }
-        view.showResult(gameState, winner, formatPlayTime(System.currentTimeMillis() - gameStartTime));
     }
 
     private String formatPlayTime(long elapsedMillis) {
@@ -687,10 +718,6 @@ public class GameEngine implements TurnStateContext {
                     bot.printSetupMetrics(gameState);
                 }
             }
-            // Auto-close after metrics are printed
-            System.out.println("Metrik dicetak. Menutup aplikasi...");
-            javafx.application.Platform.exit();
-            System.exit(0);
         }
 
         log(currentTurnState().isInitialSetup()
